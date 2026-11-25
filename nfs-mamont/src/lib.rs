@@ -15,6 +15,7 @@ mod rpcbind;
 mod serializer;
 mod task;
 pub mod vfs;
+pub mod lock_manager;
 
 use std::io;
 use std::sync::Arc;
