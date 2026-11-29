@@ -5,6 +5,7 @@ pub mod lock_owner;
 pub mod offset_range;
 pub mod ops;
 pub mod types;
+pub mod store;
 
 pub use file_id::{FsId, ObjectId};
 pub use lock_owner::{OwnerKey, ToOwnerKey};
