@@ -1,57 +1,16 @@
+//! Protocol-independent byte-range lock management primitives and operation contracts.
+
+pub mod file_id;
+pub mod lock_owner;
 pub mod offset_range;
+pub mod ops;
+pub mod types;
 
-use std::collections::HashMap;
-
-use crate::connection_id::ConnectionId;
-use crate::lock_manager::offset_range::OffsetRange;
-use crate::nlm::cookie::Cookie;
-use crate::vfs;
-
-pub struct LockOwner {
-
-}
-
-pub struct LockSpec {
-    file: vfs::file::Handle,
-    owner: ConnectionId,
-    range: OffsetRange,
-    mode: LockMode,
-}
-
-pub trait LockRegistry {
-    fn test(&self, lock: &LockSpec) -> Result<TestResult, LockError>;
-
-    fn acquire(&mut self, request: &AcquireRequest) -> Result<AcquireResult, LockError>;
-
-    fn unlock(&mut self, key: &LockKey) -> Result<StateChange, LockError>;
-
-    fn reserve(&mut self, request: &ShareReservation) -> Result<ReservationId, LockError>;
-
-    fn cancel_reservation(&mut self, id: ReservationId) -> Result<StateChange, LockError>;
-
-    fn release_connection(&mut self, connection: ConnectionId) -> Result<StateChange, LockError>;
-}
-
-pub struct ResourceContext {
-    pub id: LockId,
-}
-
-pub enum LockState {
-    ActiveLocks,
-    LocalWaiters,
-    PendingCallbacks,
-}
-
-pub struct LockManager {
-    LocksRegistry: HashMap<vfs::file::Handle, ResourceContext>,
-}
-
-pub struct LockId {
-    owner: ConnectionId,
-    cookie: Cookie,
-}
-
-enum LockMode {
-    Shared,
-    Exclusive,
-}
+pub use file_id::{FsId, ObjectId};
+pub use lock_owner::{OwnerKey, ToOwnerKey};
+pub use offset_range::{OffsetRange, RangeError};
+pub use ops::acquire::{AcquireLock, AcquireLockRequest, AcquireResult, ClaimKind};
+pub use ops::release_owner::ReleaseOwner;
+pub use ops::test::{TestLock, TestLockRequest, TestResult};
+pub use ops::unlock::{UnlockLock, UnlockLockRequest};
+pub use types::{LockConflict, LockMode};

@@ -12,9 +12,9 @@ pub enum RangeError {
 /// The lower bound is inclusive, while the upper bound is exclusive.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct OffsetRange {
-    start: usize,
+    start: u64,
     /// None — open upper limit (+∞)
-    end: Option<usize>,
+    end: Option<u64>,
 }
 
 impl OffsetRange {
@@ -23,7 +23,7 @@ impl OffsetRange {
     /// # Errors
     ///
     /// Returns [`RangeError::InvalidBounds`] if `start > end`.
-    pub fn bounded(start: usize, end: usize) -> Result<Self, RangeError> {
+    pub fn bounded(start: u64, end: u64) -> Result<Self, RangeError> {
         if start >= end {
             return Err(RangeError::InvalidBounds);
         }
@@ -36,7 +36,7 @@ impl OffsetRange {
     }
 
     /// An interval starting at start with no upper bound.
-    pub fn from(start: usize) -> Self {
+    pub fn from(start: u64) -> Self {
         Self { start, end: None }
     }
 
@@ -45,7 +45,7 @@ impl OffsetRange {
     /// # Errors
     ///
     /// Returns [`RangeError::Overflow`] if `offset + length` exceeds `usize::MAX`.
-    pub fn from_offset_len(offset: usize, length: usize) -> Result<Self, RangeError> {
+    pub fn from_offset_len(offset: u64, length: u64) -> Result<Self, RangeError> {
         if length == 0 {
             return Err(RangeError::InvalidBounds);
         }
@@ -54,27 +54,19 @@ impl OffsetRange {
     }
 
     /// Returns the beginning of the range.
-    pub fn start(&self) -> usize {
+    pub fn start(&self) -> u64 {
         self.start
     }
 
     /// Returns the end of the range (the right border is not inclusive).
-    pub fn end(&self) -> Option<usize> {
+    pub fn end(&self) -> Option<u64> {
         self.end
     }
 
     /// Returns `true` if `self` and `other` share at least one offset.
     pub fn overlaps(&self, other: &Self) -> bool {
-        let self_before_other = match self.end {
-            Some(self_end) => self_end <= other.start,
-            None => false,
-        };
-
-        let other_before_self = match other.end {
-            Some(other_end) => other_end <= self.start,
-            None => false,
-        };
-
+        let self_before_other = self.end.is_some_and(|e| e <= other.start);
+        let other_before_self = other.end.is_some_and(|e| e <= self.start);
         !self_before_other && !other_before_self
     }
 }
@@ -117,7 +109,7 @@ mod test {
 
     #[test]
     fn from_offset_len_returns_overflow_if_sum_exceeds_max() {
-        let err = OffsetRange::from_offset_len(usize::MAX - 5, 10).unwrap_err();
+        let err = OffsetRange::from_offset_len(u64::MAX - 5, 10).unwrap_err();
         assert_eq!(err, RangeError::Overflow);
     }
 
