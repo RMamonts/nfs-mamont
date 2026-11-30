@@ -50,7 +50,7 @@ impl ObjectId {
         self.file_id
     }
 
-    /// Retrieves the [`ObjectId`] for NFSv3 [`file::Handle`] by requesting attributes via [`get_attr::GetAttr`].
+    /// Retrieves the [`ObjectId`] for NFSv3 [`nfsv3::file::Handle`] by requesting attributes via [`get_attr::GetAttr`].
     pub async fn resolve_v3<V: get_attr::GetAttr>(
         vfs: &V,
         handle: nfsv3::file::Handle,

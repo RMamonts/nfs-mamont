@@ -1,6 +1,4 @@
-use crate::lock_manager::{
-    file_id::ObjectId, lock_owner::OwnerKey, offset_range::OffsetRange,
-};
+use crate::lock_manager::{file_id::ObjectId, lock_owner::OwnerKey, offset_range::OffsetRange};
 
 /// Request to release a byte-range lock held by an owner on an object.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

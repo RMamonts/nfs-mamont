@@ -18,7 +18,7 @@ impl OwnerKey {
     /// Returns `None` if `bytes` is empty, since an empty owner key cannot
     /// uniquely identify a lock holder.
     pub fn new(bytes: Vec<u8>) -> Option<Self> {
-        (!bytes.is_empty()).then(|| Self(bytes))
+        (!bytes.is_empty()).then_some(Self(bytes))
     }
 
     /// Returns the underlying owner identifier bytes.
