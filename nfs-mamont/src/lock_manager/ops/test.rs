@@ -1,4 +1,5 @@
 use crate::lock_manager::{LockConflict, LockMode, ObjectId, OffsetRange, OwnerKey};
+use crate::lock_manager::types::LockResult;
 
 /// Request to check whether a byte-range lock conflicts with existing locks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -24,10 +25,6 @@ pub enum TestResult {
 
 /// Protocol-independent interface for testing byte-range lock availability.
 pub trait TestLock {
-    /// Error type returned when the check cannot be performed
-    /// (for example, manager state or storage error).
-    type Error;
-
     /// Checks whether a lock with `request` would conflict with existing locks.
-    fn test(&self, request: TestLockRequest<'_>) -> Result<TestResult, Self::Error>;
+    fn test(&self, request: TestLockRequest<'_>) -> LockResult<TestResult>;
 }

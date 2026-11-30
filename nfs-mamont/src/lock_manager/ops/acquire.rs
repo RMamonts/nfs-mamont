@@ -1,4 +1,5 @@
 use crate::lock_manager::{LockConflict, LockMode, ObjectId, OffsetRange, OwnerKey};
+use crate::lock_manager::types::LockResult;
 
 /// Indicates whether a lock is acquired normally or reclaimed after a server restart.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -35,9 +36,6 @@ pub enum AcquireResult {
 
 /// Protocol-independent interface for acquiring byte-range locks.
 pub trait AcquireLock {
-    /// Error type returned when the operation cannot be completed
-    type Error;
-
     /// Attempts to acquire or update a byte-range lock for `request`.
-    fn acquire(&mut self, request: AcquireLockRequest<'_>) -> Result<AcquireResult, Self::Error>;
+    fn acquire(&mut self, request: AcquireLockRequest<'_>) -> LockResult<AcquireResult>;
 }
