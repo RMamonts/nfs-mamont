@@ -22,3 +22,11 @@ pub struct LockConflict {
     /// Owner holding the conflicting lock.
     pub owner: OwnerKey,
 }
+
+/// Unified error returned by byte-range lock manager operations.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LockError {
+    // TODO: Errors will be added as the implementation progresses.
+}
+
+pub type LockResult<T> = Result<T, LockError>;

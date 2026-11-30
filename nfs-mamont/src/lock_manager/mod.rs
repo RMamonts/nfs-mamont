@@ -1,13 +1,13 @@
 //! Protocol-independent byte-range lock management primitives and operation contracts.
 
-pub mod file_id;
+pub mod object_id;
 pub mod lock_owner;
 pub mod offset_range;
 pub mod ops;
 pub mod store;
 pub mod types;
 
-pub use file_id::{FsId, ObjectId};
+pub use object_id::{FsId, ObjectId};
 pub use lock_owner::{OwnerKey, ToOwnerKey};
 pub use offset_range::{OffsetRange, RangeError};
 pub use ops::acquire::{AcquireLock, AcquireLockRequest, AcquireResult, ClaimKind};
