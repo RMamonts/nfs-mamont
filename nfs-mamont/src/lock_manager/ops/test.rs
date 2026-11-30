@@ -1,5 +1,5 @@
-use crate::lock_manager::{LockConflict, LockMode, ObjectId, OffsetRange, OwnerKey};
 use crate::lock_manager::types::LockResult;
+use crate::lock_manager::{LockConflict, LockMode, ObjectId, OffsetRange, OwnerKey};
 
 /// Request to check whether a byte-range lock conflicts with existing locks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

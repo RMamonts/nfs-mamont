@@ -1,5 +1,5 @@
-use crate::lock_manager::{LockConflict, LockMode, ObjectId, OffsetRange, OwnerKey};
 use crate::lock_manager::types::LockResult;
+use crate::lock_manager::{LockConflict, LockMode, ObjectId, OffsetRange, OwnerKey};
 
 /// Indicates whether a lock is acquired normally or reclaimed after a server restart.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
