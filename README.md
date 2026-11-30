@@ -14,70 +14,45 @@ providing a complete MOUNT and NFSv3 stack. The project currently targets
 - **NFSv3** via the `NFS_PROGRAM` (100003) RPC program — full procedure set of RFC 1813.
 - **MOUNT protocol** — export handling, mount/umount, and export dumps.
 - **Custom RPC/XDR layer** — hand-written parser and serializer.
-- **Zero-copy buffer allocator** — a reusable byte-slice allocator for
-  efficient packet and file I/O. Allocator has public trait so you can put your own implementation.
+- **Zero-copy pool allocator** — `PoolAllocator` (in `nfs-mamont-util`), a pool of reusable
+  byte buffers for efficient packet and file I/O. Allocator has public trait so you can put your
+  own implementation.
 - **Pluggable VFS backend** — the `Vfs` trait abstracts the filesystem so
   different storage back ends can be mounted.
+
+## Crates
+
+| Crate | Contents |
+|-------|----------|
+| [`nfs-mamont`](nfs-mamont/README.md) | RPC/XDR layer, MOUNT/NFSv3/NLM protocol traits, `handle_forever` server loop |
+| [`nfs-mamont-util`](nfs-mamont-util/README.md) | Ready-made implementations built on the public API of `nfs-mamont`: `PoolAllocator`, `MountService`, `NlmService` |
+| [`drr-channel`](drr-channel/README.md) | Async channel with one queue per sender, served by deficit round robin; shares the VFS worker pool of `nfs-mamont` between connections and is usable on its own |
+
+`nfs-mamont` does not depend on `nfs-mamont-util`; use the latter if you do not need custom
+allocator, MOUNT or NLM implementations.
 
 ## Architecture
 
 Described [here](https://github.com/RMamonts/nfs-mamont/wiki/NFS%E2%80%90Mamont-architecture)
-### Quick start
 
-As an example we provide our [demo](https://github.com/RMamonts/mirror-fs) implementaion
+## Quick start
 
-## Safety & Requirements
+As an example we provide our [demo](https://github.com/RMamonts/mirror-fs) implementation.
+Installation and usage notes are in the README of each crate.
+
+## Requirements
 
 - **Rust version:** 1.75.0 or later (CI is validated on both `1.75.0` and the
   current stable toolchain).
-- **Platform:** Linux (`libc` is an optional dependency used only for the
-  `mlock` feature, only needed if you are using our allocator implementation).
-
-## Development
-
-The repository uses a lightweight build setup and a GitHub Actions CI pipeline
-with the following jobs:
-
-- **lint** — `rustfmt`, `clippy` (`-D warnings`), and `cargo check --locked`.
-- **test** — build and run the test suite across MSRV (`1.75.0`) and stable
-  (`1.95.0` - can be cahnged - look CI file `.github` folder).
-- **security** — `cargo audit` for known vulnerabilities in dependencies.
-- **docs** — build documentation with warnings-as-errors.
-- **udeps** — detect unused dependencies via `cargo-udeps`.
-
-### Local commands
-
-```bash
-cargo build                      # build the library
-```
-
-```bash
-cargo test                       # run tests
-```
-
-```bash
-cargo clippy -- -D warnings      # static analysis
-```
-
-```bash
-cargo fmt --all --check          # formatting check
-```
-
-```bash
-cargo doc --no-deps              # build docs
-```
-
-### Optional feature
-
-- `mlock` — enables the `libc`-based memory locking helpers.
+- **Platform:** Linux.
 
 ## Contributing
 
-Contributions are welcome! Check the issues in the TODO column on our
-[Kanban board](https://github.com/orgs/RMamonts/projects/1/views/1).
-
-Please run the lint, test, and audit commands above before submitting a pull
-request, and follow existing code style (`rustfmt`).
+Contributions are welcome! See our [CONTRIBUTING](CONTRIBUTING.md) guide for
+detailed instructions on reporting issues, setting up the environment, code
+style, and the pull request workflow. Check the issues in the TODO column on
+our [Kanban board](https://github.com/orgs/RMamonts/projects/1/views/1) for
+tasks that are ready to be picked up.
 
 ## Roadmap
 

@@ -3,14 +3,14 @@
 //! as defined in RFC 1813 section 5.2.1.
 //! <https://datatracker.ietf.org/doc/html/rfc1813#section-5.2.1>.
 
-use std::net::SocketAddr;
-
 use num_derive::{FromPrimitive, ToPrimitive};
 
+use crate::connection_id::ConnectionId;
 use crate::rpc::auth::Credential;
 use crate::rpc::AuthFlavor;
 use crate::vfs::file;
 
+#[repr(u32)]
 #[derive(Debug, ToPrimitive, FromPrimitive)]
 /// Possible MOUNT errors
 pub enum Fail {
@@ -51,6 +51,7 @@ pub struct Args {
     /// a server pathname of a directory
     pub dirpath: file::Path,
 }
+
 #[trait_variant::make(Send)]
 pub trait Mnt {
     /// Maps a pathname on the server to a NFS version 3 protocol file handle.
@@ -63,7 +64,7 @@ pub trait Mnt {
     async fn mnt(
         &self,
         args: Args,
-        client_addr: SocketAddr,
+        connection_id: ConnectionId,
         cred: &Credential,
     ) -> Result<Success, Fail>;
 }
