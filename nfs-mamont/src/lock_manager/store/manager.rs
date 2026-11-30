@@ -1,26 +1,45 @@
 use std::collections::{HashMap, HashSet};
-
+use std::hash::Hash;
 use tokio::sync::RwLock;
 
-use crate::lock_manager::{LockMode, ObjectId, OffsetRange, OwnerKey};
+use crate::lock_manager::{LockMode, OffsetRange};
 
-/// Concurrent in-memory byte-range lock manager shared across protocol adapters.
-#[derive(Debug, Default)]
-pub struct LockManager {
-    state: RwLock<LockState>,
+/// A lock manager parameterized by the object's (`Object`) and owner's (`Owner`) key types.
+#[derive(Debug)]
+pub struct LockManager<Object, Owner>
+where
+    Object: Eq + Hash + Clone,
+    Owner: Eq + Hash + Clone,
+{
+    state: RwLock<LockState<Object, Owner>>,
 }
 
-#[derive(Debug, Default)]
-struct LockState {
-    by_file: HashMap<ObjectId, Vec<ActiveLock>>,
-    files_by_owner: HashMap<OwnerKey, HashSet<ObjectId>>,
+/// The internal state of the locks: the index for the object and the reverse index for the owner.
+#[derive(Debug)]
+struct LockState<Object, Owner>
+where
+    Object: Eq + Hash + Clone,
+    Owner: Eq + Hash + Clone,
+{
+    by_file: HashMap<Object, Vec<ActiveLock<Owner>>>,
+    files_by_owner: HashMap<Owner, HashSet<Object>>,
+}
+
+impl<Object, Owner> Default for LockState<Object, Owner>
+where
+    Object: Eq + Hash + Clone,
+    Owner: Eq + Hash + Clone,
+{
+    fn default() -> Self {
+        Self { by_file: HashMap::new(), files_by_owner: HashMap::new() }
+    }
 }
 
 /// Active byte-range lock entry stored for a single file system object.
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct ActiveLock {
+struct ActiveLock<Owner> {
     /// Owner holding this byte-range lock.
-    owner: OwnerKey,
+    owner: Owner,
     /// Locked byte range.
     range: OffsetRange,
     /// Lock mode (`Shared` or `Exclusive`).
