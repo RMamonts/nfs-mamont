@@ -1,4 +1,4 @@
-/// Converts a protocol-specific lock owner into [`OwnerKey`].
+/// Converts a protocol-specific lock owner to [`OwnerKey`].
 pub trait ToOwnerKey {
     /// Builds an opaque, collision-resistant [`OwnerKey`] for the lock manager.
     fn to_owner_key(&self) -> OwnerKey;

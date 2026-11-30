@@ -3,7 +3,7 @@
 pub enum RangeError {
     /// The lower bound is greater than or equal to the upper bound (`start >= end`).
     InvalidBounds,
-    /// start + length exceeded usize::MAX.
+    /// start + length exceeded u64::MAX.
     Overflow,
 }
 
@@ -22,7 +22,7 @@ impl OffsetRange {
     ///
     /// # Errors
     ///
-    /// Returns [`RangeError::InvalidBounds`] if `start > end`.
+    /// Returns [`RangeError::InvalidBounds`] if `start >= end`.
     pub fn bounded(start: u64, end: u64) -> Result<Self, RangeError> {
         if start >= end {
             return Err(RangeError::InvalidBounds);

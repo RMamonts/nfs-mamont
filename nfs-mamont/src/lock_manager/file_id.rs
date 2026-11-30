@@ -1,5 +1,6 @@
 use crate::auth::Credential;
-use crate::vfs::{nfsv3, nfsv3::get_attr};
+use crate::vfs::nfsv3;
+use crate::vfs::nfsv3::get_attr;
 use crate::BackendId;
 
 /// File system identifier representation.
