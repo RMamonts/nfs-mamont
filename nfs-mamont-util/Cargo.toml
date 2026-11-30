@@ -26,8 +26,8 @@ crossbeam-queue.workspace = true
 libc = { workspace = true, optional = true }
 tokio = { workspace = true, features = ["sync"] }
 tracing.workspace = true
-metrics = { version = "0.24.6", optional = true }
+metrics = { workspace = true, optional = true }
 
 [dev-dependencies]
-metrics-util = { version = "0.20", default-features = false, features = ["debugging"] }
+metrics-util.workspace = true
 tokio = { workspace = true, features = ["rt", "macros", "time"] }
