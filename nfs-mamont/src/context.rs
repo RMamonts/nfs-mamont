@@ -53,7 +53,7 @@ where
     /// payload buffers are served from this single pool.
     allocator: Arc<A>,
     /// Filesystem implementations backing NFS operations, keyed by backend id.
-    backends: BackendRegistry<V>,
+    backends: Arc<BackendRegistry<V>>,
     /// Limits of the server, see [`crate::limits`].
     limits: Limits,
 }
@@ -72,13 +72,13 @@ where
     pub fn new(allocator: Arc<A>, vfs_concurrency: NonZeroUsize) -> Self {
         let limits = limits::defaults(vfs_concurrency, allocator.pool_size());
 
-        Self { allocator, backends: BackendRegistry::new(), limits }
+        Self { allocator, backends: Arc::new(BackendRegistry::new()), limits }
     }
 
     /// Returns the limits of the server, set with [`Self::new`] and the `with_*` methods.
     #[inline]
-    pub fn limits(&self) -> &Limits {
-        &self.limits
+    pub fn limits(&self) -> Limits {
+        self.limits.clone()
     }
 
     /// Limits the number of open connections. At the limit a new connection closes the
@@ -196,7 +196,7 @@ where
     /// The clone shares the same map, so it can be used to attach and detach backends
     /// after the context has been moved into [`crate::handle_forever`].
     #[inline]
-    pub fn backends(&self) -> BackendRegistry<V> {
+    pub fn backends(&self) -> Arc<BackendRegistry<V>> {
         self.backends.clone()
     }
 

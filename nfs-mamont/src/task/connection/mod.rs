@@ -57,7 +57,7 @@ pub fn new<A, V, B>(
     // channel for result
     let (result_sender, result_receiver) = async_channel::unbounded::<InFlightReply<B>>();
     let limits = context.limits();
-    let connection_limits = ConnectionLimits::new(limits, result_sender, Some(pass.ticket));
+    let connection_limits = ConnectionLimits::new(&limits, result_sender, Some(pass.ticket));
 
     let command_senders = CommandSenders::<B>::new(mount_sender, nlm_sender, vfs_sender);
 

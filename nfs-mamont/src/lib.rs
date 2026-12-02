@@ -63,7 +63,8 @@ where
     nlm_task.spawn();
 
     // Dropped when the server stops, which closes the pool's queues.
-    let vfs_manager = VfsManager::new(context.backends(), context.limits());
+    let (vfs_manager, sender) = VfsManager::new(context.backends(), context.limits());
+    vfs_manager.spawn();
 
     // Publish the NFS/MOUNT/NLM services to the local rpcbind
     let port = listener.local_addr()?.port();
@@ -76,7 +77,7 @@ where
         ),
     }
 
-    let admission = Admission::new(context.limits());
+    let admission = Admission::new(&context.limits());
 
     // TODO: will be replaced with other solution in future
     let mut shutdown = Box::pin(signal::ctrl_c());
@@ -90,7 +91,7 @@ where
                             socket,
                             mount_sender.clone(),
                             nlm_sender.clone(),
-                            vfs_manager.sender(),
+                            sender.flow(),
                             &context,
                             pass,
                         );
