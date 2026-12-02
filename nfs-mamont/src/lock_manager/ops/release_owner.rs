@@ -4,5 +4,5 @@ use crate::lock_manager::types::LockResult;
 #[trait_variant::make(Send)]
 pub trait ReleaseOwner<Owner> {
     /// Releases all active byte-range locks belonging to `owner` across all objects.
-    async fn release_owner(&mut self, owner: &Owner) -> LockResult<()>;
+    async fn release_owner(&self, owner: &Owner) -> LockResult<()>;
 }

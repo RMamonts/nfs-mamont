@@ -39,7 +39,7 @@ pub enum AcquireResult<Owner> {
 pub trait AcquireLock<Object, Owner> {
     /// Attempts to acquire or update a byte-range lock for `request`.
     async fn acquire(
-        &mut self,
+        &self,
         request: AcquireLockRequest<'_, Object, Owner>,
     ) -> LockResult<AcquireResult<Owner>>;
 }
