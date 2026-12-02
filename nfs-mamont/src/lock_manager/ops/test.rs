@@ -27,5 +27,8 @@ pub enum TestResult<Owner> {
 #[trait_variant::make(Send)]
 pub trait TestLock<Owner, Object> {
     /// Checks whether a lock with `request` would conflict with existing locks.
-    async fn test(&self, request: TestLockRequest<'_, Owner, Object>) -> LockResult<TestResult<Owner>>;
+    async fn test(
+        &self,
+        request: TestLockRequest<'_, Owner, Object>,
+    ) -> LockResult<TestResult<Owner>>;
 }
