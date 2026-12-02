@@ -24,7 +24,8 @@ pub enum TestResult<Owner> {
 }
 
 /// Protocol-independent interface for testing byte-range lock availability.
+#[trait_variant::make(Send)]
 pub trait TestLock<Owner, Object> {
     /// Checks whether a lock with `request` would conflict with existing locks.
-    fn test(&self, request: TestLockRequest<'_, Owner, Object>) -> LockResult<TestResult<Owner>>;
+    async fn test(&self, request: TestLockRequest<'_, Owner, Object>) -> LockResult<TestResult<Owner>>;
 }

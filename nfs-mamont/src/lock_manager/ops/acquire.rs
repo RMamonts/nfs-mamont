@@ -35,9 +35,10 @@ pub enum AcquireResult<Owner> {
 }
 
 /// Protocol-independent interface for acquiring byte-range locks.
+#[trait_variant::make(Send)]
 pub trait AcquireLock<Object, Owner> {
     /// Attempts to acquire or update a byte-range lock for `request`.
-    fn acquire(
+    async fn acquire(
         &mut self,
         request: AcquireLockRequest<'_, Object, Owner>,
     ) -> LockResult<AcquireResult<Owner>>;

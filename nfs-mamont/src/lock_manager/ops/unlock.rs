@@ -13,8 +13,9 @@ pub struct UnlockLockRequest<'a, Owner, Object> {
 }
 
 /// Protocol-independent interface for releasing byte-range locks.
+#[trait_variant::make(Send)]
 pub trait UnlockLock<Owner, Object> {
     /// Releases locks owned by `request.owner` overlapping `request.range`
     /// on `request.object`, splitting remaining parts if needed.
-    fn unlock(&mut self, request: UnlockLockRequest<'_, Owner, Object>) -> LockResult<()>;
+    async fn unlock(&mut self, request: UnlockLockRequest<'_, Owner, Object>) -> LockResult<()>;
 }
