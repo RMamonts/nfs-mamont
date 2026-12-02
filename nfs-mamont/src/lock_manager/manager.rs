@@ -1,6 +1,6 @@
 use tokio::sync::RwLock;
 
-/// Concurrent byte-range lock manager over a pluggable [`LockStore`].
+/// Concurrent byte-range lock manager over a pluggable [`super::store::LockStore`].
 #[derive(Debug)]
 pub struct LockManager<S> {
     store: RwLock<S>,
@@ -15,8 +15,6 @@ impl<S: Default> Default for LockManager<S> {
 impl<S> LockManager<S> {
     /// Creates a lock manager wrapping `store`.
     pub fn new(store: S) -> Self {
-        Self {
-            store: RwLock::new(store),
-        }
+        Self { store: RwLock::new(store) }
     }
 }

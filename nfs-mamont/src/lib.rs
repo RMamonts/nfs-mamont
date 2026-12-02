@@ -6,7 +6,8 @@ pub mod connection_id;
 pub mod consts;
 mod context;
 mod limits;
-pub mod lock_manager;
+#[allow(dead_code)]
+mod lock_manager;
 pub mod mount;
 pub mod nlm;
 pub mod op_context;

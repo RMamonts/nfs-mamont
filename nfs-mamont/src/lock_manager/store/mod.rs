@@ -1,9 +1,7 @@
 pub mod by_file_and_owner;
 
-pub use by_file_and_owner::ByFileAndOwnerStore;
-
-use crate::lock_manager::{LockMode, OffsetRange};
 use crate::lock_manager::types::LockResult;
+use crate::lock_manager::{LockMode, OffsetRange};
 
 /// Active byte-range lock entry stored for a single file system object.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -16,7 +14,7 @@ pub struct ActiveLock<Owner> {
     pub mode: LockMode,
 }
 
-/// Pluggable in-memory storage backend for [`crate::lock_manager::LockManager`].
+/// Pluggable in-memory storage backend for [`super::manager::LockManager`].
 pub trait LockStore {
     /// Key identifying a file system object.
     type Object;

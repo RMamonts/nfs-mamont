@@ -14,10 +14,7 @@ pub struct ByFileAndOwnerStore<Object, Owner> {
 
 impl<Object, Owner> Default for ByFileAndOwnerStore<Object, Owner> {
     fn default() -> Self {
-        Self {
-            by_file: HashMap::new(),
-            files_by_owner: HashMap::new(),
-        }
+        Self { by_file: HashMap::new(), files_by_owner: HashMap::new() }
     }
 }
 
