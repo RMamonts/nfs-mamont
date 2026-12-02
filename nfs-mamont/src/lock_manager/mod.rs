@@ -6,5 +6,5 @@ pub mod ops;
 pub mod store;
 pub mod types;
 
-pub use offset_range::{OffsetRange};
+pub use offset_range::OffsetRange;
 pub use types::{LockConflict, LockMode};
