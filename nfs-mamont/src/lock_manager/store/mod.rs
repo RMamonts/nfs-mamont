@@ -1,5 +1,5 @@
-pub mod by_file_and_owner;
 pub mod active_lock;
+pub mod by_file_and_owner;
 
 use crate::lock_manager::store::active_lock::ActiveLock;
 use crate::lock_manager::types::LockResult;

@@ -17,9 +17,7 @@ impl<Owner> ActiveLock<Owner> {
     where
         Owner: PartialEq,
     {
-        self.owner != *owner
-            && self.range.overlaps(&range)
-            && self.mode.conflicts_with(mode)
+        self.owner != *owner && self.range.overlaps(&range) && self.mode.conflicts_with(mode)
     }
 
     /// Removes `cut` from this lock's range, returning up to two remaining locks
@@ -29,11 +27,7 @@ impl<Owner> ActiveLock<Owner> {
         Owner: Clone,
     {
         let (left, right) = self.range.subtract(&cut);
-        let to_lock = |range| Self {
-            owner: self.owner.clone(),
-            range,
-            mode: self.mode,
-        };
+        let to_lock = |range| Self { owner: self.owner.clone(), range, mode: self.mode };
         (left.map(to_lock), right.map(to_lock))
     }
 
@@ -59,11 +53,7 @@ mod tests {
     use super::*;
 
     fn lock(owner: &'static str, start: u64, end: u64, mode: LockMode) -> ActiveLock<&'static str> {
-        ActiveLock {
-            owner,
-            range: OffsetRange::bounded(start, end).unwrap(),
-            mode,
-        }
+        ActiveLock { owner, range: OffsetRange::bounded(start, end).unwrap(), mode }
     }
 
     #[test]
