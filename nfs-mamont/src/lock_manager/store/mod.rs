@@ -1,7 +1,7 @@
-use crate::lock_manager::store::active_lock::ActiveLock;
-
 pub mod active_lock;
 pub mod by_file_and_owner;
+
+use crate::lock_manager::store::active_lock::ActiveLock;
 
 /// Pluggable in-memory storage backend for [`super::manager::LockManager`].
 pub trait LockStore {

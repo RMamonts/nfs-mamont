@@ -1,7 +1,8 @@
 use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
 
-use crate::lock_manager::store::{ActiveLock, LockStore};
+use crate::lock_manager::store::active_lock::ActiveLock;
+use crate::lock_manager::store::LockStore;
 
 /// In-memory lock store indexed by both object and owner for fast per-file and
 /// per-owner (`release_owner`) lookups.
