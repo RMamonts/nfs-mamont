@@ -4,7 +4,9 @@ use crate::lock_manager::store::by_file_and_owner::ByFileAndOwnerStore;
 use crate::lock_manager::store::LockStore;
 
 mod acquire;
+mod release_owner;
 mod test;
+mod unlock;
 
 fn manager_with_locks(
     entries: Vec<(u64, Vec<ActiveLock<&'static str>>)>,

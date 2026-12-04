@@ -17,5 +17,5 @@ pub struct UnlockLockRequest<'a, Object, Owner> {
 pub trait UnlockLock<Object, Owner> {
     /// Releases locks owned by `request.owner` overlapping `request.range`
     /// on `request.object`, splitting remaining parts if needed.
-    async fn unlock(&self, request: UnlockLockRequest<'_, Owner, Object>) -> LockResult<()>;
+    async fn unlock(&self, request: UnlockLockRequest<'_, Object, Owner>) -> LockResult<()>;
 }
