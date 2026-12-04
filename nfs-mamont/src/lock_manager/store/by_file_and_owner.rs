@@ -87,6 +87,7 @@ mod test {
     use crate::lock_manager::store::by_file_and_owner::ByFileAndOwnerStore;
     use crate::lock_manager::store::{ActiveLock, LockStore};
     use crate::lock_manager::{LockMode, OffsetRange};
+    use crate::lock_manager::test_helpers::lock;
 
     #[test]
     fn locks_for_object_returns_empty_when_object_has_no_locks() {
@@ -119,10 +120,6 @@ mod test {
 
     fn range(start: u64, len: u64) -> OffsetRange {
         OffsetRange::from_offset_len(start, len).unwrap()
-    }
-
-    fn lock(owner: &str, start: u64, len: u64, mode: LockMode) -> ActiveLock<&str> {
-        ActiveLock { owner, range: range(start, len), mode }
     }
 
     #[test]
