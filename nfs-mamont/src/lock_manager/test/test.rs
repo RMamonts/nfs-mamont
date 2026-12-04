@@ -5,15 +5,15 @@ mod tests {
     use crate::lock_manager::store::active_lock::ActiveLock;
     use crate::lock_manager::store::by_file_and_owner::ByFileAndOwnerStore;
     use crate::lock_manager::store::LockStore;
-    use crate::lock_manager::{LockConflict, LockMode, OffsetRange};
     use crate::lock_manager::test_helpers::lock;
+    use crate::lock_manager::{LockConflict, LockMode, OffsetRange};
 
     fn manager_with_locks(
         entries: Vec<(u64, Vec<ActiveLock<&'static str>>)>,
     ) -> LockManager<ByFileAndOwnerStore<u64, &'static str>> {
         let mut store = ByFileAndOwnerStore::new();
         for (object, locks) in entries {
-            store.replace_object_locks(&object, locks).unwrap();
+            store.replace_object_locks(&object, locks);
         }
         LockManager::new(store)
     }
@@ -28,7 +28,7 @@ mod tests {
             mode: LockMode::Exclusive,
         };
 
-        assert_eq!(manager.test(req).await.unwrap(), TestResult::Available);
+        assert_eq!(manager.test(req).await, TestResult::Available);
     }
 
     #[tokio::test]
@@ -42,7 +42,7 @@ mod tests {
             mode: LockMode::Exclusive,
         };
 
-        assert_eq!(manager.test(req).await.unwrap(), TestResult::Available);
+        assert_eq!(manager.test(req).await, TestResult::Available);
     }
 
     #[tokio::test]
@@ -56,7 +56,7 @@ mod tests {
             mode: LockMode::Shared,
         };
 
-        assert_eq!(manager.test(req).await.unwrap(), TestResult::Available);
+        assert_eq!(manager.test(req).await, TestResult::Available);
     }
 
     #[tokio::test]
@@ -70,7 +70,7 @@ mod tests {
             mode: LockMode::Exclusive,
         };
 
-        assert_eq!(manager.test(req).await.unwrap(), TestResult::Available);
+        assert_eq!(manager.test(req).await, TestResult::Available);
     }
 
     #[tokio::test]
@@ -85,7 +85,7 @@ mod tests {
         };
 
         assert_eq!(
-            manager.test(req).await.unwrap(),
+            manager.test(req).await,
             TestResult::Conflict(LockConflict {
                 owner: "alice",
                 range: OffsetRange::bounded(0, 20).unwrap(),

@@ -3,7 +3,6 @@ use tokio::sync::RwLock;
 use crate::lock_manager::object_locks::ObjectLocks;
 use crate::lock_manager::ops::test::{TestLock, TestLockRequest, TestResult};
 use crate::lock_manager::store::LockStore;
-use crate::lock_manager::types::LockResult;
 use crate::lock_manager::LockConflict;
 
 /// Concurrent byte-range lock manager over a pluggable [`LockStore`].
@@ -25,7 +24,7 @@ impl<S> LockManager<S> {
     }
 }
 
-impl<S> TestLock<S::Owner, S::Object> for LockManager<S>
+impl<S> TestLock<S::Object, S::Owner> for LockManager<S>
 where
     S: LockStore + Send + Sync,
     S::Object: Sync,
@@ -33,10 +32,10 @@ where
 {
     async fn test(
         &self,
-        request: TestLockRequest<'_, S::Owner, S::Object>,
-    ) -> LockResult<TestResult<S::Owner>> {
+        request: TestLockRequest<'_, S::Object, S::Owner>,
+    ) -> TestResult<S::Owner> {
         let store = self.store.read().await;
-        let locks = ObjectLocks::from(store.locks_for_object(request.object)?);
+        let locks = ObjectLocks::from(store.locks_for_object(request.object));
 
         let result = match locks.find_conflict(request.owner, request.range, request.mode) {
             Some(conflict) => TestResult::Conflict(LockConflict {
@@ -47,6 +46,6 @@ where
             None => TestResult::Available,
         };
 
-        Ok(result)
+        result
     }
 }
