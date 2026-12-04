@@ -1,4 +1,5 @@
 use crate::lock_manager::offset_range::OffsetRange;
+use crate::lock_manager::store::active_lock::ActiveLock;
 
 /// Describes an existing lock that conflicts with a tested or requested lock.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -9,6 +10,18 @@ pub struct LockConflict<Owner> {
     pub mode: LockMode,
     /// Owner holding the conflicting lock.
     pub owner: Owner,
+}
+
+impl<Owner> From<ActiveLock<Owner>> for LockConflict<Owner> {
+    fn from(lock: ActiveLock<Owner>) -> Self {
+        LockConflict { range: lock.range, mode: lock.mode, owner: lock.owner }
+    }
+}
+
+impl<Owner: Clone> From<&ActiveLock<Owner>> for LockConflict<Owner> {
+    fn from(lock: &ActiveLock<Owner>) -> Self {
+        LockConflict { owner: lock.owner.clone(), range: lock.range, mode: lock.mode }
+    }
 }
 
 /// Unified error returned by byte-range lock manager operations.
