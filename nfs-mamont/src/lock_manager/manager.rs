@@ -3,7 +3,6 @@ use tokio::sync::RwLock;
 use crate::lock_manager::object_locks::ObjectLocks;
 use crate::lock_manager::ops::test::{TestLock, TestLockRequest, TestResult};
 use crate::lock_manager::store::LockStore;
-use crate::lock_manager::LockConflict;
 
 /// Concurrent byte-range lock manager over a pluggable [`LockStore`].
 #[derive(Debug)]
