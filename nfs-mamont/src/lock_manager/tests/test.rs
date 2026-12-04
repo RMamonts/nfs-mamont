@@ -2,21 +2,10 @@
 mod tests {
     use crate::lock_manager::manager::LockManager;
     use crate::lock_manager::ops::test::{TestLock, TestLockRequest, TestResult};
-    use crate::lock_manager::store::active_lock::ActiveLock;
     use crate::lock_manager::store::by_file_and_owner::ByFileAndOwnerStore;
-    use crate::lock_manager::store::LockStore;
     use crate::lock_manager::test_helpers::lock;
+    use crate::lock_manager::tests::manager_with_locks;
     use crate::lock_manager::{LockConflict, LockMode, OffsetRange};
-
-    fn manager_with_locks(
-        entries: Vec<(u64, Vec<ActiveLock<&'static str>>)>,
-    ) -> LockManager<ByFileAndOwnerStore<u64, &'static str>> {
-        let mut store = ByFileAndOwnerStore::new();
-        for (object, locks) in entries {
-            store.replace_object_locks(&object, locks);
-        }
-        LockManager::new(store)
-    }
 
     #[tokio::test]
     async fn test_returns_available_when_store_is_empty() {

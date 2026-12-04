@@ -108,7 +108,6 @@ impl<Owner> ObjectLocks<Owner> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::lock_manager::store::active_lock::ActiveLock;
     use crate::lock_manager::test_helpers::{lock, unbounded_lock};
 
     #[test]
