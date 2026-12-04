@@ -109,14 +109,7 @@ impl<Owner> ObjectLocks<Owner> {
 mod tests {
     use super::*;
     use crate::lock_manager::store::active_lock::ActiveLock;
-
-    fn lock(owner: &'static str, start: u64, end: u64, mode: LockMode) -> ActiveLock<&'static str> {
-        ActiveLock { owner, range: OffsetRange::bounded(start, end).unwrap(), mode }
-    }
-
-    fn unbounded_lock(owner: &'static str, start: u64, mode: LockMode) -> ActiveLock<&'static str> {
-        ActiveLock { owner, range: OffsetRange::from(start), mode }
-    }
+    use crate::lock_manager::test_helpers::{lock, unbounded_lock};
 
     #[test]
     fn find_conflict_returns_none_when_locks_are_empty() {
