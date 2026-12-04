@@ -25,7 +25,7 @@ impl<S> LockManager<S> {
     }
 }
 
-impl<S> TestLock<S::Owner, S::Object> for LockManager<S>
+impl<S> TestLock<S::Object, S::Owner> for LockManager<S>
 where
     S: LockStore + Send + Sync,
     S::Object: Sync,
@@ -33,7 +33,7 @@ where
 {
     async fn test(
         &self,
-        request: TestLockRequest<'_, S::Owner, S::Object>,
+        request: TestLockRequest<'_, S::Object, S::Owner>,
     ) -> LockResult<TestResult<S::Owner>> {
         let store = self.store.read().await;
         let locks = ObjectLocks::from(store.locks_for_object(request.object)?);

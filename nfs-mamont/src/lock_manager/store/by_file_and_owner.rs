@@ -86,8 +86,8 @@ where
 mod test {
     use crate::lock_manager::store::by_file_and_owner::ByFileAndOwnerStore;
     use crate::lock_manager::store::{ActiveLock, LockStore};
-    use crate::lock_manager::{LockMode, OffsetRange};
     use crate::lock_manager::test_helpers::lock;
+    use crate::lock_manager::{LockMode, OffsetRange};
 
     #[test]
     fn locks_for_object_returns_empty_when_object_has_no_locks() {

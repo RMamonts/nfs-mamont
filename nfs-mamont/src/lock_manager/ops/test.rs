@@ -29,6 +29,6 @@ pub trait TestLock<Object, Owner> {
     /// Checks whether a lock with `request` would conflict with existing locks.
     async fn test(
         &self,
-        request: TestLockRequest<'_, Owner, Object>,
+        request: TestLockRequest<'_, Object, Owner>,
     ) -> LockResult<TestResult<Owner>>;
 }

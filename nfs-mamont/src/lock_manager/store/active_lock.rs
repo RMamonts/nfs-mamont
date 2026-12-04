@@ -50,8 +50,8 @@ impl<Owner> ActiveLock<Owner> {
 
 #[cfg(test)]
 mod tests {
-    use crate::lock_manager::test_helpers::lock;
     use super::*;
+    use crate::lock_manager::test_helpers::lock;
 
     #[test]
     fn conflicts_with_returns_false_for_same_owner() {

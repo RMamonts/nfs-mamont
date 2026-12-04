@@ -7,11 +7,7 @@ pub(super) fn lock(
     end: u64,
     mode: LockMode,
 ) -> ActiveLock<&'static str> {
-    ActiveLock {
-        owner,
-        range: OffsetRange::bounded(start, end).unwrap(),
-        mode,
-    }
+    ActiveLock { owner, range: OffsetRange::bounded(start, end).unwrap(), mode }
 }
 
 pub(super) fn unbounded_lock(
@@ -19,9 +15,5 @@ pub(super) fn unbounded_lock(
     start: u64,
     mode: LockMode,
 ) -> ActiveLock<&'static str> {
-    ActiveLock {
-        owner,
-        range: OffsetRange::from(start),
-        mode,
-    }
+    ActiveLock { owner, range: OffsetRange::from(start), mode }
 }

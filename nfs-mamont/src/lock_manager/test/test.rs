@@ -5,8 +5,8 @@ mod tests {
     use crate::lock_manager::store::active_lock::ActiveLock;
     use crate::lock_manager::store::by_file_and_owner::ByFileAndOwnerStore;
     use crate::lock_manager::store::LockStore;
-    use crate::lock_manager::{LockConflict, LockMode, OffsetRange};
     use crate::lock_manager::test_helpers::lock;
+    use crate::lock_manager::{LockConflict, LockMode, OffsetRange};
 
     fn manager_with_locks(
         entries: Vec<(u64, Vec<ActiveLock<&'static str>>)>,
