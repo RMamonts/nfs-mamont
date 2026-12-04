@@ -2,7 +2,9 @@ use tokio::sync::RwLock;
 
 use crate::lock_manager::object_locks::ObjectLocks;
 use crate::lock_manager::ops::acquire::{AcquireLock, AcquireLockRequest, AcquireResult};
+use crate::lock_manager::ops::release_owner::ReleaseOwner;
 use crate::lock_manager::ops::test::{TestLock, TestLockRequest, TestResult};
+use crate::lock_manager::ops::unlock::{UnlockLock, UnlockLockRequest};
 use crate::lock_manager::store::LockStore;
 
 /// Concurrent byte-range lock manager over a pluggable [`LockStore`].
@@ -66,6 +68,31 @@ where
             }
             Err(conflict) => AcquireResult::Denied(conflict.into()),
         }
+    }
+}
+
+impl<S> UnlockLock<S::Object, S::Owner> for LockManager<S>
+where
+    S: LockStore + Send + Sync,
+    S::Object: Sync,
+    S::Owner: PartialEq + Clone + Sync,
+{
+    async fn unlock(&self, request: UnlockLockRequest<'_, S::Object, S::Owner>) {
+        let mut store = self.store.write().await;
+        let mut locks = ObjectLocks::from(store.locks_for_object(request.object));
+
+        locks.remove_range(request.owner, request.range);
+        store.replace_object_locks(request.object, locks.into_vec());
+    }
+}
+
+impl<S> ReleaseOwner<S::Owner> for LockManager<S>
+where
+    S: LockStore + Send + Sync,
+    S::Owner: Sync,
+{
+    async fn release_owner(&self, owner: &S::Owner) {
+        self.store.write().await.remove_owner(owner)
     }
 }
 
