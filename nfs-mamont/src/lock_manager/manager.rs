@@ -1,6 +1,7 @@
 use tokio::sync::RwLock;
 
 use crate::lock_manager::object_locks::ObjectLocks;
+use crate::lock_manager::ops::acquire::{AcquireLock, AcquireLockRequest, AcquireResult};
 use crate::lock_manager::ops::test::{TestLock, TestLockRequest, TestResult};
 use crate::lock_manager::store::LockStore;
 use crate::lock_manager::types::LockResult;
@@ -43,5 +44,41 @@ where
         };
 
         Ok(result)
+    }
+}
+
+impl<S> AcquireLock<S::Object, S::Owner> for LockManager<S>
+where
+    S: LockStore + Send + Sync,
+    S::Object: Sync,
+    S::Owner: PartialEq + Clone + Sync,
+{
+    async fn acquire(
+        &self,
+        request: AcquireLockRequest<'_, S::Object, S::Owner>,
+    ) -> LockResult<AcquireResult<S::Owner>> {
+        // Grace-period reclaim semantics are not enforced yet
+        let _ = request.claim;
+
+        let mut store = self.store.write().await;
+        let mut locks = ObjectLocks::from(store.locks_for_object(request.object)?);
+
+        match locks.try_insert(request.owner, request.range, request.mode) {
+            Ok(()) => {
+                store.replace_object_locks(request.object, locks.into_vec())?;
+                Ok(AcquireResult::Granted)
+            }
+            Err(conflict) => Ok(AcquireResult::Denied(conflict.into())),
+        }
+    }
+}
+
+#[cfg(test)]
+impl<S: LockStore> LockManager<S> {
+    pub(super) async fn stored_locks(
+        &self,
+        object: &S::Object,
+    ) -> Vec<super::store::active_lock::ActiveLock<S::Owner>> {
+        self.store.read().await.locks_for_object(object).unwrap()
     }
 }
