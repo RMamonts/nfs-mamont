@@ -38,11 +38,7 @@ where
         let locks = ObjectLocks::from(store.locks_for_object(request.object));
 
         let result = match locks.find_conflict(request.owner, request.range, request.mode) {
-            Some(conflict) => TestResult::Conflict(LockConflict {
-                owner: conflict.owner.clone(),
-                range: conflict.range,
-                mode: conflict.mode,
-            }),
+            Some(conflict) => TestResult::Conflict(conflict.into()),
             None => TestResult::Available,
         };
 
