@@ -86,6 +86,7 @@ where
 mod test {
     use crate::lock_manager::store::by_file_and_owner::ByFileAndOwnerStore;
     use crate::lock_manager::store::{ActiveLock, LockStore};
+    use crate::lock_manager::test_helpers::lock;
     use crate::lock_manager::{LockMode, OffsetRange};
 
     #[test]
@@ -121,10 +122,6 @@ mod test {
         OffsetRange::from_offset_len(start, len).unwrap()
     }
 
-    fn lock(owner: &str, start: u64, len: u64, mode: LockMode) -> ActiveLock<&str> {
-        ActiveLock { owner, range: range(start, len), mode }
-    }
-
     #[test]
     fn replaces_locks_and_cleans_obsolete_owner_index() {
         let mut store = ByFileAndOwnerStore::<u64, &str>::new();
@@ -132,14 +129,14 @@ mod test {
         store
             .replace_object_locks(
                 &10,
-                vec![lock("a", 0, 100, LockMode::Exclusive), lock("b", 200, 50, LockMode::Shared)],
+                vec![lock("a", 0, 100, LockMode::Exclusive), lock("b", 50, 200, LockMode::Shared)],
             )
             .unwrap();
 
         store
             .replace_object_locks(
                 &10,
-                vec![lock("b", 200, 50, LockMode::Shared), lock("c", 300, 20, LockMode::Exclusive)],
+                vec![lock("b", 50, 200, LockMode::Shared), lock("c", 20, 300, LockMode::Exclusive)],
             )
             .unwrap();
 
@@ -174,7 +171,7 @@ mod test {
                 &10,
                 vec![
                     lock("alice", 0, 10, LockMode::Shared),
-                    lock("alice", 20, 10, LockMode::Shared),
+                    lock("alice", 10, 20, LockMode::Shared),
                 ],
             )
             .unwrap();
@@ -208,8 +205,8 @@ mod test {
                 &10,
                 vec![
                     lock("alice", 0, 10, LockMode::Shared),
-                    lock("alice", 20, 10, LockMode::Shared),
-                    lock("bob", 50, 10, LockMode::Exclusive),
+                    lock("alice", 10, 20, LockMode::Shared),
+                    lock("bob", 10, 50, LockMode::Exclusive),
                 ],
             )
             .unwrap();
@@ -221,6 +218,6 @@ mod test {
         assert!(store.locks_for_object(&20).unwrap().is_empty());
 
         let locks_10 = store.locks_for_object(&10).unwrap();
-        assert_eq!(locks_10, vec![lock("bob", 50, 10, LockMode::Exclusive)]);
+        assert_eq!(locks_10, vec![lock("bob", 10, 50, LockMode::Exclusive)]);
     }
 }

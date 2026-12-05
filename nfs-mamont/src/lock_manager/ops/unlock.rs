@@ -3,7 +3,7 @@ use crate::lock_manager::types::LockResult;
 
 /// Request to release a byte-range lock held by an owner on an object.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct UnlockLockRequest<'a, Owner, Object> {
+pub struct UnlockLockRequest<'a, Object, Owner> {
     /// Target file system object.
     pub object: &'a Object,
     /// Owner releasing the lock.
@@ -14,8 +14,8 @@ pub struct UnlockLockRequest<'a, Owner, Object> {
 
 /// Protocol-independent interface for releasing byte-range locks.
 #[trait_variant::make(Send)]
-pub trait UnlockLock<Owner, Object> {
+pub trait UnlockLock<Object, Owner> {
     /// Releases locks owned by `request.owner` overlapping `request.range`
     /// on `request.object`, splitting remaining parts if needed.
-    async fn unlock(&self, request: UnlockLockRequest<'_, Owner, Object>) -> LockResult<()>;
+    async fn unlock(&self, request: UnlockLockRequest<'_, Object, Owner>) -> LockResult<()>;
 }
