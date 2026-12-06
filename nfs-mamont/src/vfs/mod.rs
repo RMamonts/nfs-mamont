@@ -136,7 +136,7 @@ pub enum Error {
     JUKEBOX = 10008,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct WccData {
     pub before: Option<file::WccAttr>,
     pub after: Option<file::Attr>,
@@ -262,3 +262,43 @@ impl<B: Buffer> NfsRes<B> {
         }
     }
 }
+
+macro_rules! impl_fail_from_err {
+    ($($mod_name:ident { $($field:ident),* }),* $(,)?) => {
+        $(
+            impl $mod_name::Fail {
+                /// Creates a `Fail` result from an [`Error`] with default values for all other fields.
+                pub fn from_err(error: Error) -> Self {
+                    Self {
+                        error,
+                        $($field: Default::default(),)*
+                    }
+                }
+            }
+        )*
+    };
+}
+
+impl_fail_from_err!(
+    access { object_attr },
+    commit { file_wcc },
+    create { wcc_data },
+    fs_info { root_attr },
+    fs_stat { root_attr },
+    get_attr {},
+    link { file_attr, dir_wcc },
+    lookup { dir_attr },
+    mk_dir { dir_wcc },
+    mk_node { dir_wcc },
+    path_conf { file_attr },
+    read { file_attr },
+    read_dir { dir_attr },
+    read_dir_plus { dir_attr },
+    read_link { symlink_attr },
+    remove { dir_wcc },
+    rename { from_dir_wcc, to_dir_wcc },
+    rm_dir { dir_wcc },
+    set_attr { wcc_data },
+    symlink { dir_wcc },
+    write { wcc_data },
+);
