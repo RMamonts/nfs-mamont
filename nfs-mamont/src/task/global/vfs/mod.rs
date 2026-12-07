@@ -224,9 +224,9 @@ impl<B: Buffer + 'static, V: Vfs<B> + Send + Sync + 'static> VfsManager<B, V> {
             let backend = self.backends.clone();
             self.join_set.spawn(async {
                 dispatch(backend, command).await;
+                // Held until the reply is queued, then goes to the next procedure.
+                drop(slot);
             });
-            // Held until the reply is queued, then goes to the next procedure.
-            drop(slot);
         }
     }
 }
