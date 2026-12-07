@@ -34,6 +34,7 @@ use crate::task::global::nlm::nlm_task::NlmTask;
 use crate::task::global::vfs::VfsManager;
 use crate::vfs::Vfs;
 
+use crate::consts::connection::VFS_QUANTUM;
 pub use allocator::{Allocator, Buffer};
 pub use backend::BackendRegistry;
 pub use context::ServerContext;
@@ -63,7 +64,8 @@ where
     nlm_task.spawn();
 
     // Dropped when the server stops, which closes the VFS channel.
-    let (vfs_manager, sender) = VfsManager::new(context.backends(), context.limits());
+    let (sender, receiver) = drr_channel::channel(context.limits().max_pending, VFS_QUANTUM);
+    let vfs_manager = VfsManager::new(context.backends(), receiver);
     vfs_manager.spawn();
 
     // Publish the NFS/MOUNT/NLM services to the local rpcbind

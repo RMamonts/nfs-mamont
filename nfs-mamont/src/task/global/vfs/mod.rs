@@ -3,15 +3,13 @@ mod tests;
 
 use std::sync::Arc;
 
-use drr_channel::{Cost, Sender};
+use drr_channel::{Cost, Receiver};
 use tokio::task::JoinSet;
 use tracing::{error, warn};
 
 use crate::allocator::Buffer;
 use crate::backend::BackendRegistry;
-use crate::consts::connection::VFS_QUANTUM;
 use crate::limits::budget::ReplySender;
-use crate::limits::Limits;
 use crate::parser::{NfsArgWrapper, NfsArguments};
 use crate::rpc::auth::Credential;
 use crate::task::{ProcReply, ProcResult};
@@ -186,26 +184,23 @@ pub struct VfsManager<B: Buffer, V: Vfs<B> + Send + Sync + 'static> {
 }
 
 impl<B: Buffer + 'static, V: Vfs<B> + Send + Sync + 'static> VfsManager<B, V> {
-    /// Creates a new [`VfsManager`] whose channel holds at most
-    /// [`Limits::max_pending`] procedures.
+    /// Creates a new [`VfsManager`]
     ///
     /// # Parameters
     ///
     /// - `backends` --- registry of filesystem implementations, may be empty
-    /// - `limits` --- limits of the server; only [`Limits::max_pending`] is used here
+    /// - `receiver` --- receiver part of [`drr_channel`]
     ///
     /// # Returns
     ///
-    /// The new [`VfsManager`] (call [`Self::spawn`] to run it) and the [`Sender`] that
-    /// opens the queues of new connections.
+    /// The new [`VfsManager`] (call [`Self::spawn`] to run it)
     ///
     /// # Panics
     ///
     /// If called outside of tokio runtime context.
-    pub fn new(backends: Arc<BackendRegistry<V>>, limits: Limits) -> (Self, Sender<VfsCommand<B>>) {
-        let (sender, receiver) = drr_channel::channel(limits.max_pending, VFS_QUANTUM);
+    pub fn new(backends: Arc<BackendRegistry<V>>, receiver: Receiver<VfsCommand<B>>) -> Self {
         let join_set = JoinSet::new();
-        (Self { receiver, join_set, backends }, sender)
+        Self { receiver, join_set, backends }
     }
 
     /// Spawns a [`VfsManager`].
