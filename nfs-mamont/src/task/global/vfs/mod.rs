@@ -46,7 +46,7 @@ fn cost<B: Buffer>(proc: &NfsArguments<B>) -> u32 {
     1 + bytes.div_ceil(COST_UNIT)
 }
 
-/// Queues the procedures of one connection for the pool, see [`VfsManager`].
+/// Queues the procedures of one connection for the [`VfsManager`].
 pub type VfsSender<B> = drr_channel::FlowSender<VfsCommand<B>>;
 
 /// Backend a parsed procedure has to be executed against.
@@ -167,29 +167,37 @@ fn failed_response<B: Buffer>(proc: &NfsArguments<B>, error: vfs::Error) -> NfsR
     }
 }
 
-/// Pool of workers fed from one queue per connection, served in deficit
-/// round robin, see [`drr_channel`].
+/// Serves the procedures of all connections against the backends.
 ///
-/// Dropping the manager closes the queues; the workers stop once they are drained.
+/// A single coordinator reads one queue per connection, served in deficit round robin,
+/// see [`drr_channel`], and dispatches each NFS procedure in its own task on a
+/// [`tokio::task::JoinSet`]. Procedures therefore run in parallel on the runtime worker
+/// threads, and the coordinator stays responsive while they execute.
+///
+/// Dropping the manager closes the queues; the coordinator stops once they are drained
+/// and its tasks are done.
 pub struct VfsManager<B: Buffer, V: Vfs<B> + Send + Sync + 'static> {
-    /// Opens the queues of new connections.
+    /// Registry of filesystem implementations, cloned into every dispatched task.
     backends: Arc<BackendRegistry<V>>,
+    /// Tasks executing the procedures, one per procedure.
     join_set: JoinSet<()>,
+    /// Queues of the connections, read by the coordinator.
     receiver: drr_channel::Receiver<VfsCommand<B>>,
 }
 
 impl<B: Buffer + 'static, V: Vfs<B> + Send + Sync + 'static> VfsManager<B, V> {
-    /// Creates a new [`VfsManager`] with [`Limits::vfs_concurrency`] workers that hold at
-    /// most [`Limits::max_pending`] procedures.
+    /// Creates a new [`VfsManager`] whose channel holds at most
+    /// [`Limits::max_pending`] procedures.
     ///
     /// # Parameters
     ///
     /// - `backends` --- registry of filesystem implementations, may be empty
-    /// - `limits` --- limits of the server
+    /// - `limits` --- limits of the server; only [`Limits::max_pending`] is used here
     ///
     /// # Returns
     ///
-    /// A new [`VfsManager`] whose workers are already running.
+    /// The new [`VfsManager`] (call [`Self::spawn`] to run it) and the [`Sender`] that
+    /// opens the queues of new connections.
     ///
     /// # Panics
     ///
@@ -197,7 +205,6 @@ impl<B: Buffer + 'static, V: Vfs<B> + Send + Sync + 'static> VfsManager<B, V> {
     pub fn new(backends: Arc<BackendRegistry<V>>, limits: Limits) -> (Self, Sender<VfsCommand<B>>) {
         let (sender, receiver) = drr_channel::channel(limits.max_pending, VFS_QUANTUM);
         let join_set = JoinSet::new();
-        let backends = backends.clone();
         (Self { receiver, join_set, backends }, sender)
     }
 
@@ -210,8 +217,8 @@ impl<B: Buffer + 'static, V: Vfs<B> + Send + Sync + 'static> VfsManager<B, V> {
         tokio::spawn(async move { self.run().await });
     }
 
-    /// Consumes commands until the pool is closed and drained, dispatching each NFS op
-    /// and sending replies.
+    /// Consumes commands until the channel is closed and drained, dispatching each NFS
+    /// op in its own task and sending replies.
     async fn run(mut self) {
         while let Some((command, slot)) = self.receiver.recv().await {
             let backend = self.backends.clone();

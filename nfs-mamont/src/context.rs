@@ -33,7 +33,7 @@ use crate::vfs::file::BackendId;
 ///     B: Buffer + 'static,
 ///     V: Vfs<B> + Send + Sync + 'static,
 /// {
-///     // Run up to 64 procedures against the backends at the same time.
+///     // Size the derived per-connection limits for the expected load.
 ///     let vfs_concurrency = NonZeroUsize::new(64).unwrap();
 ///     let context = ServerContext::new(allocator, vfs_concurrency);
 ///     // Keep a registry handle before the context is moved into the server task.
@@ -66,9 +66,11 @@ where
 {
     /// Creates a context with the given allocator and no backends attached.
     ///
-    /// `vfs_concurrency` is the maximum number of NFS procedures executed against the
-    /// backends at the same time; procedures beyond it wait in a queue. Set it to the
-    /// number of operations the backends can run in parallel (their queue depth).
+    /// `vfs_concurrency` sizes the derived limits, see [`Limits`]. It used to cap how
+    /// many NFS procedures ran against the backends at once, but with procedures now run
+    /// in their own tasks by the VFS manager there is no fixed cap anymore: keep it at
+    /// the number of operations the backends can run in parallel (their queue depth) so
+    /// the derived per-connection limits fit the load.
     pub fn new(allocator: Arc<A>, vfs_concurrency: NonZeroUsize) -> Self {
         let limits = limits::defaults(vfs_concurrency, allocator.pool_size());
 
@@ -154,12 +156,13 @@ where
         self
     }
 
-    /// Sets how many NFS procedures may wait for or run in the VFS pool at once, over
-    /// all connections, so that the queue does not grow with their number; MOUNT and NLM
-    /// procedures are not counted. The default is
+    /// Sets how many NFS procedures may wait or run at once, over all connections, so
+    /// that the queue does not grow with their number; MOUNT and NLM procedures are not
+    /// counted. The default is
     /// [`crate::consts::connection::PENDING_PER_VFS_WORKER`] × `vfs_concurrency`: a few
-    /// slots per VFS worker keep the pool busy, more only add queueing delay. A value
-    /// that is never reached, such as [`NonZeroUsize::MAX`], takes the limit off.
+    /// slots per unit of concurrency keep the VFS manager busy, more only add queueing
+    /// delay. A value that is never reached, such as [`NonZeroUsize::MAX`], takes the
+    /// limit off.
     pub fn with_max_pending(mut self, max_pending: NonZeroUsize) -> Self {
         self.limits.max_pending = max_pending;
         self

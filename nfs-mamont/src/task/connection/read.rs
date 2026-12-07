@@ -141,8 +141,8 @@ where
                     let xid = header.xid;
                     debug!(client=%self.client_id.into_inner(), xid, program="NFS", proc="NON_NULL", "rpc dispatch");
                     self.limits.charge(&mut result_tx, &proc);
-                    // Parsed before the pool's slot is taken, so that an idle connection
-                    // holds no slot.
+                    // Parsed before the [VFS channel](crate::task::global::vfs) slot is
+                    // taken, so that an idle connection holds no slot.
                     let command = VfsCommand { args: NfsArgWrapper { header, proc }, result_tx };
                     if let Err(command) = self.command_senders.pool_sender.send(command).await {
                         return command.result_tx.broken_pipe(xid).await;

@@ -62,7 +62,7 @@ where
     let (nlm_task, nlm_sender) = NlmTask::new(nlm_service);
     nlm_task.spawn();
 
-    // Dropped when the server stops, which closes the pool's queues.
+    // Dropped when the server stops, which closes the VFS channel.
     let (vfs_manager, sender) = VfsManager::new(context.backends(), context.limits());
     vfs_manager.spawn();
 
