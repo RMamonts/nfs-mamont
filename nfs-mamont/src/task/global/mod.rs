@@ -7,8 +7,6 @@
 //! - NLM (TODO: TBD)
 //! - AUTH (TODO: TBD)
 
-#[allow(dead_code)]
-pub mod manager;
 pub mod mount;
 pub mod nlm;
 pub mod vfs;
