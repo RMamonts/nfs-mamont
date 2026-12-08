@@ -38,21 +38,14 @@ where
     }
 
     fn replace_object_locks(&mut self, object: &Self::Object, locks: Vec<ActiveLock<Self::Owner>>) {
-        if let Some(previous_locks) = self.by_file.remove(object) {
-            for previous_lock in previous_locks {
-                if let Some(objects) = self.files_by_owner.get_mut(&previous_lock.owner) {
-                    objects.remove(object);
-                    if objects.is_empty() {
-                        self.files_by_owner.remove(&previous_lock.owner);
-                    }
-                }
-            }
-        }
+        let previous = self.by_file.get(object).map(Vec::as_slice).unwrap_or(&[]);
+        sync_owner_index(&mut self.files_by_owner, object, previous, &locks);
 
-        if !locks.is_empty() {
-            for lock in &locks {
-                self.files_by_owner.entry(lock.owner.clone()).or_default().insert(object.clone());
-            }
+        if locks.is_empty() {
+            self.by_file.remove(object);
+        } else if let Some(existing) = self.by_file.get_mut(object) {
+            *existing = locks;
+        } else {
             self.by_file.insert(object.clone(), locks);
         }
     }
@@ -70,6 +63,43 @@ where
                 }
             }
         }
+    }
+}
+
+fn remove_object_from_owner<Object, Owner>(
+    files_by_owner: &mut HashMap<Owner, HashSet<Object>>,
+    owner: &Owner,
+    object: &Object,
+) where
+    Object: Eq + Hash + Clone,
+    Owner: Eq + Hash + Clone,
+{
+    if let Some(objects) = files_by_owner.get_mut(owner) {
+        objects.remove(object);
+        if objects.is_empty() {
+            files_by_owner.remove(owner);
+        }
+    }
+}
+
+fn sync_owner_index<Object, Owner>(
+    files_by_owner: &mut HashMap<Owner, HashSet<Object>>,
+    object: &Object,
+    previous_locks: &[ActiveLock<Owner>],
+    next_locks: &[ActiveLock<Owner>],
+) where
+    Object: Eq + Hash + Clone,
+    Owner: Eq + Hash + Clone,
+{
+    let old_owners: HashSet<&Owner> = previous_locks.iter().map(|l| &l.owner).collect();
+    let new_owners: HashSet<&Owner> = next_locks.iter().map(|l| &l.owner).collect();
+
+    for &owner in old_owners.difference(&new_owners) {
+        remove_object_from_owner(files_by_owner, owner, object);
+    }
+
+    for &owner in new_owners.difference(&old_owners) {
+        files_by_owner.entry(owner.clone()).or_default().insert(object.clone());
     }
 }
 
