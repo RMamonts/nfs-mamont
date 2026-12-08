@@ -45,7 +45,7 @@ impl<B: Buffer + 'static> CommandSenders<B> {
 }
 
 /// Reads RPC commands from a network connection, parses them,
-/// and forwards to [`super::super::global::vfs::VfsTask`] or other global tasks.
+/// and forwards to [`super::super::global::vfs::VfsManager`] or other global tasks.
 pub struct ReadTask<
     A: Allocator + Send + Sync + 'static,
     B: Buffer + 'static = <A as Allocator>::Buffer,
@@ -141,8 +141,8 @@ where
                     let xid = header.xid;
                     debug!(client=%self.client_id.into_inner(), xid, program="NFS", proc="NON_NULL", "rpc dispatch");
                     self.limits.charge(&mut result_tx, &proc);
-                    // Parsed before the pool's slot is taken, so that an idle connection
-                    // holds no slot.
+                    // Parsed before the [VFS channel](crate::task::global::vfs) slot is
+                    // taken, so that an idle connection holds no slot.
                     let command = VfsCommand { args: NfsArgWrapper { header, proc }, result_tx };
                     if let Err(command) = self.command_senders.pool_sender.send(command).await {
                         return command.result_tx.broken_pipe(xid).await;

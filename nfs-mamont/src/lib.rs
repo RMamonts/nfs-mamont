@@ -31,7 +31,6 @@ use crate::limits::admission::Admission;
 use crate::mount::Mount;
 use crate::nlm::Nlm;
 use crate::task::connection;
-use crate::task::global::manager::ManagerTask;
 use crate::task::global::mount::MountTask;
 use crate::task::global::nlm::nlm_task::NlmTask;
 use crate::task::global::vfs::VfsManager;
@@ -65,13 +64,10 @@ where
     let (nlm_task, nlm_sender) = NlmTask::new(nlm_service);
     nlm_task.spawn();
 
-    // TODO: use ddr_channel with mpsc version (not mpms as current do)
+    // Dropped when the server stops, which closes the VFS channel.
     let (sender, receiver) = drr_channel::channel(context.limits().max_pending, VFS_QUANTUM);
-
-    let (manager_task, manager_recv) = ManagerTask::new(receiver);
-    manager_task.spawn();
-    // Dropped when the server stops, which closes the pool's queues.
-    VfsManager::spawn_vfs_tasks(context.backends(), manager_recv, context.limits());
+    let vfs_manager = VfsManager::new(context.backends(), receiver);
+    vfs_manager.spawn();
 
     // Publish the NFS/MOUNT/NLM services to the local rpcbind
     let port = listener.local_addr()?.port();
@@ -84,7 +80,7 @@ where
         ),
     }
 
-    let admission = Admission::new(context.limits());
+    let admission = Admission::new(&context.limits());
 
     // TODO: will be replaced with other solution in future
     let mut shutdown = Box::pin(signal::ctrl_c());

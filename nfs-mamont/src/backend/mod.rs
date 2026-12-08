@@ -50,8 +50,8 @@ impl<V> Slots<V> {
 /// Shared, cheaply clonable table of attached backends.
 ///
 /// The registry is stored behind an [`RwLock`] so backends can be added and removed
-/// while the server is running: VFS workers only take the read lock to clone the
-/// [`Arc`] of the backend addressed by the request.
+/// while the server is running: every dispatched NFS procedure takes the read lock only
+/// to clone the [`Arc`] of the backend addressed by the request.
 pub struct BackendRegistry<V> {
     /// Attached backends, indexed by the slot encoded in their file handles.
     slots: Arc<RwLock<Slots<V>>>,

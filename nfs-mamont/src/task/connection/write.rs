@@ -11,7 +11,7 @@ use crate::limits::budget::InFlightReply;
 use crate::rpc::{AuthFlavor, OpaqueAuth};
 use crate::serializer;
 
-/// Writes [`super::super::global::vfs::VfsTask`] responses to a network connection.
+/// Writes [`super::super::global::vfs::VfsManager`] responses to a network connection.
 pub struct WriteTask<B: Buffer> {
     writehalf: OwnedWriteHalf,
     result_receiver: async_channel::Receiver<InFlightReply<B>>,
