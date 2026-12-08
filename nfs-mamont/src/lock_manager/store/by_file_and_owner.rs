@@ -33,6 +33,8 @@ where
     type Object = Object;
     type Owner = Owner;
 
+    fn locks_for_object(&self, object: &Self::Object) -> &[ActiveLock<Self::Owner>] {
+        &*self.by_file.get(object).cloned().unwrap_or_default()
     fn locks_for_object(&self, object: &Self::Object) -> Vec<ActiveLock<Self::Owner>> {
         self.by_file.get(object).cloned().unwrap_or_default()
     }
