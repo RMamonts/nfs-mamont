@@ -1,9 +1,8 @@
-use crate::lock_manager::types::LockResult;
 use crate::lock_manager::{LockConflict, LockMode, OffsetRange};
 
 /// Request to check whether a byte-range lock conflicts with existing locks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct TestLockRequest<'a, Owner, Object> {
+pub struct TestLockRequest<'a, Object, Owner> {
     /// Target file system object.
     pub object: &'a Object,
     /// Owner performing the check.
@@ -25,10 +24,7 @@ pub enum TestResult<Owner> {
 
 /// Protocol-independent interface for testing byte-range lock availability.
 #[trait_variant::make(Send)]
-pub trait TestLock<Owner, Object> {
+pub trait TestLock<Object, Owner> {
     /// Checks whether a lock with `request` would conflict with existing locks.
-    async fn test(
-        &self,
-        request: TestLockRequest<'_, Owner, Object>,
-    ) -> LockResult<TestResult<Owner>>;
+    async fn test(&self, request: TestLockRequest<'_, Object, Owner>) -> TestResult<Owner>;
 }

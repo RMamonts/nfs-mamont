@@ -2,7 +2,6 @@ use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
 
 use crate::lock_manager::store::{ActiveLock, LockStore};
-use crate::lock_manager::types::LockResult;
 
 /// In-memory lock store indexed by both object and owner for fast per-file and
 /// per-owner (`release_owner`) lookups.
@@ -33,7 +32,7 @@ where
     type Object = Object;
     type Owner = Owner;
 
-    fn locks_for_object(&self, _object: &Self::Object) -> LockResult<Vec<ActiveLock<Self::Owner>>> {
+    fn locks_for_object(&self, _object: &Self::Object) -> Vec<ActiveLock<Self::Owner>> {
         todo!()
     }
 
@@ -41,11 +40,11 @@ where
         &mut self,
         _object: &Self::Object,
         _locks: Vec<ActiveLock<Self::Owner>>,
-    ) -> LockResult<()> {
+    ) {
         todo!()
     }
 
-    fn remove_owner(&mut self, _owner: &Self::Owner) -> LockResult<()> {
+    fn remove_owner(&mut self, _owner: &Self::Owner) {
         todo!()
     }
 }

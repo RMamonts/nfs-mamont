@@ -1,4 +1,3 @@
-use crate::lock_manager::types::LockResult;
 use crate::lock_manager::{LockConflict, LockMode, OffsetRange};
 
 /// Request to acquire or update a byte-range lock on an object.
@@ -27,8 +26,6 @@ pub enum AcquireResult<Owner> {
 #[trait_variant::make(Send)]
 pub trait AcquireLock<Object, Owner> {
     /// Attempts to acquire or update a byte-range lock for `request`.
-    async fn acquire(
-        &self,
-        request: AcquireLockRequest<'_, Object, Owner>,
-    ) -> LockResult<AcquireResult<Owner>>;
+    async fn acquire(&self, request: AcquireLockRequest<'_, Object, Owner>)
+        -> AcquireResult<Owner>;
 }
