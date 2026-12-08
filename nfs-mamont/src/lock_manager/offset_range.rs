@@ -55,11 +55,7 @@ impl OffsetRange {
 
     /// Returns the start and end minus the start, if the end is not None.
     pub fn start_and_length(&self) -> (u64, Option<u64>) {
-        let end = match self.end {
-            Some(end) => end,
-            None => return (self.start, None),
-        };
-        (self.start, Some(end.saturating_sub(self.start)))
+        (self.start, self.end.map(|end| end.saturating_sub(self.start)))
     }
 
     /// Returns `true` if `self` and `other` share at least one offset.
@@ -130,6 +126,11 @@ mod test {
             (0, Some(u64::MAX)),
             OffsetRange::bounded(0, u64::MAX).unwrap().start_and_length()
         );
+    }
+
+    #[test]
+    fn start_and_length_returns_correct_value_for_standard_range() {
+        assert_eq!((10, Some(15)), OffsetRange::bounded(10, 25).unwrap().start_and_length())
     }
 
     #[test]
