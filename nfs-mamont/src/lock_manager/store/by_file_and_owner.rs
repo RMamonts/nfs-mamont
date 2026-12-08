@@ -32,7 +32,7 @@ where
     type Object = Object;
     type Owner = Owner;
 
-    fn locks_for_object(&self, _object: &Self::Object) -> Vec<ActiveLock<Self::Owner>> {
+    fn locks_for_object(&self, _object: &Self::Object) -> &[ActiveLock<Self::Owner>] {
         todo!()
     }
 

@@ -44,7 +44,7 @@ impl OffsetRange {
     ///
     /// # Errors
     ///
-    /// Returns [`RangeError::Overflow`] if `offset + length` exceeds `usize::MAX`.
+    /// Returns [`RangeError::Overflow`] if `offset + length` exceeds `u64::MAX`.
     pub fn from_offset_len(offset: u64, length: u64) -> Result<Self, RangeError> {
         if length == 0 {
             return Err(RangeError::InvalidBounds);
