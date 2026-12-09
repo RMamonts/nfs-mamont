@@ -68,6 +68,10 @@ where
             return AcquireResult::Denied(conflict.into());
         }
 
+        if ObjectLocks::is_covered_in(current, request.owner, request.range, request.mode) {
+            return AcquireResult::Granted;
+        }
+
         let mut locks = ObjectLocks::from(current.to_vec());
         match locks.try_insert(request.owner, request.range, request.mode) {
             Ok(()) => {
@@ -88,7 +92,8 @@ where
     async fn unlock(&self, request: UnlockLockRequest<'_, S::Object, S::Owner>) {
         let mut store = self.store.write().await;
         let current = store.locks_for_object(request.object);
-        if current.is_empty() {
+
+        if !ObjectLocks::has_overlapping_in(current, request.owner, request.range) {
             return;
         }
 
