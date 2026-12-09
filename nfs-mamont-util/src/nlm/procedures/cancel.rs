@@ -1,4 +1,5 @@
 use nfs_mamont::auth::Credential;
+use nfs_mamont::connection_id::ConnectionId;
 use nfs_mamont::nlm::procedures::cancel::{Cancel, Nlm4CancelArgs, Nlm4CancelRes};
 use nfs_mamont::nlm::Nlm4Stats;
 
@@ -6,7 +7,7 @@ use crate::nlm::lock_types::{ActiveLock, PendingLock};
 use crate::nlm::NlmService;
 
 impl Cancel for NlmService {
-    async fn cancel(&self, args: Nlm4CancelArgs, _cred: &Credential) -> Nlm4CancelRes {
+    async fn cancel(&self, args: Nlm4CancelArgs, _connection_id: ConnectionId, _cred: &Credential) -> Nlm4CancelRes {
         let target = PendingLock {
             caller_name: args.lock.caller_name.into_inner(),
             system_identifier: args.lock.system_identifier,
