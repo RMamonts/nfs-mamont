@@ -1,16 +1,5 @@
 use crate::lock_manager::offset_range::OffsetRange;
 
-/// Describes an existing lock that conflicts with a tested or requested lock.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LockConflict<Owner> {
-    /// Byte range of the conflicting lock.
-    pub range: OffsetRange,
-    /// Mode of the conflicting lock.
-    pub mode: LockMode,
-    /// Owner holding the conflicting lock.
-    pub owner: Owner,
-}
-
 /// Access mode requested or held for a byte-range lock.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum LockMode {
@@ -28,6 +17,17 @@ impl LockMode {
     pub fn conflicts_with(self, other: Self) -> bool {
         matches!((self, other), (Self::Exclusive, _) | (_, Self::Exclusive))
     }
+}
+
+/// Describes an existing lock that conflicts with a tested or requested lock.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LockConflict<Owner> {
+    /// Byte range of the conflicting lock.
+    pub range: OffsetRange,
+    /// Mode of the conflicting lock.
+    pub mode: LockMode,
+    /// Owner holding the conflicting lock.
+    pub owner: Owner,
 }
 
 #[cfg(test)]
