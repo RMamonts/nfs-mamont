@@ -136,9 +136,15 @@ pub enum Error {
     JUKEBOX = 10008,
 }
 
+/// Weak cache consistency data (`wcc_data` in RFC 1813).
+///
+/// [`Default::default`] produces empty data (`before: None`, `after: None`),
+/// used when no attributes are available.
 #[derive(Clone, Default)]
 pub struct WccData {
+    /// Object attributes before the operation, if available.
     pub before: Option<file::WccAttr>,
+    /// Object attributes after the operation, if available.
     pub after: Option<file::Attr>,
 }
 
@@ -263,6 +269,10 @@ impl<B: Buffer> NfsRes<B> {
     }
 }
 
+/// Generates `Fail::from_err` constructors for [`crate::vfs`] procedure modules.
+///
+/// Each entry names a submodule defining `pub struct Fail` with an `error: Error`
+/// field and lists the remaining fields of `Fail` to fill with [`Default::default`].
 macro_rules! impl_fail_from_err {
     ($($mod_name:ident { $($field:ident),* }),* $(,)?) => {
         $(
@@ -273,6 +283,12 @@ macro_rules! impl_fail_from_err {
                         error,
                         $($field: Default::default(),)*
                     }
+                }
+            }
+
+            impl From<Error> for $mod_name::Fail {
+                fn from(error: Error) -> Self {
+                    Self::from_err(error)
                 }
             }
         )*
