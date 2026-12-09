@@ -11,14 +11,6 @@ pub struct LockConflict<Owner> {
     pub owner: Owner,
 }
 
-/// Unified error returned by byte-range lock manager operations.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum LockError {
-    // TODO: Errors will be added as the implementation progresses.
-}
-
-pub type LockResult<T> = Result<T, LockError>;
-
 /// Access mode requested or held for a byte-range lock.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum LockMode {
