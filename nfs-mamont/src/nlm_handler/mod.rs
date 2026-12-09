@@ -19,6 +19,11 @@ mod owner;
 #[cfg(test)]
 mod tests;
 
+/// NLMv4 protocol handler implementing [`Test`], [`Lock`], [`Unlock`], and [`Cancel`]
+/// over a lock manager `M`.
+///
+/// Translates NLMv4 wire arguments into `lock_manager` domain operations, identifies
+/// lock owners via [`NlmOwner`], and maps domain results back to [`Nlm4Stats`] replies.
 pub struct NlmHandler<M> {
     manager: Arc<M>,
 }
