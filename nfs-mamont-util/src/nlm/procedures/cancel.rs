@@ -7,7 +7,12 @@ use crate::nlm::lock_types::{ActiveLock, PendingLock};
 use crate::nlm::NlmService;
 
 impl Cancel for NlmService {
-    async fn cancel(&self, args: Nlm4CancelArgs, _connection_id: ConnectionId, _cred: &Credential) -> Nlm4CancelRes {
+    async fn cancel(
+        &self,
+        args: Nlm4CancelArgs,
+        _connection_id: ConnectionId,
+        _cred: &Credential,
+    ) -> Nlm4CancelRes {
         let target = PendingLock {
             caller_name: args.lock.caller_name.into_inner(),
             system_identifier: args.lock.system_identifier,
