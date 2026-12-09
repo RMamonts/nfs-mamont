@@ -23,6 +23,20 @@ impl<Owner> ObjectLocks<Owner> {
         self.0
     }
 
+    /// Returns the first active lock in `locks` that conflicts with a request
+    /// from `owner` for `range` in `mode`, if any.
+    pub(super) fn find_conflict_in<'a>(
+        locks: &'a [ActiveLock<Owner>],
+        owner: &Owner,
+        range: OffsetRange,
+        mode: LockMode,
+    ) -> Option<&'a ActiveLock<Owner>>
+    where
+        Owner: PartialEq,
+    {
+        locks.iter().find(|lock| lock.conflicts_with(owner, range, mode))
+    }
+
     /// Returns the first active lock that conflicts with a request from `owner`
     /// for `range` in `mode`, if any.
     pub(super) fn find_conflict(
@@ -34,7 +48,7 @@ impl<Owner> ObjectLocks<Owner> {
     where
         Owner: PartialEq,
     {
-        self.0.iter().find(|lock| lock.conflicts_with(owner, range, mode))
+        Self::find_conflict_in(&self.0, owner, range, mode)
     }
 
     /// Removes `range` from all active locks held by `owner`, trimming or splitting
@@ -109,6 +123,43 @@ impl<Owner> ObjectLocks<Owner> {
 mod tests {
     use super::*;
     use crate::lock_manager::test_helpers::{lock, unbounded_lock};
+
+    #[test]
+    fn find_conflict_in_returns_none_for_empty_slice() {
+        let locks: &[ActiveLock<&str>] = &[];
+        let req_range = OffsetRange::bounded(0, 10).unwrap();
+
+        assert_eq!(
+            ObjectLocks::find_conflict_in(locks, &"alice", req_range, LockMode::Exclusive),
+            None
+        );
+    }
+
+    #[test]
+    fn find_conflict_in_returns_none_when_slice_has_only_compatible_locks() {
+        let locks = [
+            lock("a", 0, 20, LockMode::Exclusive),
+            lock("b", 0, 10, LockMode::Shared),
+            lock("c", 20, 30, LockMode::Exclusive),
+        ];
+        let req_range = OffsetRange::bounded(5, 15).unwrap();
+
+        assert_eq!(ObjectLocks::find_conflict_in(&locks, &"a", req_range, LockMode::Shared), None);
+    }
+
+    #[test]
+    fn find_conflict_in_returns_first_conflicting_lock_from_slice() {
+        let first_conflict = lock("b", 10, 20, LockMode::Exclusive);
+        let second_conflict = lock("c", 12, 18, LockMode::Exclusive);
+        let locks =
+            [lock("a", 0, 20, LockMode::Exclusive), first_conflict.clone(), second_conflict];
+        let req_range = OffsetRange::bounded(10, 20).unwrap();
+
+        assert_eq!(
+            ObjectLocks::find_conflict_in(&locks, &"a", req_range, LockMode::Shared),
+            Some(&first_conflict)
+        );
+    }
 
     #[test]
     fn find_conflict_returns_none_when_locks_are_empty() {
