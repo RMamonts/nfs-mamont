@@ -1,13 +1,94 @@
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
-
 use tokio::sync::Barrier;
 
 use crate::lock_manager::manager::LockManager;
 use crate::lock_manager::ops::acquire::{AcquireLock, AcquireLockRequest, AcquireResult};
 use crate::lock_manager::store::by_file_and_owner::ByFileAndOwnerStore;
-use crate::lock_manager::test_helpers::lock;
+use crate::lock_manager::test_helpers::{lock, CountingStore};
 use crate::lock_manager::tests::manager_with_locks;
 use crate::lock_manager::{LockConflict, LockMode, OffsetRange};
+
+#[tokio::test]
+async fn acquire_skips_store_write_on_idempotent_subrange() {
+    let (store, replace_calls) = CountingStore::new(ByFileAndOwnerStore::<u64, &str>::new());
+    let manager = LockManager::new(store);
+
+    manager
+        .acquire(AcquireLockRequest {
+            object: &1,
+            owner: &"alice",
+            range: OffsetRange::bounded(0, 30).unwrap(),
+            mode: LockMode::Exclusive,
+        })
+        .await;
+
+    let res = manager
+        .acquire(AcquireLockRequest {
+            object: &1,
+            owner: &"alice",
+            range: OffsetRange::bounded(10, 20).unwrap(),
+            mode: LockMode::Exclusive,
+        })
+        .await;
+
+    assert_eq!(res, AcquireResult::Granted);
+    assert_eq!(replace_calls.load(Ordering::Relaxed), 1);
+}
+
+#[tokio::test]
+async fn acquire_skips_store_write_when_denied_by_conflict() {
+    let (store, replace_calls) = CountingStore::new(ByFileAndOwnerStore::<u64, &str>::new());
+    let manager = LockManager::new(store);
+
+    manager
+        .acquire(AcquireLockRequest {
+            object: &1,
+            owner: &"alice",
+            range: OffsetRange::bounded(0, 20).unwrap(),
+            mode: LockMode::Exclusive,
+        })
+        .await;
+
+    let res = manager
+        .acquire(AcquireLockRequest {
+            object: &1,
+            owner: &"bob",
+            range: OffsetRange::bounded(10, 30).unwrap(),
+            mode: LockMode::Shared,
+        })
+        .await;
+
+    assert!(matches!(res, AcquireResult::Denied(_)));
+    assert_eq!(replace_calls.load(Ordering::Relaxed), 1);
+}
+
+#[tokio::test]
+async fn acquire_writes_store_when_downgrading_already_covered_subrange() {
+    let (store, replace_calls) = CountingStore::new(ByFileAndOwnerStore::<u64, &str>::new());
+    let manager = LockManager::new(store);
+
+    manager
+        .acquire(AcquireLockRequest {
+            object: &1,
+            owner: &"alice",
+            range: OffsetRange::bounded(0, 30).unwrap(),
+            mode: LockMode::Exclusive,
+        })
+        .await;
+
+    let res = manager
+        .acquire(AcquireLockRequest {
+            object: &1,
+            owner: &"alice",
+            range: OffsetRange::bounded(10, 20).unwrap(),
+            mode: LockMode::Shared,
+        })
+        .await;
+
+    assert_eq!(res, AcquireResult::Granted);
+    assert_eq!(replace_calls.load(Ordering::Relaxed), 2);
+}
 
 #[tokio::test]
 async fn acquire_returns_granted_when_store_is_empty() {

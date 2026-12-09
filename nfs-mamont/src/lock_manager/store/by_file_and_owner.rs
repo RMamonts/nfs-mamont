@@ -33,8 +33,8 @@ where
     type Object = Object;
     type Owner = Owner;
 
-    fn locks_for_object(&self, object: &Self::Object) -> Vec<ActiveLock<Self::Owner>> {
-        self.by_file.get(object).cloned().unwrap_or_default()
+    fn locks_for_object(&self, object: &Self::Object) -> &[ActiveLock<Self::Owner>] {
+        self.by_file.get(object).map_or(&[], Vec::as_slice)
     }
 
     fn replace_object_locks(&mut self, object: &Self::Object, locks: Vec<ActiveLock<Self::Owner>>) {
@@ -105,6 +105,8 @@ fn sync_owner_index<Object, Owner>(
 
 #[cfg(test)]
 mod test {
+    use std::collections::HashSet;
+
     use crate::lock_manager::store::by_file_and_owner::ByFileAndOwnerStore;
     use crate::lock_manager::store::{ActiveLock, LockStore};
     use crate::lock_manager::test_helpers::lock;
@@ -119,7 +121,7 @@ mod test {
     }
 
     #[test]
-    fn locks_for_object_returns_all_locks_for_arget_object_only() {
+    fn locks_for_object_returns_all_locks_for_target_object_only() {
         let mut store = ByFileAndOwnerStore::<u64, &str>::default();
         let lock_a = ActiveLock {
             owner: "owner-1",
@@ -149,12 +151,12 @@ mod test {
 
         store.replace_object_locks(
             &10,
-            vec![lock("a", 0, 100, LockMode::Exclusive), lock("b", 200, 50, LockMode::Shared)],
+            vec![lock("a", 0, 100, LockMode::Exclusive), lock("b", 50, 200, LockMode::Shared)],
         );
 
         store.replace_object_locks(
             &10,
-            vec![lock("b", 200, 50, LockMode::Shared), lock("c", 300, 20, LockMode::Exclusive)],
+            vec![lock("b", 50, 200, LockMode::Shared), lock("c", 20, 300, LockMode::Exclusive)],
         );
 
         let locks = store.locks_for_object(&10);
@@ -162,8 +164,9 @@ mod test {
         assert_eq!(locks[0].owner, "b");
         assert_eq!(locks[1].owner, "c");
 
-        store.remove_owner(&"a");
-        assert_eq!(store.locks_for_object(&10).len(), 2);
+        assert!(!store.files_by_owner.contains_key(&"a"));
+        assert_eq!(store.files_by_owner.get(&"b"), Some(&HashSet::from([10])));
+        assert_eq!(store.files_by_owner.get(&"c"), Some(&HashSet::from([10])));
     }
 
     #[test]
@@ -185,14 +188,16 @@ mod test {
 
         store.replace_object_locks(
             &10,
-            vec![lock("alice", 0, 10, LockMode::Shared), lock("alice", 20, 10, LockMode::Shared)],
+            vec![lock("alice", 0, 10, LockMode::Shared), lock("alice", 10, 20, LockMode::Shared)],
         );
+        assert_eq!(store.files_by_owner.get(&"alice"), Some(&HashSet::from([10])));
+
+        store.replace_object_locks(&10, vec![lock("alice", 10, 20, LockMode::Shared)]);
+        assert_eq!(store.files_by_owner.get(&"alice"), Some(&HashSet::from([10])));
 
         store.replace_object_locks(&10, Vec::new());
         assert!(store.locks_for_object(&10).is_empty());
-
-        store.replace_object_locks(&10, Vec::new());
-        assert!(store.locks_for_object(&10).is_empty());
+        assert!(!store.files_by_owner.contains_key(&"alice"));
     }
 
     #[test]
@@ -201,8 +206,17 @@ mod test {
 
         store.replace_object_locks(&1, vec![lock("alice", 0, 16, LockMode::Exclusive)]);
 
+        store.remove_owner(&"bob");
+        assert_eq!(store.locks_for_object(&1).len(), 1);
+        assert_eq!(store.files_by_owner.get(&"alice"), Some(&HashSet::from([1])));
+
         store.remove_owner(&"alice");
         assert!(store.locks_for_object(&1).is_empty());
+        assert!(!store.files_by_owner.contains_key(&"alice"));
+
+        store.remove_owner(&"alice");
+        assert!(store.locks_for_object(&1).is_empty());
+        assert!(!store.files_by_owner.contains_key(&"alice"));
     }
 
     #[test]
@@ -213,8 +227,8 @@ mod test {
             &10,
             vec![
                 lock("alice", 0, 10, LockMode::Shared),
-                lock("alice", 20, 10, LockMode::Shared),
-                lock("bob", 50, 10, LockMode::Exclusive),
+                lock("alice", 10, 20, LockMode::Shared),
+                lock("bob", 10, 50, LockMode::Exclusive),
             ],
         );
 
@@ -225,6 +239,6 @@ mod test {
         assert!(store.locks_for_object(&20).is_empty());
 
         let locks_10 = store.locks_for_object(&10);
-        assert_eq!(locks_10, vec![lock("bob", 50, 10, LockMode::Exclusive)]);
+        assert_eq!(locks_10, vec![lock("bob", 10, 50, LockMode::Exclusive)]);
     }
 }
