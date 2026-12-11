@@ -99,11 +99,68 @@ impl OffsetRange {
 
         (left, right)
     }
+
+    /// Returns `true` if `self` completely covers `other`.
+    pub fn contains_range(&self, other: &Self) -> bool {
+        self.start <= other.start
+            && match (self.end, other.end) {
+                (None, _) => true,
+                (Some(_), None) => false,
+                (Some(self_end), Some(other_end)) => self_end >= other_end,
+            }
+    }
 }
 
 #[cfg(test)]
 mod test {
     use crate::lock_manager::offset_range::{OffsetRange, RangeError};
+
+    #[test]
+    fn contains_range_returns_true_for_identical_bounded_range() {
+        let range = OffsetRange::bounded(10, 30).unwrap();
+
+        assert!(range.contains_range(&range));
+    }
+
+    #[test]
+    fn contains_range_returns_false_when_other_starts_earlier() {
+        let outer = OffsetRange::bounded(10, 30).unwrap();
+        let shifted_left = OffsetRange::bounded(9, 25).unwrap();
+
+        assert!(!outer.contains_range(&shifted_left));
+    }
+
+    #[test]
+    fn contains_range_returns_false_when_other_ends_later() {
+        let outer = OffsetRange::bounded(10, 30).unwrap();
+        let shifted_right = OffsetRange::bounded(15, 31).unwrap();
+
+        assert!(!outer.contains_range(&shifted_right));
+    }
+
+    #[test]
+    fn contains_range_returns_true_when_unbounded_covers_later_bounded_range() {
+        let unbounded = OffsetRange::from_start(10);
+        let bounded = OffsetRange::bounded(10, 30).unwrap();
+
+        assert!(unbounded.contains_range(&bounded));
+    }
+
+    #[test]
+    fn contains_range_returns_false_when_unbounded_starts_after_other() {
+        let unbounded = OffsetRange::from_start(10);
+        let earlier = OffsetRange::bounded(9, 20).unwrap();
+
+        assert!(!unbounded.contains_range(&earlier));
+    }
+
+    #[test]
+    fn contains_range_returns_false_when_bounded_checked_against_unbounded() {
+        let bounded = OffsetRange::bounded(10, u64::MAX).unwrap();
+        let unbounded = OffsetRange::from_start(10);
+
+        assert!(!bounded.contains_range(&unbounded));
+    }
 
     #[test]
     fn bounded_returns_invalid_bounds_if_start_is_greater_than_end() {
