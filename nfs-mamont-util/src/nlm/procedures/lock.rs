@@ -1,4 +1,5 @@
 use nfs_mamont::auth::Credential;
+use nfs_mamont::connection_id::ConnectionId;
 use nfs_mamont::nlm::procedures::lock::{Lock, Nlm4LockArgs, Nlm4LockRes};
 use nfs_mamont::nlm::Nlm4Stats;
 
@@ -6,7 +7,12 @@ use crate::nlm::lock_types::{ActiveLock, PendingLock};
 use crate::nlm::NlmService;
 
 impl Lock for NlmService {
-    async fn lock(&self, args: Nlm4LockArgs, _cred: &Credential) -> Nlm4LockRes {
+    async fn lock(
+        &self,
+        args: Nlm4LockArgs,
+        _connection_id: ConnectionId,
+        _cred: &Credential,
+    ) -> Nlm4LockRes {
         let mut registry = self.locks.write().await;
 
         let new_lock = PendingLock {

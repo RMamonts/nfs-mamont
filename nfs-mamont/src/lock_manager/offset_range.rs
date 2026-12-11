@@ -53,6 +53,11 @@ impl OffsetRange {
         Ok(Self { start: offset, end: Some(end) })
     }
 
+    /// Returns the start and end minus the start, if the end is not None.
+    pub fn start_and_length(&self) -> (u64, Option<u64>) {
+        (self.start, self.end.map(|end| end.saturating_sub(self.start)))
+    }
+
     /// Returns `true` if `self` and `other` share at least one offset.
     pub fn overlaps(&self, other: &Self) -> bool {
         let self_before_other = self.end.is_some_and(|e| e <= other.start);
@@ -114,6 +119,29 @@ impl OffsetRange {
 #[cfg(test)]
 mod test {
     use crate::lock_manager::offset_range::{OffsetRange, RangeError};
+
+    #[test]
+    fn start_and_length_returns_0_and_none_for_unbounded() {
+        assert_eq!((0, None), OffsetRange::unbounded().start_and_length())
+    }
+
+    #[test]
+    fn start_and_length_returns_empty_length_for_range_without_upper_bound() {
+        assert_eq!((10, None), OffsetRange::from_start(10).start_and_length())
+    }
+
+    #[test]
+    fn start_and_length_returns_u64_max_length_for_u64_max_upper_bound() {
+        assert_eq!(
+            (0, Some(u64::MAX)),
+            OffsetRange::bounded(0, u64::MAX).unwrap().start_and_length()
+        );
+    }
+
+    #[test]
+    fn start_and_length_returns_correct_value_for_standard_range() {
+        assert_eq!((10, Some(15)), OffsetRange::bounded(10, 25).unwrap().start_and_length())
+    }
 
     #[test]
     fn contains_range_returns_true_for_identical_bounded_range() {
