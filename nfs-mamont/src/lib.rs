@@ -6,6 +6,8 @@ pub mod connection_id;
 pub mod consts;
 mod context;
 mod limits;
+#[allow(dead_code)]
+mod lock_manager;
 pub mod mount;
 pub mod nlm;
 pub mod op_context;
@@ -32,8 +34,8 @@ use crate::nlm::Nlm;
 use crate::task::connection;
 use crate::task::global::mount::MountTask;
 use crate::task::global::nlm::nlm_task::NlmTask;
-use crate::vfs::nfsv3::Vfs;
 use crate::task::global::vfs::VfsManager;
+use crate::vfs::nfsv3::Vfs;
 
 pub use allocator::{Allocator, Buffer};
 pub use backend::BackendRegistry;

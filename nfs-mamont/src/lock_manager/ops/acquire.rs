@@ -1,0 +1,31 @@
+use crate::lock_manager::{LockConflict, LockMode, OffsetRange};
+
+/// Request to acquire or update a byte-range lock on an object.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AcquireLockRequest<'a, Object, Owner> {
+    /// Target file system object.
+    pub object: &'a Object,
+    /// Lock owner requesting the range.
+    pub owner: &'a Owner,
+    /// Byte range to lock.
+    pub range: OffsetRange,
+    /// Requested lock mode.
+    pub mode: LockMode,
+}
+
+/// Result of a byte-range lock acquisition attempt.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AcquireResult<Owner> {
+    /// Lock was acquired or existing locks of the same owner were updated.
+    Granted,
+    /// Acquisition failed due to a conflicting lock held by another owner.
+    Denied(LockConflict<Owner>),
+}
+
+/// Protocol-independent interface for acquiring byte-range locks.
+#[trait_variant::make(Send)]
+pub trait AcquireLock<Object, Owner> {
+    /// Attempts to acquire or update a byte-range lock for `request`.
+    async fn acquire(&self, request: AcquireLockRequest<'_, Object, Owner>)
+        -> AcquireResult<Owner>;
+}
