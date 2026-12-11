@@ -20,17 +20,25 @@ impl LockMode {
     }
 }
 
-/// Describes an existing lock that conflicts with a tested or requested lock.
+/// Details of an **existing** lock held by another owner that conflicts with
+/// a `test` or `acquire` request.
+///
+/// This type describes the blocking lock already present in the store (not the
+/// incoming request that was denied), and provides the information needed by
+/// protocols such as NLMv4 (`nlm4_holder` in `NLMPROC4_TEST` replies).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LockConflict<Owner> {
-    /// Byte range of the conflicting lock.
+    /// Byte range currently locked by the conflicting owner.
     pub range: OffsetRange,
-    /// Mode of the conflicting lock.
+    /// Access mode of the existing conflicting lock.
     pub mode: LockMode,
     /// Owner holding the conflicting lock.
     pub owner: Owner,
 }
 
+/// Converts an internal [`ActiveLock`] stored for an object into the public
+/// [`LockConflict`] view returned to callers when that existing lock blocks
+/// an incoming request.
 impl<Owner> From<ActiveLock<Owner>> for LockConflict<Owner> {
     fn from(lock: ActiveLock<Owner>) -> Self {
         LockConflict { range: lock.range, mode: lock.mode, owner: lock.owner }
