@@ -557,7 +557,7 @@ mod tests {
     #[test]
     fn try_insert_merges_bounded_lock_with_adjacent_unbounded_lock() {
         let mut locks = ObjectLocks::from(vec![lock("alice", 0, 10, LockMode::Exclusive)]);
-        let range = OffsetRange::from(10);
+        let range = OffsetRange::from_start(10);
 
         assert_eq!(locks.try_insert(&"alice", range, LockMode::Exclusive), Ok(()));
         assert_eq!(locks.into_vec(), vec![unbounded_lock("alice", 0, LockMode::Exclusive)]);

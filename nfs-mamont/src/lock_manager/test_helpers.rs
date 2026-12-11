@@ -18,7 +18,7 @@ pub(super) fn unbounded_lock(
     start: u64,
     mode: LockMode,
 ) -> ActiveLock<&'static str> {
-    ActiveLock { owner, range: OffsetRange::from(start), mode }
+    ActiveLock { owner, range: OffsetRange::from_start(start), mode }
 }
 
 pub(super) struct CountingStore<S> {
