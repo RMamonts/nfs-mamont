@@ -1,6 +1,7 @@
 #[cfg(test)]
 mod tests;
 
+use std::num::NonZeroUsize;
 use std::sync::Arc;
 
 use drr_channel::{Cost, Receiver};
@@ -181,6 +182,8 @@ pub struct VfsManager<B: Buffer, V: Vfs<B> + Send + Sync + 'static> {
     join_set: JoinSet<()>,
     /// Queues of the connections, read by the coordinator.
     receiver: drr_channel::Receiver<VfsCommand<B>>,
+    /// Max number of concurrent operations, handled simultaneously by manager
+    concurrency: NonZeroUsize,
 }
 
 impl<B: Buffer + 'static, V: Vfs<B> + Send + Sync + 'static> VfsManager<B, V> {
@@ -190,6 +193,7 @@ impl<B: Buffer + 'static, V: Vfs<B> + Send + Sync + 'static> VfsManager<B, V> {
     ///
     /// - `backends` --- registry of filesystem implementations, may be empty
     /// - `receiver` --- receiver part of [`drr_channel`]
+    /// - `concurrency` --- max amount of operations held inside JoinSet
     ///
     /// # Returns
     ///
@@ -198,9 +202,13 @@ impl<B: Buffer + 'static, V: Vfs<B> + Send + Sync + 'static> VfsManager<B, V> {
     /// # Panics
     ///
     /// If called outside of tokio runtime context.
-    pub fn new(backends: Arc<BackendRegistry<V>>, receiver: Receiver<VfsCommand<B>>) -> Self {
+    pub fn new(
+        backends: Arc<BackendRegistry<V>>,
+        receiver: Receiver<VfsCommand<B>>,
+        concurrency: NonZeroUsize,
+    ) -> Self {
         let join_set = JoinSet::new();
-        Self { receiver, join_set, backends }
+        Self { receiver, join_set, backends, concurrency }
     }
 
     /// Spawns a [`VfsManager`].
@@ -215,13 +223,23 @@ impl<B: Buffer + 'static, V: Vfs<B> + Send + Sync + 'static> VfsManager<B, V> {
     /// Consumes commands until the channel is closed and drained, dispatching each NFS
     /// op in its own task and sending replies.
     async fn run(mut self) {
-        while let Some((command, slot)) = self.receiver.recv().await {
-            let backend = self.backends.clone();
-            self.join_set.spawn(async {
-                dispatch(backend, command).await;
-                // Held until the reply is queued, then goes to the next procedure.
-                drop(slot);
-            });
+        let max_concurrency = self.concurrency.get();
+        loop {
+            tokio::select! {
+                Some((command, slot)) = self.receiver.recv(), if self.join_set.len() < max_concurrency => {
+                    let backend = self.backends.clone();
+                    self.join_set.spawn(async {
+                        dispatch(backend, command).await;
+                        // Held until the reply is queued, then goes to the next procedure.
+                        drop(slot);
+                    });
+                },
+                Some(result) = self.join_set.join_next() => {
+                    if let Err(err) = result {
+                        warn!("vfs join failed: {}", err);
+                    }
+                }
+            }
         }
     }
 }

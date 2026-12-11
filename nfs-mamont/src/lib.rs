@@ -65,7 +65,8 @@ where
 
     // Dropped when the server stops, which closes the VFS channel.
     let (sender, receiver) = drr_channel::channel(context.limits().max_pending, VFS_QUANTUM);
-    let vfs_manager = VfsManager::new(context.backends(), receiver);
+    let vfs_manager =
+        VfsManager::new(context.backends(), receiver, context.limits().vfs_concurrency);
     vfs_manager.spawn();
 
     // Publish the NFS/MOUNT/NLM services to the local rpcbind
