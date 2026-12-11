@@ -16,30 +16,29 @@ use crate::nlm_handler::owner::NlmOwner;
 use crate::nlm_handler::NlmHandler;
 use crate::vfs::nfsv3;
 
-pub(super) type TestHandler =
-    NlmHandler<LockManager<ByFileAndOwnerStore<nfsv3::file::Handle, NlmOwner>>>;
+pub type TestHandler = NlmHandler<LockManager<ByFileAndOwnerStore<nfsv3::file::Handle, NlmOwner>>>;
 
-pub(super) fn make_handler() -> TestHandler {
+pub fn make_handler() -> TestHandler {
     NlmHandler::new(Arc::new(LockManager::new(ByFileAndOwnerStore::new())))
 }
 
-pub(super) fn connection_id(client: u8, port: u16) -> ConnectionId {
+pub fn connection_id(client: u8, port: u16) -> ConnectionId {
     ConnectionId::new(SocketAddr::from(([127, 0, 0, client], port)))
 }
 
-pub(super) fn cred() -> Credential {
+pub fn cred() -> Credential {
     Credential::None
 }
 
-pub(super) fn file_handle(id: u8) -> nfsv3::file::Handle {
+pub fn file_handle(id: u8) -> nfsv3::file::Handle {
     nfsv3::file::Handle::from_bytes([id; 10])
 }
 
-pub(super) fn opaque_handle(bytes: &[u8]) -> OpaqueHandle {
+pub fn opaque_handle(bytes: &[u8]) -> OpaqueHandle {
     OpaqueHandle::new(bytes.to_vec()).unwrap()
 }
 
-pub(super) fn nlm_lock(
+pub fn nlm_lock(
     file_id: u8,
     caller: &str,
     oh: &[u8],
@@ -57,11 +56,11 @@ pub(super) fn nlm_lock(
     }
 }
 
-pub(super) fn test_args(cookie: u64, exclusive: bool, lock: Nlm4Lock) -> Nlm4TestArgs {
+pub fn test_args(cookie: u64, exclusive: bool, lock: Nlm4Lock) -> Nlm4TestArgs {
     Nlm4TestArgs { cookie: Cookie::new(cookie), exclusive, lock }
 }
 
-pub(super) fn lock_args(cookie: u64, exclusive: bool, lock: Nlm4Lock) -> Nlm4LockArgs {
+pub fn lock_args(cookie: u64, exclusive: bool, lock: Nlm4Lock) -> Nlm4LockArgs {
     Nlm4LockArgs {
         cookie: Cookie::new(cookie),
         block: false,
@@ -72,10 +71,10 @@ pub(super) fn lock_args(cookie: u64, exclusive: bool, lock: Nlm4Lock) -> Nlm4Loc
     }
 }
 
-pub(super) fn unlock_args(cookie: u64, lock: Nlm4Lock) -> Nlm4UnlockArgs {
+pub fn unlock_args(cookie: u64, lock: Nlm4Lock) -> Nlm4UnlockArgs {
     Nlm4UnlockArgs { cookie: Cookie::new(cookie), lock }
 }
 
-pub(super) fn cancel_args(cookie: u64, lock: Nlm4Lock) -> Nlm4CancelArgs {
+pub fn cancel_args(cookie: u64, lock: Nlm4Lock) -> Nlm4CancelArgs {
     Nlm4CancelArgs { cookie: Cookie::new(cookie), block: true, exclusive: true, lock }
 }
