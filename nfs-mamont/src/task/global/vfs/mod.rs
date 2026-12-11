@@ -171,7 +171,8 @@ fn failed_response<B: Buffer>(proc: &NfsArguments<B>, error: vfs::Error) -> NfsR
 /// A single coordinator reads one queue per connection, served in deficit round robin,
 /// see [`drr_channel`], and dispatches each NFS procedure in its own task on a
 /// [`tokio::task::JoinSet`]. Procedures therefore run in parallel on the runtime worker
-/// threads, and the coordinator stays responsive while they execute.
+/// threads, and the coordinator stays responsive while they execute. At most the
+/// `concurrency` passed to [`VfsManager::new`] procedures run at once; the rest wait
 ///
 /// Dropping the manager closes the queues; the coordinator stops once they are drained
 /// and its tasks are done.
@@ -182,7 +183,8 @@ pub struct VfsManager<B: Buffer, V: Vfs<B> + Send + Sync + 'static> {
     join_set: JoinSet<()>,
     /// Queues of the connections, read by the coordinator.
     receiver: drr_channel::Receiver<VfsCommand<B>>,
-    /// Max number of concurrent operations, handled simultaneously by manager
+    /// Max number of operations held in the [`JoinSet`] at once, the `concurrency` of
+    /// [`VfsManager::new`].
     concurrency: NonZeroUsize,
 }
 
@@ -226,6 +228,12 @@ impl<B: Buffer + 'static, V: Vfs<B> + Send + Sync + 'static> VfsManager<B, V> {
         let max_concurrency = self.concurrency.get();
         loop {
             tokio::select! {
+                biased;
+                Some(result) = self.join_set.join_next() => {
+                    if let Err(err) = result {
+                        warn!("vfs join failed: {}", err);
+                    }
+                },
                 Some((command, slot)) = self.receiver.recv(), if self.join_set.len() < max_concurrency => {
                     let backend = self.backends.clone();
                     self.join_set.spawn(async {
@@ -234,11 +242,11 @@ impl<B: Buffer + 'static, V: Vfs<B> + Send + Sync + 'static> VfsManager<B, V> {
                         drop(slot);
                     });
                 },
-                Some(result) = self.join_set.join_next() => {
-                    if let Err(err) = result {
-                        warn!("vfs join failed: {}", err);
-                    }
-                }
+                // case when channel is closed and join set is processed => can drop whole actor
+                //
+                // so, all tasks from join_set would ultimately be processed and attempted to
+                // send their results
+                else => break,
             }
         }
     }
