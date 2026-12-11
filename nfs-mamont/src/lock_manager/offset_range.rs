@@ -36,7 +36,7 @@ impl OffsetRange {
     }
 
     /// An interval starting at start with no upper bound.
-    pub fn from(start: u64) -> Self {
+    pub fn from_start(start: u64) -> Self {
         Self { start, end: None }
     }
 
@@ -140,7 +140,7 @@ mod test {
     #[test]
     fn overlaps_returns_true_when_unbounded_range_intersects_bounded() {
         let bounded = OffsetRange::bounded(10, 20).unwrap();
-        let unbounded = OffsetRange::from(15);
+        let unbounded = OffsetRange::from_start(15);
         assert!(bounded.overlaps(&unbounded));
         assert!(unbounded.overlaps(&bounded));
     }
@@ -148,15 +148,15 @@ mod test {
     #[test]
     fn overlaps_returns_false_when_unbounded_starts_at_bounded_end() {
         let bounded = OffsetRange::bounded(10, 20).unwrap();
-        let unbounded = OffsetRange::from(20);
+        let unbounded = OffsetRange::from_start(20);
         assert!(!bounded.overlaps(&unbounded));
         assert!(!unbounded.overlaps(&bounded));
     }
 
     #[test]
     fn overlaps_returns_true_for_two_unbounded_ranges() {
-        let a = OffsetRange::from(10);
-        let b = OffsetRange::from(100);
+        let a = OffsetRange::from_start(10);
+        let b = OffsetRange::from_start(100);
         assert!(a.overlaps(&b));
         assert!(b.overlaps(&a));
     }
