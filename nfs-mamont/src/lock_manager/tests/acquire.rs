@@ -154,7 +154,7 @@ async fn acquire_leaves_store_unchanged_when_denied() {
         .acquire(AcquireLockRequest {
             object: &1,
             owner: &"bob",
-            range: OffsetRange::from(10),
+            range: OffsetRange::from_start(10),
             mode: LockMode::Exclusive,
         })
         .await;

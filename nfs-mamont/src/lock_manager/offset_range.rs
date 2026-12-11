@@ -140,7 +140,7 @@ mod test {
 
     #[test]
     fn contains_range_returns_true_when_unbounded_covers_later_bounded_range() {
-        let unbounded = OffsetRange::from(10);
+        let unbounded = OffsetRange::from_start(10);
         let bounded = OffsetRange::bounded(10, 30).unwrap();
 
         assert!(unbounded.contains_range(&bounded));
@@ -148,7 +148,7 @@ mod test {
 
     #[test]
     fn contains_range_returns_false_when_unbounded_starts_after_other() {
-        let unbounded = OffsetRange::from(10);
+        let unbounded = OffsetRange::from_start(10);
         let earlier = OffsetRange::bounded(9, 20).unwrap();
 
         assert!(!unbounded.contains_range(&earlier));
@@ -157,7 +157,7 @@ mod test {
     #[test]
     fn contains_range_returns_false_when_bounded_checked_against_unbounded() {
         let bounded = OffsetRange::bounded(10, u64::MAX).unwrap();
-        let unbounded = OffsetRange::from(10);
+        let unbounded = OffsetRange::from_start(10);
 
         assert!(!bounded.contains_range(&unbounded));
     }
