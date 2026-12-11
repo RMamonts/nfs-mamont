@@ -88,11 +88,11 @@ where
     ) -> Nlm4LockRes {
         let Nlm4LockArgs {
             cookie,
-            // Blocking lock wait queue and `NLM4_GRANTED` callbacks will be added in a follow-up PR.
+            // TODO: Blocking lock wait queue and `NLM4_GRANTED` callbacks will be added in a follow-up PR.
             block: _,
             exclusive,
             lock,
-            // Grace-period lock reclamation and NSM client state tracking will be handled with NSM.
+            // TODO: Grace-period lock reclamation and NSM client state tracking will be handled with NSM.
             reclaim: _,
             state: _,
         } = args;
@@ -153,7 +153,7 @@ where
     ) -> Nlm4CancelRes {
         let Nlm4CancelArgs {
             cookie,
-            // Wait queue for blocking lock requests is not implemented yet, so there are no
+            // TODO: Wait queue for blocking lock requests is not implemented yet, so there are no
             // pending requests to match by `block`, `exclusive`, or parsed lock identity.
             block: _,
             exclusive: _,
