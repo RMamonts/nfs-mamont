@@ -66,11 +66,10 @@ where
 {
     /// Creates a context with the given allocator and no backends attached.
     ///
-    /// `vfs_concurrency` sizes the derived limits, see [`Limits`]. It used to cap how
-    /// many NFS procedures ran against the backends at once, but with procedures now run
-    /// in their own tasks by the VFS manager there is no fixed cap anymore: keep it at
-    /// the number of operations the backends can run in parallel (their queue depth) so
-    /// the derived per-connection limits fit the load.
+    /// `vfs_concurrency` is how many NFS procedures the VFS manager runs against the
+    /// backends at once: their queue depth. It also sizes the derived limits, see
+    /// [`Limits`]. Keep it at the number of operations the backends can handle in
+    /// parallel so the derived per-connection limits fit the load.
     pub fn new(allocator: Arc<A>, vfs_concurrency: NonZeroUsize) -> Self {
         let limits = limits::defaults(vfs_concurrency, allocator.pool_size());
 
@@ -156,9 +155,9 @@ where
         self
     }
 
-    /// Sets how many NFS procedures may wait or run at once, over all connections, so
-    /// that the queue does not grow with their number; MOUNT and NLM procedures are not
-    /// counted. The default is
+    /// Sets how many NFS procedures may wait in the VFS channel at once, over all
+    /// connections, so that the queue does not grow with their number; MOUNT and NLM
+    /// procedures are not counted. The default is
     /// [`crate::consts::connection::PENDING_PER_VFS_WORKER`] × `vfs_concurrency`: a few
     /// slots per unit of concurrency keep the VFS manager busy, more only add queueing
     /// delay. A value that is never reached, such as [`NonZeroUsize::MAX`], takes the
