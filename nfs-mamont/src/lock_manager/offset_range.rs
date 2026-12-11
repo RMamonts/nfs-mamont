@@ -127,7 +127,7 @@ mod test {
 
     #[test]
     fn start_and_length_returns_empty_length_for_range_without_upper_bound() {
-        assert_eq!((10, None), OffsetRange::from(10).start_and_length())
+        assert_eq!((10, None), OffsetRange::from_start(10).start_and_length())
     }
 
     #[test]

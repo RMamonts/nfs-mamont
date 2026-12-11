@@ -53,7 +53,7 @@ pub fn parse_nlm_lock(
 /// or [`Nlm4Stats::Failed`] if the range cannot be constructed.
 pub fn to_offset_range(offset: u64, length: u64) -> Result<OffsetRange, Nlm4Stats> {
     if length == 0 {
-        return Ok(OffsetRange::from(offset));
+        return Ok(OffsetRange::from_start(offset));
     }
 
     match OffsetRange::from_offset_len(offset, length) {
@@ -121,8 +121,8 @@ mod tests {
 
     #[test]
     fn to_offset_range_returns_unbounded_for_zero_len() {
-        assert_eq!(OffsetRange::from(0), to_offset_range(0, 0).unwrap());
-        assert_eq!(OffsetRange::from(42), to_offset_range(42, 0).unwrap());
+        assert_eq!(OffsetRange::from_start(0), to_offset_range(0, 0).unwrap());
+        assert_eq!(OffsetRange::from_start(42), to_offset_range(42, 0).unwrap());
     }
 
     #[test]
@@ -143,7 +143,7 @@ mod tests {
     #[test]
     fn to_nlm_range_encodes_unbounded_as_zero_length() {
         assert_eq!((0, 0), to_nlm_range(OffsetRange::unbounded()));
-        assert_eq!((10, 0), to_nlm_range(OffsetRange::from(10)));
+        assert_eq!((10, 0), to_nlm_range(OffsetRange::from_start(10)));
     }
 
     #[test]
@@ -182,7 +182,7 @@ mod tests {
         let conflict = LockConflict {
             owner: make_owner(2, "client-b", b"oh-2", 5678),
             mode: LockMode::Shared,
-            range: OffsetRange::from(100),
+            range: OffsetRange::from_start(100),
         };
 
         let holder = conflict_to_holder(conflict);
