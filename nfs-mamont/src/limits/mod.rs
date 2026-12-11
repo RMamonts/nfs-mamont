@@ -40,9 +40,9 @@
 //! - [`Limits::max_pending`], the capacity of the [`drr_channel`] of the [`VfsManager`].
 //!   [`FlowSender::send`] takes a slot before a procedure is queued, freed once its reply
 //!   is queued. At the limit the read tasks wait, the one that waits longest first.
-//! - [`Limits::vfs_concurrency`] sizes the derived per-connection limits; it no longer
-//!   bounds how many procedures run at once, since each runs in its own task. At the
-//!   [`Limits::max_pending`] limit procedures wait in their queues.
+//! - [`Limits::vfs_concurrency`]. The [`VfsManager`] runs at most this many procedures
+//!   against the backends at once, the rest wait in the channel behind
+//!   [`Limits::max_pending`] slots. It also sizes the derived per-connection limits.
 //! - The allocator pool. [`Allocator::allocate`], called by the parser in the read task
 //!   for READ and WRITE data. At the limit the read task waits for memory.
 //!
@@ -54,8 +54,8 @@
 //! - The result channel of a connection holds at most `max_in_flight` replies, so the
 //!   global tasks never wait for a slow client.
 //! - The [`VfsManager`] holds at most `max_pending` NFS procedures, however many
-//!   connections there are; the MOUNT and NLM queues hold at most `max_in_flight`
-//!   requests per open connection.
+//!   connections there are, and executes at most `vfs_concurrency` of them at once; the
+//!   MOUNT and NLM queues hold at most `max_in_flight` requests per open connection.
 //! - READ and WRITE data of all connections never exceeds the allocator pool;
 //!   `max_data_per_connection` keeps one connection from taking all of it, and
 //!   `write_timeout` frees what a client that stopped reading holds.
@@ -111,12 +111,13 @@ pub struct Limits {
     /// How long a reply may wait for the socket before the connection is closed, `None`
     /// for ever, see [`crate::ServerContext::with_write_timeout`].
     pub write_timeout: Option<Duration>,
-    /// NFS procedures that may wait for or run at once, see
+    /// NFS procedures that may wait in the channel of the
+    /// [`crate::task::global::vfs::VfsManager`], see
     /// [`crate::ServerContext::with_max_pending`].
     pub max_pending: NonZeroUsize,
-    /// NFS procedures queued or run at once is bounded by [`Limits::max_pending`]; this
-    /// field only sizes the derived per-connection limits, see
-    /// [`crate::ServerContext::new`].
+    /// NFS procedures the [`crate::task::global::vfs::VfsManager`] runs against the
+    /// backends at once; the rest wait behind [`Limits::max_pending`] slots, see
+    /// [`crate::ServerContext::new`]. It also sizes the derived per-connection limits.
     pub vfs_concurrency: NonZeroUsize,
 }
 
