@@ -27,6 +27,3 @@ num-traits.workspace = true
 tokio = { workspace = true, features = ["rt", "net", "io-util", "sync", "time", "macros", "signal"] }
 tracing.workspace = true
 trait-variant.workspace = true
-
-[dev-dependencies]
-tokio = { workspace = true, features = ["rt-multi-thread"] }

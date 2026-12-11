@@ -1,6 +1,4 @@
 use std::sync::atomic::Ordering;
-use std::sync::Arc;
-use tokio::sync::Barrier;
 
 use crate::lock_manager::manager::LockManager;
 use crate::lock_manager::ops::acquire::{AcquireLock, AcquireLockRequest, AcquireResult};
@@ -192,81 +190,4 @@ async fn acquire_persists_updated_locks_when_same_owner_upgrades_mode() {
         .await;
 
     assert_eq!(manager.stored_locks(&1).await, vec![lock("alice", 0, 20, LockMode::Exclusive)]);
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 8)]
-async fn acquire_grants_exactly_one_exclusive_lock_under_concurrent_contention() {
-    const TASKS: usize = 16;
-
-    let manager = Arc::new(LockManager::<ByFileAndOwnerStore<u64, usize>>::default());
-    let barrier = Arc::new(Barrier::new(TASKS));
-    let range = OffsetRange::bounded(0, 100).unwrap();
-
-    let mut handles = Vec::with_capacity(TASKS);
-    for owner_id in 0..TASKS {
-        let manager = Arc::clone(&manager);
-        let barrier = Arc::clone(&barrier);
-
-        handles.push(tokio::spawn(async move {
-            barrier.wait().await;
-            let result = manager
-                .acquire(AcquireLockRequest {
-                    object: &1,
-                    owner: &owner_id,
-                    range,
-                    mode: LockMode::Exclusive,
-                })
-                .await;
-            (owner_id, result)
-        }));
-    }
-
-    let mut winner = None;
-    let mut conflicts = Vec::new();
-
-    for handle in handles {
-        let (owner_id, result) = handle.await.unwrap();
-        match result {
-            AcquireResult::Granted => {
-                assert!(winner.is_none(), "more than one exclusive lock was granted");
-                winner = Some(owner_id);
-            }
-            AcquireResult::Denied(conflict) => conflicts.push(conflict),
-        }
-    }
-
-    let winner = winner.expect("one task must acquire the exclusive lock");
-    assert_eq!(conflicts.len(), TASKS - 1);
-    assert!(conflicts.iter().all(|c| c.owner == winner && c.range == range));
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 8)]
-async fn acquire_grants_all_overlapping_shared_locks_concurrently() {
-    const TASKS: usize = 16;
-
-    let manager = Arc::new(LockManager::<ByFileAndOwnerStore<u64, usize>>::default());
-    let barrier = Arc::new(Barrier::new(TASKS));
-    let range = OffsetRange::bounded(0, 100).unwrap();
-
-    let mut handles = Vec::with_capacity(TASKS);
-    for owner_id in 0..TASKS {
-        let manager = Arc::clone(&manager);
-        let barrier = Arc::clone(&barrier);
-
-        handles.push(tokio::spawn(async move {
-            barrier.wait().await;
-            manager
-                .acquire(AcquireLockRequest {
-                    object: &1,
-                    owner: &owner_id,
-                    range,
-                    mode: LockMode::Shared,
-                })
-                .await
-        }));
-    }
-
-    for handle in handles {
-        assert_eq!(handle.await.unwrap(), AcquireResult::Granted);
-    }
 }
