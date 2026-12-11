@@ -111,13 +111,12 @@ pub struct Limits {
     /// How long a reply may wait for the socket before the connection is closed, `None`
     /// for ever, see [`crate::ServerContext::with_write_timeout`].
     pub write_timeout: Option<Duration>,
-    /// NFS procedures that may wait in the channel of the
-    /// [`crate::task::global::vfs::VfsManager`], see
+    /// amount of NFS procedures that may be waiting in the channel, see
     /// [`crate::ServerContext::with_max_pending`].
     pub max_pending: NonZeroUsize,
-    /// NFS procedures the [`crate::task::global::vfs::VfsManager`] runs against the
-    /// backends at once; the rest wait behind [`Limits::max_pending`] slots, see
-    /// [`crate::ServerContext::new`]. It also sizes the derived per-connection limits.
+    /// NFS procedures runs against the backends at once; the rest wait behind
+    /// [`Limits::max_pending`] slots, see [`crate::ServerContext::new`].
+    /// It also sizes the derived per-connection limits.
     pub vfs_concurrency: NonZeroUsize,
 }
 
