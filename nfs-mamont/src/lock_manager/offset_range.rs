@@ -204,7 +204,7 @@ mod test {
     #[test]
     fn touches_or_overlaps_returns_true_when_unbounded_starts_at_bounded_end() {
         let bounded = OffsetRange::bounded(10, 20).unwrap();
-        let unbounded = OffsetRange::from(20);
+        let unbounded = OffsetRange::from_start(20);
         assert!(bounded.touches_or_overlaps(&unbounded));
         assert!(unbounded.touches_or_overlaps(&bounded));
     }
@@ -230,8 +230,8 @@ mod test {
     #[test]
     fn merge_returns_unbounded_range_when_adjacent_to_unbounded() {
         let bounded = OffsetRange::bounded(10, 20).unwrap();
-        let unbounded = OffsetRange::from(20);
-        let expected = OffsetRange::from(10);
+        let unbounded = OffsetRange::from_start(20);
+        let expected = OffsetRange::from_start(10);
         assert_eq!(bounded.merge(&unbounded), Some(expected));
         assert_eq!(unbounded.merge(&bounded), Some(expected));
     }
@@ -287,18 +287,18 @@ mod test {
 
     #[test]
     fn subtract_splits_unbounded_range_when_bounded_middle_is_cut() {
-        let base = OffsetRange::from(10);
+        let base = OffsetRange::from_start(10);
         let cut = OffsetRange::bounded(20, 30).unwrap();
         assert_eq!(
             base.subtract(&cut),
-            (Some(OffsetRange::bounded(10, 20).unwrap()), Some(OffsetRange::from(30)),)
+            (Some(OffsetRange::bounded(10, 20).unwrap()), Some(OffsetRange::from_start(30)),)
         );
     }
 
     #[test]
     fn subtract_returns_left_bounded_remainder_when_unbounded_tail_is_cut() {
-        let base = OffsetRange::from(10);
-        let cut = OffsetRange::from(20);
+        let base = OffsetRange::from_start(10);
+        let cut = OffsetRange::from_start(20);
         assert_eq!(base.subtract(&cut), (Some(OffsetRange::bounded(10, 20).unwrap()), None));
     }
 }
