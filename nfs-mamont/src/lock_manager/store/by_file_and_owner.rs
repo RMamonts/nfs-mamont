@@ -1,7 +1,8 @@
 use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
 
-use crate::lock_manager::store::{ActiveLock, LockStore};
+use crate::lock_manager::store::active_lock::ActiveLock;
+use crate::lock_manager::store::LockStore;
 
 /// In-memory lock store indexed by both object and owner for fast per-file and
 /// per-owner (`release_owner`) lookups.
@@ -32,19 +33,215 @@ where
     type Object = Object;
     type Owner = Owner;
 
-    fn locks_for_object(&self, _object: &Self::Object) -> &[ActiveLock<Self::Owner>] {
-        todo!()
+    fn locks_for_object(&self, object: &Self::Object) -> &[ActiveLock<Self::Owner>] {
+        self.by_file.get(object).map_or(&[], Vec::as_slice)
     }
 
-    fn replace_object_locks(
-        &mut self,
-        _object: &Self::Object,
-        _locks: Vec<ActiveLock<Self::Owner>>,
-    ) {
-        todo!()
+    fn replace_object_locks(&mut self, object: &Self::Object, locks: Vec<ActiveLock<Self::Owner>>) {
+        let previous = self.by_file.get(object).map(Vec::as_slice).unwrap_or(&[]);
+        sync_owner_index(&mut self.files_by_owner, object, previous, &locks);
+
+        if locks.is_empty() {
+            self.by_file.remove(object);
+        } else if let Some(existing) = self.by_file.get_mut(object) {
+            *existing = locks;
+        } else {
+            self.by_file.insert(object.clone(), locks);
+        }
     }
 
-    fn remove_owner(&mut self, _owner: &Self::Owner) {
-        todo!()
+    fn remove_owner(&mut self, owner: &Self::Owner) {
+        let Some(files) = self.files_by_owner.remove(owner) else {
+            return;
+        };
+
+        for file in files {
+            if let Some(locks) = self.by_file.get_mut(&file) {
+                locks.retain(|lock| &lock.owner != owner);
+                if locks.is_empty() {
+                    self.by_file.remove(&file);
+                }
+            }
+        }
+    }
+}
+
+fn remove_object_from_owner<Object, Owner>(
+    files_by_owner: &mut HashMap<Owner, HashSet<Object>>,
+    owner: &Owner,
+    object: &Object,
+) where
+    Object: Eq + Hash + Clone,
+    Owner: Eq + Hash + Clone,
+{
+    if let Some(objects) = files_by_owner.get_mut(owner) {
+        objects.remove(object);
+        if objects.is_empty() {
+            files_by_owner.remove(owner);
+        }
+    }
+}
+
+fn sync_owner_index<Object, Owner>(
+    files_by_owner: &mut HashMap<Owner, HashSet<Object>>,
+    object: &Object,
+    previous_locks: &[ActiveLock<Owner>],
+    next_locks: &[ActiveLock<Owner>],
+) where
+    Object: Eq + Hash + Clone,
+    Owner: Eq + Hash + Clone,
+{
+    let old_owners: HashSet<&Owner> = previous_locks.iter().map(|l| &l.owner).collect();
+    let new_owners: HashSet<&Owner> = next_locks.iter().map(|l| &l.owner).collect();
+
+    for &owner in old_owners.difference(&new_owners) {
+        remove_object_from_owner(files_by_owner, owner, object);
+    }
+
+    for &owner in new_owners.difference(&old_owners) {
+        files_by_owner.entry(owner.clone()).or_default().insert(object.clone());
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use std::collections::HashSet;
+
+    use crate::lock_manager::store::by_file_and_owner::ByFileAndOwnerStore;
+    use crate::lock_manager::store::{ActiveLock, LockStore};
+    use crate::lock_manager::{LockMode, OffsetRange};
+
+    #[test]
+    fn locks_for_object_returns_empty_when_object_has_no_locks() {
+        let store = ByFileAndOwnerStore::<u64, &str>::default();
+
+        let locks = store.locks_for_object(&42);
+        assert!(locks.is_empty());
+    }
+
+    #[test]
+    fn locks_for_object_returns_all_locks_for_target_object_only() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::default();
+        let lock_a = ActiveLock {
+            owner: "owner-1",
+            range: OffsetRange::from_offset_len(0, 10).unwrap(),
+            mode: LockMode::Exclusive,
+        };
+        let lock_b = ActiveLock {
+            owner: "owner-2",
+            range: OffsetRange::from_offset_len(20, 10).unwrap(),
+            mode: LockMode::Shared,
+        };
+
+        store.replace_object_locks(&1, vec![lock_a.clone()]);
+        store.replace_object_locks(&2, vec![lock_b]);
+
+        let locks_on_1 = store.locks_for_object(&1);
+        assert_eq!(locks_on_1, vec![lock_a]);
+    }
+
+    fn range(start: u64, len: u64) -> OffsetRange {
+        OffsetRange::from_offset_len(start, len).unwrap()
+    }
+
+    fn lock(owner: &str, start: u64, len: u64, mode: LockMode) -> ActiveLock<&str> {
+        ActiveLock { owner, range: range(start, len), mode }
+    }
+
+    #[test]
+    fn replaces_locks_and_cleans_obsolete_owner_index() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+
+        store.replace_object_locks(
+            &10,
+            vec![lock("a", 0, 100, LockMode::Exclusive), lock("b", 200, 50, LockMode::Shared)],
+        );
+
+        store.replace_object_locks(
+            &10,
+            vec![lock("b", 200, 50, LockMode::Shared), lock("c", 300, 20, LockMode::Exclusive)],
+        );
+
+        let locks = store.locks_for_object(&10);
+        assert_eq!(locks.len(), 2);
+        assert_eq!(locks[0].owner, "b");
+        assert_eq!(locks[1].owner, "c");
+
+        assert!(!store.files_by_owner.contains_key(&"a"));
+        assert_eq!(store.files_by_owner.get(&"b"), Some(&HashSet::from([10])));
+        assert_eq!(store.files_by_owner.get(&"c"), Some(&HashSet::from([10])));
+    }
+
+    #[test]
+    fn replacing_with_empty_locks_removes_object_and_index_entries() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+
+        store.replace_object_locks(&10, vec![lock("alice", 0, 64, LockMode::Exclusive)]);
+        store.replace_object_locks(&20, vec![lock("alice", 0, 64, LockMode::Shared)]);
+
+        store.replace_object_locks(&10, Vec::new());
+
+        assert!(store.locks_for_object(&10).is_empty());
+        assert_eq!(store.locks_for_object(&20).len(), 1);
+    }
+
+    #[test]
+    fn multiple_locks_for_same_owner_on_one_object_keep_index_consistent() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+
+        store.replace_object_locks(
+            &10,
+            vec![lock("alice", 0, 10, LockMode::Shared), lock("alice", 20, 10, LockMode::Shared)],
+        );
+        assert_eq!(store.files_by_owner.get(&"alice"), Some(&HashSet::from([10])));
+
+        store.replace_object_locks(&10, vec![lock("alice", 20, 10, LockMode::Shared)]);
+        assert_eq!(store.files_by_owner.get(&"alice"), Some(&HashSet::from([10])));
+
+        store.replace_object_locks(&10, Vec::new());
+        assert!(store.locks_for_object(&10).is_empty());
+        assert!(!store.files_by_owner.contains_key(&"alice"));
+    }
+
+    #[test]
+    fn remove_owner_is_noop_for_unknown_or_already_removed_owner() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+
+        store.replace_object_locks(&1, vec![lock("alice", 0, 16, LockMode::Exclusive)]);
+
+        store.remove_owner(&"bob");
+        assert_eq!(store.locks_for_object(&1).len(), 1);
+        assert_eq!(store.files_by_owner.get(&"alice"), Some(&HashSet::from([1])));
+
+        store.remove_owner(&"alice");
+        assert!(store.locks_for_object(&1).is_empty());
+        assert!(!store.files_by_owner.contains_key(&"alice"));
+
+        store.remove_owner(&"alice");
+        assert!(store.locks_for_object(&1).is_empty());
+        assert!(!store.files_by_owner.contains_key(&"alice"));
+    }
+
+    #[test]
+    fn remove_owner_clears_all_ranges_across_multiple_files_and_keeps_others() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+
+        store.replace_object_locks(
+            &10,
+            vec![
+                lock("alice", 0, 10, LockMode::Shared),
+                lock("alice", 20, 10, LockMode::Shared),
+                lock("bob", 50, 10, LockMode::Exclusive),
+            ],
+        );
+
+        store.replace_object_locks(&20, vec![lock("alice", 0, 64, LockMode::Exclusive)]);
+
+        store.remove_owner(&"alice");
+
+        assert!(store.locks_for_object(&20).is_empty());
+
+        let locks_10 = store.locks_for_object(&10);
+        assert_eq!(locks_10, vec![lock("bob", 50, 10, LockMode::Exclusive)]);
     }
 }
