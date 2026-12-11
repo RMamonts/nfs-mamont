@@ -34,6 +34,7 @@ use crate::task::global::nlm::nlm_task::NlmTask;
 use crate::task::global::vfs::VfsManager;
 use crate::vfs::Vfs;
 
+use crate::consts::connection::VFS_QUANTUM;
 pub use allocator::{Allocator, Buffer};
 pub use backend::BackendRegistry;
 pub use context::ServerContext;
@@ -62,8 +63,11 @@ where
     let (nlm_task, nlm_sender) = NlmTask::new(nlm_service);
     nlm_task.spawn();
 
-    // Dropped when the server stops, which closes the pool's queues.
-    let vfs_manager = VfsManager::new(context.backends(), context.limits());
+    // Dropped when the server stops, which closes the VFS channel.
+    let (sender, receiver) = drr_channel::channel(context.limits().max_pending, VFS_QUANTUM);
+    let vfs_manager =
+        VfsManager::new(context.backends(), receiver, context.limits().vfs_concurrency);
+    vfs_manager.spawn();
 
     // Publish the NFS/MOUNT/NLM services to the local rpcbind
     let port = listener.local_addr()?.port();
@@ -76,7 +80,7 @@ where
         ),
     }
 
-    let admission = Admission::new(context.limits());
+    let admission = Admission::new(&context.limits());
 
     // TODO: will be replaced with other solution in future
     let mut shutdown = Box::pin(signal::ctrl_c());
@@ -90,7 +94,7 @@ where
                             socket,
                             mount_sender.clone(),
                             nlm_sender.clone(),
-                            vfs_manager.sender(),
+                            sender.flow(),
                             &context,
                             pass,
                         );

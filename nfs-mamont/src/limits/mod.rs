@@ -8,7 +8,7 @@
 //!   request and whether the connection has to close;
 //! - the write task of a connection enforces its write timeout, see
 //!   [`crate::task::connection`];
-//! - the VFS pool's [`drr_channel`] holds the procedures of all connections.
+//! - the [`drr_channel`] of the [`VfsManager`] holds the procedures of all connections.
 //!
 //! This is their map, in the order a request meets them: for each limit where it is
 //! enforced and what happens at it. The defaults are told by the `with_*` methods of
@@ -37,25 +37,25 @@
 //!
 //! # Shared by all connections
 //!
-//! - [`Limits::max_pending`], the capacity of the VFS pool's [`drr_channel`].
-//!   [`FlowSender::send`] takes a slot before a procedure is queued for the pool, freed
-//!   once its reply is queued. At the limit the read tasks wait, the one that waits
-//!   longest first.
-//! - [`Limits::vfs_concurrency`]. [`VfsManager`] runs that many workers, each executing
-//!   one procedure at a time. At the limit procedures wait in their queues.
+//! - [`Limits::max_pending`], the capacity of the [`drr_channel`] of the [`VfsManager`].
+//!   [`FlowSender::send`] takes a slot before a procedure is queued, freed once its reply
+//!   is queued. At the limit the read tasks wait, the one that waits longest first.
+//! - [`Limits::vfs_concurrency`]. The [`VfsManager`] runs at most this many procedures
+//!   against the backends at once, the rest wait in the channel behind
+//!   [`Limits::max_pending`] slots. It also sizes the derived per-connection limits.
 //! - The allocator pool. [`Allocator::allocate`], called by the parser in the read task
 //!   for READ and WRITE data. At the limit the read task waits for memory.
 //!
 //! The [`drr_channel`] serves the connections in deficit round robin; that shares the
-//! workers fairly but limits nothing.
+//! procedures among the connections fairly but limits nothing.
 //!
 //! # What bounds what
 //!
 //! - The result channel of a connection holds at most `max_in_flight` replies, so the
 //!   global tasks never wait for a slow client.
-//! - The VFS pool holds at most `max_pending` NFS procedures, however many connections
-//!   there are; the MOUNT and NLM queues hold at most `max_in_flight` requests per open
-//!   connection.
+//! - The [`VfsManager`] holds at most `max_pending` NFS procedures, however many
+//!   connections there are, and executes at most `vfs_concurrency` of them at once; the
+//!   MOUNT and NLM queues hold at most `max_in_flight` requests per open connection.
 //! - READ and WRITE data of all connections never exceeds the allocator pool;
 //!   `max_data_per_connection` keeps one connection from taking all of it, and
 //!   `write_timeout` frees what a client that stopped reading holds.
@@ -111,17 +111,17 @@ pub struct Limits {
     /// How long a reply may wait for the socket before the connection is closed, `None`
     /// for ever, see [`crate::ServerContext::with_write_timeout`].
     pub write_timeout: Option<Duration>,
-    /// NFS procedures that may wait for or run in the VFS pool at once, see
+    /// amount of NFS procedures that may be waiting in the channel, see
     /// [`crate::ServerContext::with_max_pending`].
     pub max_pending: NonZeroUsize,
-    /// NFS procedures executed against the backends at once, see
-    /// [`crate::ServerContext::new`].
+    /// NFS procedures runs against the backends at once; the rest wait behind
+    /// [`Limits::max_pending`] slots, see [`crate::ServerContext::new`].
+    /// It also sizes the derived per-connection limits.
     pub vfs_concurrency: NonZeroUsize,
 }
 
-/// Returns the default limits for a VFS pool of `vfs_concurrency` workers and an
-/// allocator pool of `pool_size` bytes, if the allocator tells one, see the
-/// [module docs](self).
+/// Returns the default limits, sized off `vfs_concurrency` and an allocator pool of
+/// `pool_size` bytes, if the allocator tells one, see the [module docs](self).
 pub fn defaults(vfs_concurrency: NonZeroUsize, pool_size: Option<NonZeroUsize>) -> Limits {
     Limits {
         max_connections: None,
@@ -135,7 +135,7 @@ pub fn defaults(vfs_concurrency: NonZeroUsize, pool_size: Option<NonZeroUsize>) 
     }
 }
 
-/// Returns the default in-flight limit for a pool of `vfs_concurrency` workers.
+/// Returns the default in-flight limit for `vfs_concurrency`.
 fn default_max_in_flight(vfs_concurrency: NonZeroUsize) -> NonZeroUsize {
     DEFAULT_MAX_IN_FLIGHT.max(vfs_concurrency.saturating_mul(IN_FLIGHT_PER_VFS_WORKER))
 }
@@ -146,7 +146,7 @@ fn default_max_data_per_connection(pool_size: Option<NonZeroUsize>) -> Option<No
     NonZeroUsize::new(pool_size?.get() / CONNECTIONS_PER_POOL)
 }
 
-/// Returns the default limit of a pool of `vfs_concurrency` workers.
+/// Returns the default pending limit for `vfs_concurrency`.
 fn default_max_pending(vfs_concurrency: NonZeroUsize) -> NonZeroUsize {
     vfs_concurrency.saturating_mul(PENDING_PER_VFS_WORKER)
 }

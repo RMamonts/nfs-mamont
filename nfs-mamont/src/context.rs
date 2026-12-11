@@ -33,7 +33,7 @@ use crate::vfs::file::BackendId;
 ///     B: Buffer + 'static,
 ///     V: Vfs<B> + Send + Sync + 'static,
 /// {
-///     // Run up to 64 procedures against the backends at the same time.
+///     // Size the derived per-connection limits for the expected load.
 ///     let vfs_concurrency = NonZeroUsize::new(64).unwrap();
 ///     let context = ServerContext::new(allocator, vfs_concurrency);
 ///     // Keep a registry handle before the context is moved into the server task.
@@ -53,7 +53,7 @@ where
     /// payload buffers are served from this single pool.
     allocator: Arc<A>,
     /// Filesystem implementations backing NFS operations, keyed by backend id.
-    backends: BackendRegistry<V>,
+    backends: Arc<BackendRegistry<V>>,
     /// Limits of the server, see [`crate::limits`].
     limits: Limits,
 }
@@ -66,19 +66,20 @@ where
 {
     /// Creates a context with the given allocator and no backends attached.
     ///
-    /// `vfs_concurrency` is the maximum number of NFS procedures executed against the
-    /// backends at the same time; procedures beyond it wait in a queue. Set it to the
-    /// number of operations the backends can run in parallel (their queue depth).
+    /// `vfs_concurrency` is how many NFS procedures the VFS manager runs against the
+    /// backends at once: their queue depth. It also sizes the derived limits, see
+    /// [`Limits`]. Keep it at the number of operations the backends can handle in
+    /// parallel so the derived per-connection limits fit the load.
     pub fn new(allocator: Arc<A>, vfs_concurrency: NonZeroUsize) -> Self {
         let limits = limits::defaults(vfs_concurrency, allocator.pool_size());
 
-        Self { allocator, backends: BackendRegistry::new(), limits }
+        Self { allocator, backends: Arc::new(BackendRegistry::new()), limits }
     }
 
     /// Returns the limits of the server, set with [`Self::new`] and the `with_*` methods.
     #[inline]
-    pub fn limits(&self) -> &Limits {
-        &self.limits
+    pub fn limits(&self) -> Limits {
+        self.limits.clone()
     }
 
     /// Limits the number of open connections. At the limit a new connection closes the
@@ -154,12 +155,13 @@ where
         self
     }
 
-    /// Sets how many NFS procedures may wait for or run in the VFS pool at once, over
-    /// all connections, so that the queue does not grow with their number; MOUNT and NLM
+    /// Sets how many NFS procedures may wait in the VFS channel at once, over all
+    /// connections, so that the queue does not grow with their number; MOUNT and NLM
     /// procedures are not counted. The default is
     /// [`crate::consts::connection::PENDING_PER_VFS_WORKER`] × `vfs_concurrency`: a few
-    /// slots per VFS worker keep the pool busy, more only add queueing delay. A value
-    /// that is never reached, such as [`NonZeroUsize::MAX`], takes the limit off.
+    /// slots per unit of concurrency keep the VFS manager busy, more only add queueing
+    /// delay. A value that is never reached, such as [`NonZeroUsize::MAX`], takes the
+    /// limit off.
     pub fn with_max_pending(mut self, max_pending: NonZeroUsize) -> Self {
         self.limits.max_pending = max_pending;
         self
@@ -196,7 +198,7 @@ where
     /// The clone shares the same map, so it can be used to attach and detach backends
     /// after the context has been moved into [`crate::handle_forever`].
     #[inline]
-    pub fn backends(&self) -> BackendRegistry<V> {
+    pub fn backends(&self) -> Arc<BackendRegistry<V>> {
         self.backends.clone()
     }
 

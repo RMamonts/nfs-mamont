@@ -122,8 +122,8 @@ struct Pipeline {
     pool_rx: Pool,
 }
 
-/// The VFS pool of a test: the queues of its connections, read by the test instead of
-/// the workers, behind `max_pending` slots.
+/// The VFS channel of a test: the queues of its connections, read by the test instead of
+/// the [`crate::task::global::vfs::VfsManager`] coordinator, behind `max_pending` slots.
 struct Pool {
     sender: drr_channel::Sender<VfsCommand<TestBuffer>>,
     receiver: drr_channel::Receiver<VfsCommand<TestBuffer>>,
@@ -141,12 +141,12 @@ impl Pool {
     }
 
     /// Returns whether every connection is gone; commands it queued may still wait for
-    /// the workers.
+    /// the coordinator.
     fn is_closed(&self) -> bool {
         self.receiver.senders() == 0
     }
 
-    /// Takes the next command, in the order the workers would.
+    /// Takes the next command, in the order the coordinator would.
     async fn recv(&self) -> (VfsCommand<TestBuffer>, Slot) {
         self.receiver.recv().await.unwrap()
     }
@@ -251,7 +251,7 @@ async fn flooded_connection(pool: VfsSender<TestBuffer>, setup: Setup) -> Connec
 
 /// Answers the oldest queued command; returns its xid.
 async fn answer_one(pool_rx: &Pool) -> u32 {
-    // The slot of `max_pending` is held until the reply is queued, as the workers do.
+    // The slot of `max_pending` is held until the reply is queued, as the coordinator does.
     let (VfsCommand { args, result_tx }, _slot) = pool_rx.recv().await;
     let xid = args.header.xid;
     let reply = ProcReply { xid, proc_result: Ok(ProcResult::Nfs3(Box::new(NfsRes::Null))) };
