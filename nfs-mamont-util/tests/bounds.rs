@@ -4,7 +4,7 @@
 use nfs_mamont::mount::Mount;
 use nfs_mamont::nlm::Nlm;
 use nfs_mamont::{Allocator, Buffer};
-use nfs_mamont_util::{MountService, NlmService, PoolAllocator, Slice};
+use nfs_mamont_util::{MountService, NlmService, PoolAllocator, Slice, VecAllocator, VecBuffer};
 
 fn mount<M: Mount + Send + Sync + 'static>() {}
 
@@ -22,4 +22,5 @@ fn utils_types_fit_handle_forever() {
     mount::<MountService>();
     nlm::<NlmService>();
     allocator::<PoolAllocator, Slice>();
+    allocator::<VecAllocator, VecBuffer>();
 }

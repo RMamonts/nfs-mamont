@@ -1,9 +1,10 @@
-//! [`PoolAllocator`] --- pool-based implementation of the
+//! [`PoolAllocator`] and [`VecAllocator`] --- implementations of the
 //! [`Allocator`] interface.
 
 mod buffer;
 mod slice;
 mod state;
+mod vec;
 
 #[cfg(test)]
 mod tests;
@@ -22,6 +23,7 @@ use state::PoolState;
 
 use buffer::UnownedBuffer;
 pub use slice::Slice;
+pub use vec::{VecAllocator, VecBuffer};
 
 /// [`Allocator`] backed by a fixed pool of equally sized buffers.
 ///
