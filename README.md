@@ -17,6 +17,8 @@ providing a complete MOUNT and NFSv3 stack. The project currently targets
 - **Zero-copy pool allocator** — `PoolAllocator` (in `nfs-mamont-util`), a pool of reusable
   byte buffers for efficient packet and file I/O. Allocator has public trait so you can put your
   own implementation.
+- **Per-request allocator** — `VecAllocator` (in `nfs-mamont-util`), a drop-in alternative that
+  allocates a fresh `Vec` per request for deployments that do not want to reserve a pool.
 - **Pluggable VFS backend** — the `Vfs` trait abstracts the filesystem so
   different storage back ends can be mounted.
 
@@ -25,7 +27,7 @@ providing a complete MOUNT and NFSv3 stack. The project currently targets
 | Crate | Contents |
 |-------|----------|
 | [`nfs-mamont`](nfs-mamont/README.md) | RPC/XDR layer, MOUNT/NFSv3/NLM protocol traits, `handle_forever` server loop |
-| [`nfs-mamont-util`](nfs-mamont-util/README.md) | Ready-made implementations built on the public API of `nfs-mamont`: `PoolAllocator`, `MountService`, `NlmService` |
+| [`nfs-mamont-util`](nfs-mamont-util/README.md) | Ready-made implementations built on the public API of `nfs-mamont`: `PoolAllocator`, `VecAllocator`, `MountService`, `NlmService` |
 | [`drr-channel`](drr-channel/README.md) | Async channel with one queue per sender, served by deficit round robin; shares the VFS worker pool of `nfs-mamont` between connections and is usable on its own |
 
 `nfs-mamont` does not depend on `nfs-mamont-util`; use the latter if you do not need custom

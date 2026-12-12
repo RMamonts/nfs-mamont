@@ -2,3 +2,4 @@
 
 mod allocator;
 mod slice;
+mod vec;

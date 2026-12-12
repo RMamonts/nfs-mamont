@@ -121,7 +121,7 @@ The repository is a Cargo workspace with three member crates:
   traits, VFS interface and the server loop. It does not depend on
   `nfs-mamont-util`.
 - `nfs-mamont-util` — ready-made implementations built on the public API of
-  `nfs-mamont`: `PoolAllocator`, `MountService`, `NlmService`.
+  `nfs-mamont`: `PoolAllocator`, `VecAllocator`, `MountService`, `NlmService`.
 - `drr-channel` — async channel with one queue per sender, served by deficit
   round robin. `nfs-mamont` uses it for its VFS worker pool; it depends on
   neither of the other two and knows nothing about NFS.

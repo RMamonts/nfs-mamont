@@ -21,8 +21,14 @@ cargo add nfs-mamont-util
 |------|------|
 | `PoolAllocator` | `nfs_mamont::Allocator` backed by a pool of reusable byte buffers |
 | `Slice` | Buffer handed out by `PoolAllocator` |
+| `VecAllocator` | `nfs_mamont::Allocator` backed by a fresh per-request `Vec`, no pool reserved |
+| `VecBuffer` | Buffer handed out by `VecAllocator` |
 | `MountService` | MOUNT v3 service, an implementation of `nfs_mamont::mount::Mount` |
 | `NlmService` | NLM v4 service, an implementation of `nfs_mamont::nlm::Nlm` |
+
+`PoolAllocator` reserves its buffers up front and reuses them; `VecAllocator`
+allocates a fresh `Vec<u8>` on every request instead, which suits deployments
+that do not want to size and reserve a pool.
 
 ## Feature flags
 
