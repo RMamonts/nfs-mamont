@@ -30,11 +30,6 @@ impl OffsetRange {
         Ok(Self { start, end: Some(end) })
     }
 
-    /// An unbounded range starting at zero
-    pub fn unbounded() -> Self {
-        Self { start: 0, end: None }
-    }
-
     /// An interval starting at start with no upper bound.
     pub fn from_start(start: u64) -> Self {
         Self { start, end: None }
@@ -51,16 +46,6 @@ impl OffsetRange {
         }
         let end = offset.checked_add(length).ok_or(RangeError::Overflow)?;
         Ok(Self { start: offset, end: Some(end) })
-    }
-
-    /// Returns the beginning of the range.
-    pub fn start(&self) -> u64 {
-        self.start
-    }
-
-    /// Returns the end of the range (the right border is not inclusive).
-    pub fn end(&self) -> Option<u64> {
-        self.end
     }
 
     /// Returns `true` if `self` and `other` share at least one offset.
@@ -122,23 +107,9 @@ mod test {
     }
 
     #[test]
-    fn bounded_returns_range_if_start_is_less_than_end() {
-        let range = OffsetRange::bounded(0, 100).unwrap();
-        assert_eq!(range.start(), 0);
-        assert_eq!(range.end(), Some(100));
-    }
-
-    #[test]
     fn bounded_returns_invalid_bounds_if_start_equals_end() {
         let err = OffsetRange::bounded(10, 10).unwrap_err();
         assert_eq!(err, RangeError::InvalidBounds);
-    }
-
-    #[test]
-    fn from_offset_len_returns_range_when_valid() {
-        let range = OffsetRange::from_offset_len(100, 50).unwrap();
-        assert_eq!(range.start(), 100);
-        assert_eq!(range.end(), Some(150));
     }
 
     #[test]
