@@ -30,11 +30,6 @@ impl OffsetRange {
         Ok(Self { start, end: Some(end) })
     }
 
-    /// An unbounded range starting at zero
-    pub fn unbounded() -> Self {
-        Self { start: 0, end: None }
-    }
-
     /// An interval starting at start with no upper bound.
     pub fn from_start(start: u64) -> Self {
         Self { start, end: None }
