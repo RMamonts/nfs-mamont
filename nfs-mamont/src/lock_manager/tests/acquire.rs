@@ -96,7 +96,7 @@ async fn acquire_returns_granted_when_store_is_empty() {
         .acquire(AcquireLockRequest {
             object: &1,
             owner: &"alice",
-            range: OffsetRange::unbounded(),
+            range: OffsetRange::from_start(0),
             mode: LockMode::Exclusive,
         })
         .await;
