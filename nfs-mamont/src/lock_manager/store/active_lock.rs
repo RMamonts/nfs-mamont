@@ -51,10 +51,7 @@ impl<Owner> ActiveLock<Owner> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn lock(owner: &'static str, start: u64, end: u64, mode: LockMode) -> ActiveLock<&'static str> {
-        ActiveLock { owner, range: OffsetRange::bounded(start, end).unwrap(), mode }
-    }
+    use crate::lock_manager::test_helpers::lock;
 
     #[test]
     fn conflicts_with_returns_false_for_same_owner() {
