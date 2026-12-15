@@ -1,4 +1,5 @@
 use nfs_mamont::auth::Credential;
+use nfs_mamont::connection_id::ConnectionId;
 use nfs_mamont::nlm::procedures::test::{Nlm4TestArgs, Nlm4TestReply, Nlm4TestRes, Test};
 use nfs_mamont::nlm::Nlm4Stats;
 
@@ -6,7 +7,12 @@ use crate::nlm::lock_types::ActiveLock;
 use crate::nlm::NlmService;
 
 impl Test for NlmService {
-    async fn test(&self, args: Nlm4TestArgs, _cred: &Credential) -> Nlm4TestRes {
+    async fn test(
+        &self,
+        args: Nlm4TestArgs,
+        _connection_id: ConnectionId,
+        _cred: &Credential,
+    ) -> Nlm4TestRes {
         let registry = self.locks.read().await;
 
         let request = ActiveLock {

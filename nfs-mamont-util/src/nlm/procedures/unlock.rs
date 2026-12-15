@@ -1,11 +1,17 @@
 use nfs_mamont::auth::Credential;
+use nfs_mamont::connection_id::ConnectionId;
 use nfs_mamont::nlm::procedures::unlock::{Nlm4UnlockArgs, Nlm4UnlockRes, Unlock};
 use nfs_mamont::nlm::Nlm4Stats;
 
 use crate::nlm::NlmService;
 
 impl Unlock for NlmService {
-    async fn unlock(&self, args: Nlm4UnlockArgs, _cred: &Credential) -> Nlm4UnlockRes {
+    async fn unlock(
+        &self,
+        args: Nlm4UnlockArgs,
+        _connection_id: ConnectionId,
+        _cred: &Credential,
+    ) -> Nlm4UnlockRes {
         let mut registry = self.locks.write().await;
 
         let fh = args.lock.file_handle;

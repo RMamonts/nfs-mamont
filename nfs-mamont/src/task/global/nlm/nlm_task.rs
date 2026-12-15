@@ -28,7 +28,6 @@ pub struct NlmCommand<B: Buffer> {
 
     /// The ID using the socket address.
     /// It is passed along with the NlmCommand to nlm.
-    #[allow(dead_code)]
     pub connection_id: ConnectionId,
 }
 
@@ -78,9 +77,9 @@ where
         let receiver = self.receiver;
 
         while let Ok(command) = receiver.recv().await {
-            let NlmCommand { result_sender, args, connection_id: _ } = command;
+            let NlmCommand { result_sender, args, connection_id } = command;
             let xid = args.header.xid;
-            let nlm_result = process_message(args, Arc::clone(&nlm_service)).await;
+            let nlm_result = process_message(args, connection_id, Arc::clone(&nlm_service)).await;
             if let Some(result) = nlm_result {
                 send_reply(result_sender, result, xid).await;
             }
@@ -105,6 +104,7 @@ async fn send_reply<B: Buffer>(result_sender: ReplySender<B>, nlm_result: NlmRes
 
 async fn process_message<N: Nlm + Send + Sync + 'static>(
     args: NlmArgWrapper,
+    connection_id: ConnectionId,
     nlm_service: Arc<N>,
 ) -> Option<NlmRes> {
     let NlmArgWrapper { header, proc } = args;
@@ -114,22 +114,22 @@ async fn process_message<N: Nlm + Send + Sync + 'static>(
         NlmArguments::Null => Some(NlmRes::Null),
         NlmArguments::Lock(nlm4_lock_args) => {
             debug!(xid = header.xid, "nlm task: proc=NLM LOCK");
-            let res = nlm_service.lock(nlm4_lock_args, &header.cred).await;
+            let res = nlm_service.lock(nlm4_lock_args, connection_id, &header.cred).await;
             Some(NlmRes::Lock(res))
         }
         NlmArguments::Unlock(nlm4_unlock_args) => {
             debug!(xid = header.xid, "nlm task: proc=NLM UNLOCK");
-            let res = nlm_service.unlock(nlm4_unlock_args, &header.cred).await;
+            let res = nlm_service.unlock(nlm4_unlock_args, connection_id, &header.cred).await;
             Some(NlmRes::Unlock(res))
         }
         NlmArguments::Test(nlm4_test_args) => {
             debug!(xid = header.xid, "nlm task: proc=NLM TEST");
-            let res = nlm_service.test(nlm4_test_args, &header.cred).await;
+            let res = nlm_service.test(nlm4_test_args, connection_id, &header.cred).await;
             Some(NlmRes::Test(Box::new(res)))
         }
         NlmArguments::Cancel(nlm4_cancel_args) => {
             debug!(xid = header.xid, "nlm task: proc=NLM CANCEL");
-            let res = nlm_service.cancel(nlm4_cancel_args, &header.cred).await;
+            let res = nlm_service.cancel(nlm4_cancel_args, connection_id, &header.cred).await;
             Some(NlmRes::Cancel(res))
         }
     }
