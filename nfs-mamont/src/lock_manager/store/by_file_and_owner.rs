@@ -1,5 +1,6 @@
 use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
+use std::ops::{Deref, DerefMut};
 
 use crate::lock_manager::store::active_lock::ActiveLock;
 use crate::lock_manager::store::LockStore;
@@ -22,6 +23,26 @@ impl<Object, Owner> ByFileAndOwnerStore<Object, Owner> {
     /// Creates an empty store.
     pub fn new() -> Self {
         Self::default()
+    }
+}
+
+impl<Object, Owner> ByFileAndOwnerStore<Object, Owner>
+where
+    Object: Eq + Hash + Clone,
+    Owner: Eq + Hash + Clone,
+{
+    /// Returns a mutable guard for one object's locks.
+    /// On drop it syncs secondary indexes and puts the lock list back into the store.
+    pub fn locks_mut(&mut self, object: &Object) -> ObjectLocksMut<'_, Object, Owner> {
+        let locks = self.by_file.remove(object).unwrap_or_default();
+        let previous_owners = locks.iter().map(|l| l.owner.clone()).collect();
+        ObjectLocksMut {
+            object: object.clone(),
+            previous_owners,
+            locks,
+            by_file: &mut self.by_file,
+            files_by_owner: &mut self.files_by_owner,
+        }
     }
 }
 
@@ -66,6 +87,62 @@ where
     }
 }
 
+
+/// Guard over a mutable lock list for one object.
+/// `DerefMut` gives in-place access; `Drop` restores store invariants.
+pub struct ObjectLocksMut<'a, Object, Owner>
+where
+    Object: Eq + Hash + Clone,
+    Owner: Eq + Hash + Clone,
+{
+    object: Object,
+    previous_owners: HashSet<Owner>,
+    locks: Vec<ActiveLock<Owner>>,
+    by_file: &'a mut HashMap<Object, Vec<ActiveLock<Owner>>>,
+    files_by_owner: &'a mut HashMap<Owner, HashSet<Object>>,
+}
+
+impl<Object, Owner> Deref for ObjectLocksMut<'_, Object, Owner>
+where
+    Object: Eq + Hash + Clone,
+    Owner: Eq + Hash + Clone,
+{
+    type Target = Vec<ActiveLock<Owner>>;
+    fn deref(&self) -> &Self::Target { &self.locks }
+}
+
+impl<Object, Owner> DerefMut for ObjectLocksMut<'_, Object, Owner>
+where
+    Object: Eq + Hash + Clone,
+    Owner: Eq + Hash + Clone,
+{
+    fn deref_mut(&mut self) -> &mut Self::Target { &mut self.locks }
+}
+
+impl<Object, Owner> Drop for ObjectLocksMut<'_, Object, Owner>
+where
+    Object: Eq + Hash + Clone,
+    Owner: Eq + Hash + Clone,
+{
+    fn drop(&mut self) {
+        let old_owners = std::mem::take(&mut self.previous_owners);
+        let new_owners: HashSet<Owner> = self.locks.iter().map(|l| l.owner.clone()).collect();
+
+        for owner in old_owners.difference(&new_owners) {
+            remove_object_from_owner(self.files_by_owner, owner, &self.object);
+        }
+        for owner in new_owners.difference(&old_owners) {
+            self.files_by_owner.entry(owner.clone()).or_default().insert(self.object.clone());
+        }
+
+        let locks = std::mem::take(&mut self.locks);
+        if locks.is_empty() {
+            self.by_file.remove(&self.object);
+        } else {
+            self.by_file.insert(self.object.clone(), locks);
+        }
+    }
+}
 fn remove_object_from_owner<Object, Owner>(
     files_by_owner: &mut HashMap<Owner, HashSet<Object>>,
     owner: &Owner,
