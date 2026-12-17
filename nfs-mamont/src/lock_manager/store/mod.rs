@@ -13,9 +13,6 @@ pub trait LockStore {
     /// Returns active locks currently stored for `object`.
     fn locks_for_object(&self, object: &Self::Object) -> &[ActiveLock<Self::Owner>];
 
-    /// Replaces the active lock set for `object` and keeps secondary indexes in sync.
-    fn replace_object_locks(&mut self, object: &Self::Object, locks: Vec<ActiveLock<Self::Owner>>);
-
     /// Mutates the active lock list for `object` in place and keeps secondary
     /// indexes in sync after `modify` returns or unwinds.
     fn modify_object_locks<R>(
