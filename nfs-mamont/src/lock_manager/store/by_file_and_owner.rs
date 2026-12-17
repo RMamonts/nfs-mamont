@@ -34,10 +34,18 @@ where
     /// Returns a mutable guard for one object's locks.
     /// On drop it syncs secondary indexes and puts the lock list back into the store.
     pub fn locks_mut(&mut self, object: &Object) -> ObjectLocksMut<'_, Object, Owner> {
-        let locks = self.by_file.remove(object).unwrap_or_default();
-        let previous_owners = locks.iter().map(|l| l.owner.clone()).collect();
+        let (object, locks) =
+            self.by_file.remove_entry(object).unwrap_or_else(|| (object.clone(), Vec::new()));
+
+        let mut previous_owners = HashSet::with_capacity(locks.len());
+        for lock in &locks {
+            if !previous_owners.contains(&lock.owner) {
+                previous_owners.insert(lock.owner.clone());
+            }
+        }
+
         ObjectLocksMut {
-            object: object.clone(),
+            object: Some(object),
             previous_owners,
             locks,
             by_file: &mut self.by_file,
@@ -71,6 +79,15 @@ where
         }
     }
 
+    fn modify_object_locks<R>(
+        &mut self,
+        object: &Self::Object,
+        modify: impl FnOnce(&mut Vec<ActiveLock<Self::Owner>>) -> R,
+    ) -> R {
+        let mut guard = self.locks_mut(object);
+        modify(&mut guard)
+    }
+
     fn remove_owner(&mut self, owner: &Self::Owner) {
         let Some(files) = self.files_by_owner.remove(owner) else {
             return;
@@ -87,7 +104,6 @@ where
     }
 }
 
-
 /// Guard over a mutable lock list for one object.
 /// `DerefMut` gives in-place access; `Drop` restores store invariants.
 pub struct ObjectLocksMut<'a, Object, Owner>
@@ -95,7 +111,7 @@ where
     Object: Eq + Hash + Clone,
     Owner: Eq + Hash + Clone,
 {
-    object: Object,
+    object: Option<Object>,
     previous_owners: HashSet<Owner>,
     locks: Vec<ActiveLock<Owner>>,
     by_file: &'a mut HashMap<Object, Vec<ActiveLock<Owner>>>,
@@ -108,7 +124,9 @@ where
     Owner: Eq + Hash + Clone,
 {
     type Target = Vec<ActiveLock<Owner>>;
-    fn deref(&self) -> &Self::Target { &self.locks }
+    fn deref(&self) -> &Self::Target {
+        &self.locks
+    }
 }
 
 impl<Object, Owner> DerefMut for ObjectLocksMut<'_, Object, Owner>
@@ -116,7 +134,9 @@ where
     Object: Eq + Hash + Clone,
     Owner: Eq + Hash + Clone,
 {
-    fn deref_mut(&mut self) -> &mut Self::Target { &mut self.locks }
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.locks
+    }
 }
 
 impl<Object, Owner> Drop for ObjectLocksMut<'_, Object, Owner>
@@ -126,20 +146,27 @@ where
 {
     fn drop(&mut self) {
         let old_owners = std::mem::take(&mut self.previous_owners);
-        let new_owners: HashSet<Owner> = self.locks.iter().map(|l| l.owner.clone()).collect();
+        let mut new_owners = HashSet::with_capacity(self.locks.len());
+        for lock in &self.locks {
+            if !new_owners.contains(&lock.owner) {
+                new_owners.insert(lock.owner.clone());
+            }
+        }
+        let Some(object) = self.object.as_ref() else {
+            return;
+        };
 
         for owner in old_owners.difference(&new_owners) {
-            remove_object_from_owner(self.files_by_owner, owner, &self.object);
+            remove_object_from_owner(self.files_by_owner, owner, object);
         }
         for owner in new_owners.difference(&old_owners) {
-            self.files_by_owner.entry(owner.clone()).or_default().insert(self.object.clone());
+            self.files_by_owner.entry(owner.clone()).or_default().insert(object.clone());
         }
 
         let locks = std::mem::take(&mut self.locks);
-        if locks.is_empty() {
-            self.by_file.remove(&self.object);
-        } else {
-            self.by_file.insert(self.object.clone(), locks);
+        let object = self.object.take().expect("object is present");
+        if !locks.is_empty() {
+            self.by_file.insert(object, locks);
         }
     }
 }
@@ -320,5 +347,58 @@ mod test {
 
         let locks_10 = store.locks_for_object(&10);
         assert_eq!(locks_10, vec![lock("bob", 50, 10, LockMode::Exclusive)]);
+    }
+
+    #[test]
+    fn locks_mut_syncs_owner_index_for_in_place_mutations() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+        store.replace_object_locks(
+            &10,
+            vec![
+                lock("alice", 0, 10, LockMode::Exclusive),
+                lock("alice", 20, 10, LockMode::Shared),
+            ],
+        );
+
+        {
+            let mut locks = store.locks_mut(&10);
+            locks.clear();
+            locks.push(lock("bob", 0, 5, LockMode::Shared));
+            locks.push(lock("bob", 10, 5, LockMode::Shared));
+            locks.push(lock("carol", 20, 5, LockMode::Exclusive));
+        }
+
+        assert_eq!(store.locks_for_object(&10).len(), 3);
+        assert!(!store.files_by_owner.contains_key(&"alice"));
+        assert_eq!(store.files_by_owner.get(&"bob"), Some(&HashSet::from([10])));
+        assert_eq!(store.files_by_owner.get(&"carol"), Some(&HashSet::from([10])));
+    }
+
+    #[test]
+    fn locks_mut_removes_object_and_owner_entries_when_emptied() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+        store.replace_object_locks(&10, vec![lock("alice", 0, 10, LockMode::Exclusive)]);
+
+        store.locks_mut(&10).clear();
+
+        assert!(store.locks_for_object(&10).is_empty());
+        assert!(!store.by_file.contains_key(&10));
+        assert!(!store.files_by_owner.contains_key(&"alice"));
+    }
+
+    #[test]
+    fn modify_object_locks_mutates_in_place_and_returns_closure_result() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+        store.replace_object_locks(&10, vec![lock("alice", 0, 10, LockMode::Shared)]);
+
+        let len = store.modify_object_locks(&10, |locks| {
+            locks.push(lock("bob", 20, 10, LockMode::Exclusive));
+            locks.len()
+        });
+
+        assert_eq!(len, 2);
+        assert_eq!(store.locks_for_object(&10).len(), 2);
+        assert_eq!(store.files_by_owner.get(&"alice"), Some(&HashSet::from([10])));
+        assert_eq!(store.files_by_owner.get(&"bob"), Some(&HashSet::from([10])));
     }
 }
