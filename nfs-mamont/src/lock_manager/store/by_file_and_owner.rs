@@ -33,7 +33,7 @@ where
 {
     /// Returns a mutable guard for one object's locks.
     /// On drop it syncs secondary indexes and puts the lock list back into the store.
-    pub fn locks_mut(&mut self, object: &Object) -> ObjectLocksMut<'_, Object, Owner> {
+    pub fn locks_mut(&mut self, object: &Object) -> ObjectLocksGuard<'_, Object, Owner> {
         let (object, locks) =
             self.by_file.remove_entry(object).unwrap_or_else(|| (object.clone(), Vec::new()));
 
@@ -44,7 +44,7 @@ where
             }
         }
 
-        ObjectLocksMut {
+        ObjectLocksGuard {
             object: Some(object),
             previous_owners,
             locks,
@@ -93,7 +93,7 @@ where
 
 /// Guard over a mutable lock list for one object.
 /// `DerefMut` gives in-place access; `Drop` restores store invariants.
-pub struct ObjectLocksMut<'a, Object, Owner>
+pub struct ObjectLocksGuard<'a, Object, Owner>
 where
     Object: Eq + Hash + Clone,
     Owner: Eq + Hash + Clone,
@@ -105,7 +105,7 @@ where
     files_by_owner: &'a mut HashMap<Owner, HashSet<Object>>,
 }
 
-impl<Object, Owner> Deref for ObjectLocksMut<'_, Object, Owner>
+impl<Object, Owner> Deref for ObjectLocksGuard<'_, Object, Owner>
 where
     Object: Eq + Hash + Clone,
     Owner: Eq + Hash + Clone,
@@ -116,7 +116,7 @@ where
     }
 }
 
-impl<Object, Owner> DerefMut for ObjectLocksMut<'_, Object, Owner>
+impl<Object, Owner> DerefMut for ObjectLocksGuard<'_, Object, Owner>
 where
     Object: Eq + Hash + Clone,
     Owner: Eq + Hash + Clone,
@@ -126,7 +126,7 @@ where
     }
 }
 
-impl<Object, Owner> Drop for ObjectLocksMut<'_, Object, Owner>
+impl<Object, Owner> Drop for ObjectLocksGuard<'_, Object, Owner>
 where
     Object: Eq + Hash + Clone,
     Owner: Eq + Hash + Clone,
@@ -223,17 +223,13 @@ mod test {
         let mut store = ByFileAndOwnerStore::<u64, &str>::new();
 
         store.modify_object_locks(&10, |locks| {
-            *locks = vec![
-                lock("a", 0, 100, LockMode::Exclusive),
-                lock("b", 200, 50, LockMode::Shared),
-            ];
+            *locks =
+                vec![lock("a", 0, 100, LockMode::Exclusive), lock("b", 200, 50, LockMode::Shared)];
         });
 
         store.modify_object_locks(&10, |locks| {
-            *locks = vec![
-                lock("b", 200, 50, LockMode::Shared),
-                lock("c", 300, 20, LockMode::Exclusive),
-            ];
+            *locks =
+                vec![lock("b", 200, 50, LockMode::Shared), lock("c", 300, 20, LockMode::Exclusive)];
         });
 
         let locks = store.locks_for_object(&10);
