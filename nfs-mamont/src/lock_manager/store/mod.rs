@@ -1,17 +1,7 @@
+pub mod active_lock;
 pub mod by_file_and_owner;
 
-use crate::lock_manager::{LockMode, OffsetRange};
-
-/// Active byte-range lock entry stored for a single file system object.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ActiveLock<Owner> {
-    /// Owner holding this byte-range lock.
-    pub owner: Owner,
-    /// Locked byte range.
-    pub range: OffsetRange,
-    /// Lock mode (`Shared` or `Exclusive`).
-    pub mode: LockMode,
-}
+use crate::lock_manager::store::active_lock::ActiveLock;
 
 /// Pluggable in-memory storage backend for [`super::manager::LockManager`].
 pub trait LockStore {
@@ -23,8 +13,13 @@ pub trait LockStore {
     /// Returns active locks currently stored for `object`.
     fn locks_for_object(&self, object: &Self::Object) -> &[ActiveLock<Self::Owner>];
 
-    /// Replaces the active lock set for `object` and keeps secondary indexes in sync.
-    fn replace_object_locks(&mut self, object: &Self::Object, locks: Vec<ActiveLock<Self::Owner>>);
+    /// Mutates the active lock list for `object` in place and keeps secondary
+    /// indexes in sync after `modify` returns or unwinds.
+    fn modify_object_locks<R>(
+        &mut self,
+        object: &Self::Object,
+        modify: impl FnOnce(&mut Vec<ActiveLock<Self::Owner>>) -> R,
+    ) -> R;
 
     /// Removes all locks held by `owner` across all objects.
     fn remove_owner(&mut self, owner: &Self::Owner);
