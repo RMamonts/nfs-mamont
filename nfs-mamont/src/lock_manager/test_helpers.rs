@@ -23,13 +23,13 @@ pub(super) fn unbounded_lock(
 
 pub(super) struct CountingStore<S> {
     inner: S,
-    replace_calls: Arc<AtomicUsize>,
+    modify_calls: Arc<AtomicUsize>,
 }
 
 impl<S> CountingStore<S> {
     pub(super) fn new(inner: S) -> (Self, Arc<AtomicUsize>) {
-        let replace_calls = Arc::new(AtomicUsize::new(0));
-        (Self { inner, replace_calls: Arc::clone(&replace_calls) }, replace_calls)
+        let modify_calls = Arc::new(AtomicUsize::new(0));
+        (Self { inner, modify_calls: Arc::clone(&modify_calls) }, modify_calls)
     }
 }
 
@@ -41,9 +41,13 @@ impl<S: LockStore> LockStore for CountingStore<S> {
         self.inner.locks_for_object(object)
     }
 
-    fn replace_object_locks(&mut self, object: &Self::Object, locks: Vec<ActiveLock<Self::Owner>>) {
-        self.replace_calls.fetch_add(1, Ordering::Relaxed);
-        self.inner.replace_object_locks(object, locks);
+    fn modify_object_locks<R>(
+        &mut self,
+        object: &Self::Object,
+        modify: impl FnOnce(&mut Vec<ActiveLock<Self::Owner>>) -> R,
+    ) -> R {
+        self.modify_calls.fetch_add(1, Ordering::Relaxed);
+        self.inner.modify_object_locks(object, modify)
     }
 
     fn remove_owner(&mut self, owner: &Self::Owner) {

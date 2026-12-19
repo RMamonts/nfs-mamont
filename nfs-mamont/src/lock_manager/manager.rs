@@ -75,7 +75,7 @@ where
         let mut locks = ObjectLocks::from(current.to_vec());
         match locks.try_insert(request.owner, request.range, request.mode) {
             Ok(()) => {
-                store.replace_object_locks(request.object, locks.into_vec());
+                store.modify_object_locks(request.object, |slot| *slot = locks.into_vec());
                 AcquireResult::Granted
             }
             Err(conflict) => AcquireResult::Denied(conflict.into()),
@@ -99,7 +99,7 @@ where
 
         let mut locks = ObjectLocks::from(current.to_vec());
         locks.remove_range(request.owner, request.range);
-        store.replace_object_locks(request.object, locks.into_vec());
+        store.modify_object_locks(request.object, |slot| *slot = locks.into_vec());
     }
 }
 
