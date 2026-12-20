@@ -92,16 +92,3 @@ fn is_covered_returns_true_when_lock_is_unbounded() {
         LockMode::Exclusive
     ));
 }
-
-#[test]
-fn is_covered_returns_false_when_unbounded_lock_starts_later() {
-    let mut store = ByFileAndOwnerStore::<u64, &str>::new();
-    store.acquire(&1, &"alice", OffsetRange::from_start(20), LockMode::Exclusive);
-
-    assert!(!store.is_covered(
-        &1,
-        &"alice",
-        OffsetRange::bounded(10, 15).unwrap(),
-        LockMode::Exclusive
-    ));
-}

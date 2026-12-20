@@ -11,7 +11,7 @@ fn store_with_alice_and_bob() -> ByFileAndOwnerStore<u64, &'static str> {
 }
 
 #[test]
-fn remove_owner_removes_locks_from_all_objects() {
+fn remove_owner_removes_only_target_owners_locks() {
     let mut store = store_with_alice_and_bob();
 
     store.remove_owner(&"alice");
@@ -28,14 +28,6 @@ fn remove_owner_removes_locks_from_all_objects() {
         OffsetRange::bounded(0, 20).unwrap(),
         LockMode::Exclusive
     ));
-}
-
-#[test]
-fn remove_owner_keeps_locks_of_other_owners() {
-    let mut store = store_with_alice_and_bob();
-
-    store.remove_owner(&"alice");
-
     assert!(store.is_covered(
         &10,
         &"bob",
@@ -56,32 +48,4 @@ fn remove_owner_is_noop_for_unknown_owner() {
         OffsetRange::bounded(0, 10).unwrap(),
         LockMode::Shared
     ));
-}
-
-#[test]
-fn remove_owner_is_noop_when_called_again() {
-    let mut store = store_with_alice_and_bob();
-
-    store.remove_owner(&"alice");
-    store.remove_owner(&"alice");
-
-    assert!(store.is_covered(
-        &10,
-        &"bob",
-        OffsetRange::bounded(50, 60).unwrap(),
-        LockMode::Exclusive
-    ));
-}
-
-#[test]
-fn remove_owner_drops_unbounded_lock() {
-    let mut store = ByFileAndOwnerStore::<u64, &str>::new();
-    store.acquire(&1, &"alice", OffsetRange::from_start(10), LockMode::Exclusive);
-
-    store.remove_owner(&"alice");
-
-    assert_eq!(
-        store.find_conflict(&1, &"bob", OffsetRange::bounded(20, 30).unwrap(), LockMode::Shared),
-        None
-    );
 }

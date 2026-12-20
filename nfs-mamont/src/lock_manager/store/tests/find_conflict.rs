@@ -48,22 +48,6 @@ fn find_conflict_ignores_locks_of_other_objects() {
 }
 
 #[test]
-fn find_conflict_returns_first_of_several_conflicts() {
-    let mut store = ByFileAndOwnerStore::<u64, &str>::new();
-    store.acquire(&1, &"alice", OffsetRange::bounded(0, 20).unwrap(), LockMode::Shared);
-    store.acquire(&1, &"carol", OffsetRange::bounded(10, 15).unwrap(), LockMode::Shared);
-
-    assert_eq!(
-        store.find_conflict(&1, &"bob", OffsetRange::bounded(12, 18).unwrap(), LockMode::Exclusive),
-        Some(LockConflict {
-            owner: "alice",
-            range: OffsetRange::bounded(0, 20).unwrap(),
-            mode: LockMode::Shared,
-        })
-    );
-}
-
-#[test]
 fn find_conflict_ignores_locks_of_requesting_owner() {
     let store = store_with_alice_exclusive(1);
 

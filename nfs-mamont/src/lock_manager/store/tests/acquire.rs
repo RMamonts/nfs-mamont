@@ -29,21 +29,13 @@ fn acquire_grants_new_lock() {
 }
 
 #[test]
-fn acquire_returns_noop_for_covered_subrange() {
+fn acquire_noop_for_covered_subrange_leaves_existing_lock() {
     let mut store = store_with_alice(1, OffsetRange::bounded(0, 30).unwrap(), LockMode::Exclusive);
 
     assert_eq!(
         store.acquire(&1, &"alice", OffsetRange::bounded(10, 20).unwrap(), LockMode::Exclusive),
         AcquireOutcome::Noop
     );
-}
-
-#[test]
-fn acquire_noop_leaves_existing_lock_unchanged() {
-    let mut store = store_with_alice(1, OffsetRange::bounded(0, 30).unwrap(), LockMode::Exclusive);
-
-    store.acquire(&1, &"alice", OffsetRange::bounded(10, 20).unwrap(), LockMode::Exclusive);
-
     assert!(store.is_covered(
         &1,
         &"alice",
@@ -53,31 +45,27 @@ fn acquire_noop_leaves_existing_lock_unchanged() {
 }
 
 #[test]
-fn acquire_denies_conflicting_owner() {
+fn acquire_denied_leaves_locks_unchanged() {
     let mut store = store_with_alice(1, OffsetRange::bounded(0, 20).unwrap(), LockMode::Exclusive);
 
+    let outcome =
+        store.acquire(&1, &"bob", OffsetRange::bounded(10, 30).unwrap(), LockMode::Shared);
+
     assert_eq!(
-        store.acquire(&1, &"bob", OffsetRange::bounded(10, 30).unwrap(), LockMode::Shared),
+        outcome,
         AcquireOutcome::Denied(LockConflict {
             owner: "alice",
             range: OffsetRange::bounded(0, 20).unwrap(),
             mode: LockMode::Exclusive,
         })
     );
-}
-
-#[test]
-fn acquire_denied_leaves_existing_lock_unchanged() {
-    let mut store = store_with_alice(1, OffsetRange::bounded(0, 20).unwrap(), LockMode::Exclusive);
-
-    store.acquire(&1, &"bob", OffsetRange::bounded(10, 30).unwrap(), LockMode::Shared);
-
     assert!(store.is_covered(
         &1,
         &"alice",
         OffsetRange::bounded(0, 20).unwrap(),
         LockMode::Exclusive
     ));
+    assert!(!store.is_covered(&1, &"bob", OffsetRange::bounded(10, 30).unwrap(), LockMode::Shared));
 }
 
 #[test]
@@ -135,25 +123,17 @@ fn acquire_splits_existing_lock_on_mode_upgrade() {
         OffsetRange::bounded(5, 15).unwrap(),
         LockMode::Exclusive
     ));
-    assert!(!store.is_covered(
-        &1,
-        &"alice",
-        OffsetRange::bounded(0, 20).unwrap(),
-        LockMode::Shared
-    ));
-}
-
-#[test]
-fn acquire_keeps_remainder_after_mode_upgrade() {
-    let mut store = store_with_alice(1, OffsetRange::bounded(0, 20).unwrap(), LockMode::Shared);
-
-    store.acquire(&1, &"alice", OffsetRange::bounded(5, 15).unwrap(), LockMode::Exclusive);
-
     assert!(store.is_covered(&1, &"alice", OffsetRange::bounded(0, 5).unwrap(), LockMode::Shared));
     assert!(store.is_covered(
         &1,
         &"alice",
         OffsetRange::bounded(15, 20).unwrap(),
+        LockMode::Shared
+    ));
+    assert!(!store.is_covered(
+        &1,
+        &"alice",
+        OffsetRange::bounded(0, 20).unwrap(),
         LockMode::Shared
     ));
 }
@@ -164,10 +144,5 @@ fn acquire_extends_bounded_lock_to_unbounded() {
 
     store.acquire(&1, &"alice", OffsetRange::from_start(30), LockMode::Shared);
 
-    assert!(store.is_covered(
-        &1,
-        &"alice",
-        OffsetRange::bounded(40, 50).unwrap(),
-        LockMode::Shared
-    ));
+    assert!(store.is_covered(&1, &"alice", OffsetRange::from_start(0), LockMode::Shared));
 }

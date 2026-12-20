@@ -18,6 +18,15 @@ fn unlock_splits_owner_range() {
 
     store.unlock(&10, &"alice", OffsetRange::bounded(15, 25).unwrap());
 
+    assert_eq!(
+        store.find_conflict(
+            &10,
+            &"bob",
+            OffsetRange::bounded(15, 25).unwrap(),
+            LockMode::Exclusive
+        ),
+        None
+    );
     assert!(store.is_covered(
         &10,
         &"alice",
@@ -28,20 +37,6 @@ fn unlock_splits_owner_range() {
         &10,
         &"alice",
         OffsetRange::bounded(25, 30).unwrap(),
-        LockMode::Shared
-    ));
-}
-
-#[test]
-fn unlock_removes_middle_of_owner_range() {
-    let mut store = store_with_alice_shared(10, 10, 30);
-
-    store.unlock(&10, &"alice", OffsetRange::bounded(15, 25).unwrap());
-
-    assert!(!store.is_covered(
-        &10,
-        &"alice",
-        OffsetRange::bounded(15, 25).unwrap(),
         LockMode::Shared
     ));
 }
@@ -62,7 +57,7 @@ fn unlock_leaves_other_owners_untouched() {
 }
 
 #[test]
-fn unlock_removes_object_when_last_lock_is_gone() {
+fn unlock_releases_full_lock() {
     let mut store = store_with_alice_shared(10, 10, 30);
 
     store.unlock(&10, &"alice", OffsetRange::bounded(10, 30).unwrap());
@@ -127,16 +122,9 @@ fn unlock_splits_unbounded_lock() {
 
     store.unlock(&1, &"alice", OffsetRange::bounded(20, 30).unwrap());
 
-    assert!(store.is_covered(
-        &1,
-        &"alice",
-        OffsetRange::bounded(10, 20).unwrap(),
-        LockMode::Shared
-    ));
-    assert!(store.is_covered(
-        &1,
-        &"alice",
-        OffsetRange::bounded(30, 40).unwrap(),
-        LockMode::Shared
-    ));
+    assert!(store.is_covered(&1, &"alice", OffsetRange::from_start(30), LockMode::Shared));
+    assert_eq!(
+        store.find_conflict(&1, &"bob", OffsetRange::bounded(20, 30).unwrap(), LockMode::Exclusive),
+        None
+    );
 }

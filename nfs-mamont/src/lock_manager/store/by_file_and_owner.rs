@@ -375,7 +375,7 @@ mod test {
                 mode: LockMode::Exclusive,
             })
         );
-        assert!(!store.by_file.get(&10).unwrap().is_empty());
+        assert_eq!(store.by_file[&10], vec![lock("alice", 0, 10, LockMode::Exclusive)]);
         assert!(!store.files_by_owner.contains_key(&"bob"));
     }
 
@@ -399,6 +399,18 @@ mod test {
         store.unlock(&10, &"alice", bounded(0, 10));
 
         assert_eq!(store.files_by_owner.get(&"alice"), Some(&HashSet::from([10])));
+    }
+
+    #[test]
+    fn unlock_removes_object_from_owner_index_but_keeps_owner_entry() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+        store.acquire(&10, &"alice", bounded(0, 10), LockMode::Exclusive);
+        store.acquire(&20, &"alice", bounded(0, 10), LockMode::Exclusive);
+
+        store.unlock(&10, &"alice", bounded(0, 10));
+
+        assert!(!store.by_file.contains_key(&10));
+        assert_eq!(store.files_by_owner.get(&"alice"), Some(&HashSet::from([20])));
     }
 
     #[test]
