@@ -9,7 +9,7 @@ use crate::lock_manager::{LockConflict, LockMode, OffsetRange};
 
 #[tokio::test]
 async fn acquire_skips_store_write_on_idempotent_subrange() {
-    let (store, replace_calls) = CountingStore::new(ByFileAndOwnerStore::<u64, &str>::new());
+    let (store, acquire_calls) = CountingStore::new(ByFileAndOwnerStore::<u64, &str>::new());
     let manager = LockManager::new(store);
 
     manager
@@ -31,12 +31,12 @@ async fn acquire_skips_store_write_on_idempotent_subrange() {
         .await;
 
     assert_eq!(res, AcquireResult::Granted);
-    assert_eq!(replace_calls.load(Ordering::Relaxed), 1);
+    assert_eq!(acquire_calls.load(Ordering::Relaxed), 1);
 }
 
 #[tokio::test]
 async fn acquire_skips_store_write_when_denied_by_conflict() {
-    let (store, replace_calls) = CountingStore::new(ByFileAndOwnerStore::<u64, &str>::new());
+    let (store, acquire_calls) = CountingStore::new(ByFileAndOwnerStore::<u64, &str>::new());
     let manager = LockManager::new(store);
 
     manager
@@ -58,12 +58,12 @@ async fn acquire_skips_store_write_when_denied_by_conflict() {
         .await;
 
     assert!(matches!(res, AcquireResult::Denied(_)));
-    assert_eq!(replace_calls.load(Ordering::Relaxed), 1);
+    assert_eq!(acquire_calls.load(Ordering::Relaxed), 1);
 }
 
 #[tokio::test]
 async fn acquire_writes_store_when_downgrading_already_covered_subrange() {
-    let (store, replace_calls) = CountingStore::new(ByFileAndOwnerStore::<u64, &str>::new());
+    let (store, acquire_calls) = CountingStore::new(ByFileAndOwnerStore::<u64, &str>::new());
     let manager = LockManager::new(store);
 
     manager
@@ -85,7 +85,7 @@ async fn acquire_writes_store_when_downgrading_already_covered_subrange() {
         .await;
 
     assert_eq!(res, AcquireResult::Granted);
-    assert_eq!(replace_calls.load(Ordering::Relaxed), 2);
+    assert_eq!(acquire_calls.load(Ordering::Relaxed), 2);
 }
 
 #[tokio::test]

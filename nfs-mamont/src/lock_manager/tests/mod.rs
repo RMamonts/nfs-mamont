@@ -13,7 +13,9 @@ fn manager_with_locks(
 ) -> LockManager<ByFileAndOwnerStore<u64, &'static str>> {
     let mut store = ByFileAndOwnerStore::new();
     for (object, locks) in entries {
-        store.modify_object_locks(&object, |slot| *slot = locks);
+        for lock in locks {
+            store.acquire(&object, &lock.owner, lock.range, lock.mode);
+        }
     }
     LockManager::new(store)
 }
