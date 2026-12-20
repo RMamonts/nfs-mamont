@@ -262,11 +262,10 @@ mod test {
     }
 
     #[test]
-    fn find_conflict_returns_first_conflict_for_target_object_only() {
+    fn find_conflict_returns_conflict_for_target_object() {
         let mut store = ByFileAndOwnerStore::<u64, &str>::new();
         let alice_lock = lock("alice", 0, 20, LockMode::Exclusive);
         setup_locks(&mut store, 1, vec![alice_lock.clone()]);
-        setup_locks(&mut store, 2, vec![lock("bob", 0, 20, LockMode::Exclusive)]);
 
         assert_eq!(
             store.find_conflict(&1, &"bob", range(10, 20), LockMode::Shared),
@@ -276,22 +275,62 @@ mod test {
                 mode: LockMode::Exclusive,
             })
         );
-        assert_eq!(store.find_conflict(&2, &"bob", range(10, 20), LockMode::Shared), None);
     }
 
     #[test]
-    fn is_covered_requires_same_owner_mode_and_full_range() {
+    fn find_conflict_ignores_locks_of_other_objects() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+        setup_locks(&mut store, 2, vec![lock("alice", 0, 20, LockMode::Exclusive)]);
+
+        assert_eq!(store.find_conflict(&1, &"bob", range(10, 20), LockMode::Shared), None);
+    }
+
+    #[test]
+    fn find_conflict_returns_first_of_several_conflicts() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+        let first = lock("alice", 0, 20, LockMode::Shared);
+        setup_locks(&mut store, 1, vec![first.clone(), lock("carol", 10, 5, LockMode::Shared)]);
+
+        assert_eq!(
+            store.find_conflict(&1, &"bob", range(10, 20), LockMode::Exclusive),
+            Some(LockConflict { owner: "alice", range: first.range, mode: LockMode::Shared })
+        );
+    }
+
+    #[test]
+    fn is_covered_returns_true_for_covering_lock() {
         let mut store = ByFileAndOwnerStore::<u64, &str>::new();
         setup_locks(&mut store, 1, vec![lock("alice", 0, 30, LockMode::Exclusive)]);
 
         assert!(store.is_covered(&1, &"alice", range(10, 10), LockMode::Exclusive));
+    }
+
+    #[test]
+    fn is_covered_returns_false_for_other_mode() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+        setup_locks(&mut store, 1, vec![lock("alice", 0, 30, LockMode::Exclusive)]);
+
         assert!(!store.is_covered(&1, &"alice", range(10, 10), LockMode::Shared));
+    }
+
+    #[test]
+    fn is_covered_returns_false_for_other_owner() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+        setup_locks(&mut store, 1, vec![lock("alice", 0, 30, LockMode::Exclusive)]);
+
         assert!(!store.is_covered(&1, &"bob", range(10, 10), LockMode::Exclusive));
+    }
+
+    #[test]
+    fn is_covered_returns_false_when_range_is_wider() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+        setup_locks(&mut store, 1, vec![lock("alice", 0, 30, LockMode::Exclusive)]);
+
         assert!(!store.is_covered(&1, &"alice", range(0, 40), LockMode::Exclusive));
     }
 
     #[test]
-    fn acquire_grants_new_lock_and_indexes_owner() {
+    fn acquire_grants_new_lock() {
         let mut store = ByFileAndOwnerStore::<u64, &str>::new();
 
         assert_eq!(
@@ -299,6 +338,14 @@ mod test {
             AcquireOutcome::Granted
         );
         assert_eq!(stored(&store, &1), vec![lock("alice", 10, 10, LockMode::Exclusive)]);
+    }
+
+    #[test]
+    fn acquire_indexes_owner_of_new_lock() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+
+        store.acquire(&1, &"alice", range(10, 10), LockMode::Exclusive);
+
         assert_eq!(store.files_by_owner.get(&"alice"), Some(&HashSet::from([1])));
     }
 
@@ -332,20 +379,22 @@ mod test {
     }
 
     #[test]
-    fn acquire_updates_mode_and_merges_adjacent_ranges() {
+    fn acquire_merges_adjacent_locks_of_same_mode() {
         let mut store = ByFileAndOwnerStore::<u64, &str>::new();
         setup_locks(&mut store, 1, vec![lock("alice", 0, 10, LockMode::Shared)]);
 
-        assert_eq!(
-            store.acquire(&1, &"alice", range(10, 10), LockMode::Shared),
-            AcquireOutcome::Granted
-        );
-        assert_eq!(stored(&store, &1), vec![lock("alice", 0, 20, LockMode::Shared)]);
+        store.acquire(&1, &"alice", range(10, 10), LockMode::Shared);
 
-        assert_eq!(
-            store.acquire(&1, &"alice", range(5, 10), LockMode::Exclusive),
-            AcquireOutcome::Granted
-        );
+        assert_eq!(stored(&store, &1), vec![lock("alice", 0, 20, LockMode::Shared)]);
+    }
+
+    #[test]
+    fn acquire_splits_existing_lock_on_mode_upgrade() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+        setup_locks(&mut store, 1, vec![lock("alice", 0, 20, LockMode::Shared)]);
+
+        store.acquire(&1, &"alice", range(5, 10), LockMode::Exclusive);
+
         assert_eq!(
             stored(&store, &1),
             vec![
@@ -370,7 +419,20 @@ mod test {
     }
 
     #[test]
-    fn unlock_splits_owner_range_and_keeps_other_owners() {
+    fn unlock_splits_owner_range() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+        setup_locks(&mut store, 10, vec![lock("alice", 10, 20, LockMode::Shared)]);
+
+        store.unlock(&10, &"alice", range(15, 10));
+
+        assert_eq!(
+            stored(&store, &10),
+            vec![lock("alice", 10, 5, LockMode::Shared), lock("alice", 25, 5, LockMode::Shared)]
+        );
+    }
+
+    #[test]
+    fn unlock_leaves_other_owners_untouched() {
         let mut store = ByFileAndOwnerStore::<u64, &str>::new();
         setup_locks(
             &mut store,
@@ -378,76 +440,121 @@ mod test {
             vec![lock("alice", 10, 20, LockMode::Shared), lock("bob", 40, 10, LockMode::Exclusive)],
         );
 
-        store.unlock(&10, &"alice", range(15, 10));
+        store.unlock(&10, &"alice", range(10, 20));
 
-        assert_eq!(
-            stored(&store, &10),
-            vec![
-                lock("alice", 10, 5, LockMode::Shared),
-                lock("bob", 40, 10, LockMode::Exclusive),
-                lock("alice", 25, 5, LockMode::Shared),
-            ]
-        );
-        assert_eq!(store.files_by_owner.get(&"alice"), Some(&HashSet::from([10])));
+        assert_eq!(stored(&store, &10), vec![lock("bob", 40, 10, LockMode::Exclusive)]);
+        assert_eq!(store.files_by_owner.get(&"bob"), Some(&HashSet::from([10])));
     }
 
     #[test]
-    fn unlock_removes_object_and_owner_entries_when_last_lock_is_gone() {
+    fn unlock_removes_object_when_last_lock_is_gone() {
         let mut store = ByFileAndOwnerStore::<u64, &str>::new();
         setup_locks(&mut store, 10, vec![lock("alice", 0, 10, LockMode::Exclusive)]);
 
         store.unlock(&10, &"alice", range(0, 10));
 
-        assert!(stored(&store, &10).is_empty());
         assert!(!store.by_file.contains_key(&10));
+    }
+
+    #[test]
+    fn unlock_removes_owner_index_when_last_lock_is_gone() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+        setup_locks(&mut store, 10, vec![lock("alice", 0, 10, LockMode::Exclusive)]);
+
+        store.unlock(&10, &"alice", range(0, 10));
+
         assert!(!store.files_by_owner.contains_key(&"alice"));
     }
 
     #[test]
-    fn unlock_is_noop_for_unknown_object_or_owner() {
+    fn unlock_is_noop_for_unknown_object() {
         let mut store = ByFileAndOwnerStore::<u64, &str>::new();
         setup_locks(&mut store, 1, vec![lock("alice", 0, 10, LockMode::Exclusive)]);
 
         store.unlock(&2, &"alice", range(0, 10));
+
+        assert_eq!(stored(&store, &1), vec![lock("alice", 0, 10, LockMode::Exclusive)]);
+    }
+
+    #[test]
+    fn unlock_is_noop_for_unknown_owner() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+        setup_locks(&mut store, 1, vec![lock("alice", 0, 10, LockMode::Exclusive)]);
+
         store.unlock(&1, &"bob", range(0, 10));
 
-        assert_eq!(stored(&store, &1).len(), 1);
+        assert_eq!(stored(&store, &1), vec![lock("alice", 0, 10, LockMode::Exclusive)]);
         assert!(!store.files_by_owner.contains_key(&"bob"));
     }
 
     #[test]
-    fn remove_owner_clears_all_objects_and_keeps_other_owners() {
+    fn remove_owner_removes_locks_from_all_objects() {
         let mut store = ByFileAndOwnerStore::<u64, &str>::new();
-        setup_locks(
-            &mut store,
-            10,
-            vec![
-                lock("alice", 0, 10, LockMode::Shared),
-                lock("alice", 20, 10, LockMode::Shared),
-                lock("bob", 50, 10, LockMode::Exclusive),
-            ],
-        );
+        setup_locks(&mut store, 10, vec![lock("alice", 0, 10, LockMode::Shared)]);
         setup_locks(&mut store, 20, vec![lock("alice", 0, 64, LockMode::Exclusive)]);
 
         store.remove_owner(&"alice");
 
+        assert!(stored(&store, &10).is_empty());
         assert!(stored(&store, &20).is_empty());
+    }
+
+    #[test]
+    fn remove_owner_keeps_locks_of_other_owners() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+        setup_locks(
+            &mut store,
+            10,
+            vec![lock("alice", 0, 10, LockMode::Shared), lock("bob", 50, 10, LockMode::Exclusive)],
+        );
+
+        store.remove_owner(&"alice");
+
         assert_eq!(stored(&store, &10), vec![lock("bob", 50, 10, LockMode::Exclusive)]);
+    }
+
+    #[test]
+    fn remove_owner_removes_owner_index() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+        setup_locks(&mut store, 10, vec![lock("alice", 0, 10, LockMode::Shared)]);
+
+        store.remove_owner(&"alice");
+
         assert!(!store.files_by_owner.contains_key(&"alice"));
+    }
+
+    #[test]
+    fn remove_owner_keeps_owner_index_of_other_owners() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+        setup_locks(
+            &mut store,
+            10,
+            vec![lock("alice", 0, 10, LockMode::Shared), lock("bob", 50, 10, LockMode::Exclusive)],
+        );
+
+        store.remove_owner(&"alice");
+
         assert_eq!(store.files_by_owner.get(&"bob"), Some(&HashSet::from([10])));
     }
 
     #[test]
-    fn remove_owner_is_noop_for_unknown_or_already_removed_owner() {
+    fn remove_owner_is_noop_for_unknown_owner() {
         let mut store = ByFileAndOwnerStore::<u64, &str>::new();
         setup_locks(&mut store, 1, vec![lock("alice", 0, 16, LockMode::Exclusive)]);
 
         store.remove_owner(&"bob");
-        assert_eq!(stored(&store, &1).len(), 1);
-        assert_eq!(store.files_by_owner.get(&"alice"), Some(&HashSet::from([1])));
+
+        assert_eq!(stored(&store, &1), vec![lock("alice", 0, 16, LockMode::Exclusive)]);
+    }
+
+    #[test]
+    fn remove_owner_is_noop_when_called_again() {
+        let mut store = ByFileAndOwnerStore::<u64, &str>::new();
+        setup_locks(&mut store, 1, vec![lock("alice", 0, 16, LockMode::Exclusive)]);
 
         store.remove_owner(&"alice");
         store.remove_owner(&"alice");
+
         assert!(stored(&store, &1).is_empty());
         assert!(!store.files_by_owner.contains_key(&"alice"));
     }
