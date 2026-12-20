@@ -54,3 +54,6 @@ pub trait LockStore {
     /// Removes all locks held by `owner` across all objects.
     fn remove_owner(&mut self, owner: &Self::Owner);
 }
+
+#[cfg(test)]
+mod tests;
