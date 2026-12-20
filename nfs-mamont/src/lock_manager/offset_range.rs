@@ -30,11 +30,6 @@ impl OffsetRange {
         Ok(Self { start, end: Some(end) })
     }
 
-    /// An unbounded range starting at zero
-    pub fn unbounded() -> Self {
-        Self { start: 0, end: None }
-    }
-
     /// An interval starting at start with no upper bound.
     pub fn from_start(start: u64) -> Self {
         Self { start, end: None }
@@ -85,6 +80,16 @@ impl OffsetRange {
         Some(Self { start, end })
     }
 
+    /// Returns `true` if `self` completely covers `other`.
+    pub fn contains_range(&self, other: &Self) -> bool {
+        self.start <= other.start
+            && match (self.end, other.end) {
+                (None, _) => true,
+                (Some(_), None) => false,
+                (Some(self_end), Some(other_end)) => self_end >= other_end,
+            }
+    }
+
     /// Removes `cut` from `self`, returning up to two remaining sub-ranges `(left, right)`.
     pub fn subtract(&self, cut: &Self) -> (Option<Self>, Option<Self>) {
         if !self.overlaps(cut) {
@@ -103,16 +108,6 @@ impl OffsetRange {
         };
 
         (left, right)
-    }
-
-    /// Returns `true` if `self` completely covers `other`.
-    pub fn contains_range(&self, other: &Self) -> bool {
-        self.start <= other.start
-            && match (self.end, other.end) {
-                (None, _) => true,
-                (Some(_), None) => false,
-                (Some(self_end), Some(other_end)) => self_end >= other_end,
-            }
     }
 }
 

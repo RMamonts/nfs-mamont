@@ -51,6 +51,17 @@ impl<Owner: Clone> From<&ActiveLock<Owner>> for LockConflict<Owner> {
     }
 }
 
+/// Result of an acquire request handled by a lock store.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AcquireOutcome<Owner> {
+    /// The lock was acquired or updated.
+    Granted,
+    /// The owner already held a covering lock, so nothing changed.
+    Noop,
+    /// Another owner's lock conflicts with the request.
+    Denied(LockConflict<Owner>),
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
