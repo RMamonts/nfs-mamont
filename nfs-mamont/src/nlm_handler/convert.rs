@@ -142,7 +142,7 @@ mod tests {
 
     #[test]
     fn to_nlm_range_encodes_unbounded_as_zero_length() {
-        assert_eq!((0, 0), to_nlm_range(OffsetRange::unbounded()));
+        assert_eq!((0, 0), to_nlm_range(OffsetRange::from_start(0)));
         assert_eq!((10, 0), to_nlm_range(OffsetRange::from_start(10)));
     }
 

@@ -117,7 +117,7 @@ mod test {
 
     #[test]
     fn start_and_length_returns_0_and_none_for_unbounded() {
-        assert_eq!((0, None), OffsetRange::unbounded().start_and_length())
+        assert_eq!((0, None), OffsetRange::from_start(0).start_and_length())
     }
 
     #[test]
