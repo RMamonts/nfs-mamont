@@ -4,7 +4,7 @@ use crate::lock_manager::{AcquireOutcome, LockConflict};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-pub(super) fn lock(
+pub fn lock(
     owner: &'static str,
     start: u64,
     end: u64,
@@ -17,7 +17,7 @@ pub(super) fn lock(
     }
 }
 
-pub(super) fn unbounded_lock(
+pub fn unbounded_lock(
     owner: &'static str,
     start: u64,
     mode: LockMode,
@@ -25,13 +25,13 @@ pub(super) fn unbounded_lock(
     super::store::active_lock::ActiveLock { owner, range: OffsetRange::from_start(start), mode }
 }
 
-pub(super) struct CountingStore<S> {
+pub struct CountingStore<S> {
     inner: S,
     acquire_calls: Arc<AtomicUsize>,
 }
 
 impl<S> CountingStore<S> {
-    pub(super) fn new(inner: S) -> (Self, Arc<AtomicUsize>) {
+    pub fn new(inner: S) -> (Self, Arc<AtomicUsize>) {
         let acquire_calls = Arc::new(AtomicUsize::new(0));
         (Self { inner, acquire_calls: Arc::clone(&acquire_calls) }, acquire_calls)
     }
