@@ -194,7 +194,7 @@ where
     /// Returns a clone of the backend registry.
     ///
     /// The clone shares the same map, so it can be used to attach and detach backends
-    /// after the context has been moved into [`crate::handle_forever`].
+    /// after the context has been moved into a [`crate::Server`].
     #[inline]
     pub fn backends(&self) -> BackendRegistry<V> {
         self.backends.clone()
@@ -204,6 +204,23 @@ where
     #[inline]
     pub fn get_allocator(&self) -> Arc<A> {
         Arc::clone(&self.allocator)
+    }
+}
+
+impl<A, V, B> Clone for ServerContext<A, V, B>
+where
+    A: Allocator<Buffer = B> + Send + Sync + 'static,
+    B: Buffer + 'static,
+    V: vfs::Vfs<B> + Send + Sync + 'static,
+{
+    /// Clones the shared view of the same context: the allocator and the backends are
+    /// shared, the limits are copied.
+    fn clone(&self) -> Self {
+        Self {
+            allocator: Arc::clone(&self.allocator),
+            backends: self.backends.clone(),
+            limits: self.limits.clone(),
+        }
     }
 }
 
