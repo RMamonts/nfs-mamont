@@ -228,7 +228,6 @@ impl<B: Buffer + 'static, V: Vfs<B> + Send + Sync + 'static> VfsManager<B, V> {
         let max_concurrency = self.concurrency.get();
         loop {
             tokio::select! {
-                biased;
                 Some(result) = self.join_set.join_next() => {
                     if let Err(err) = result {
                         warn!("vfs join failed: {}", err);
