@@ -17,8 +17,8 @@ use crate::nlm::NlmRes;
 use crate::rpc::{AcceptStat, Error, OpaqueAuth, RejectedReply, ReplyBody, RpcBody};
 
 use crate::consts::xdr::{padding_len, ALIGNMENT};
+use crate::protocol::{ProcReply, ProcResult};
 use crate::serializer::{u32, usize_as_u32};
-use crate::task::{ProcReply, ProcResult};
 use crate::vfs::{NfsRes, STATUS_OK};
 
 use super::mount::mnt;

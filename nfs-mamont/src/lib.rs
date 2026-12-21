@@ -9,6 +9,7 @@ mod limits;
 pub mod mount;
 pub mod nlm;
 mod parser;
+mod protocol;
 mod rpc;
 mod rpcbind;
 mod serializer;

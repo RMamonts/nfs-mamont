@@ -12,7 +12,7 @@ use crate::allocator::Buffer;
 use crate::connection_id::ConnectionId;
 use crate::limits::budget::ReplySender;
 use crate::nlm::Nlm;
-use crate::task::{ProcReply, ProcResult};
+use crate::protocol::{ProcReply, ProcResult};
 use crate::{
     nlm::NlmRes,
     parser::{NlmArgWrapper, NlmArguments},

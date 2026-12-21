@@ -12,8 +12,8 @@ use crate::consts::connection::VFS_QUANTUM;
 use crate::limits::budget::ReplySender;
 use crate::limits::Limits;
 use crate::parser::{NfsArgWrapper, NfsArguments};
+use crate::protocol::{ProcReply, ProcResult};
 use crate::rpc::auth::Credential;
-use crate::task::{ProcReply, ProcResult};
 use crate::vfs::file::BackendId;
 use crate::vfs::{self, NfsRes, Vfs};
 
