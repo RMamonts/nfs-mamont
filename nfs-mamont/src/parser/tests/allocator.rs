@@ -2,7 +2,8 @@
 
 use std::num::NonZeroUsize;
 
-use crate::allocator::{Allocator, Buffer};
+use crate::allocator::Allocator;
+use crate::protocol::Buffer;
 
 /// Single-chunk [`Buffer`] that owns its memory.
 #[derive(Debug, Default)]

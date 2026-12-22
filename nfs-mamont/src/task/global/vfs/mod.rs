@@ -6,12 +6,12 @@ use std::sync::Arc;
 use drr_channel::{Cost, Receiver};
 use tracing::{error, warn};
 
-use crate::allocator::Buffer;
 use crate::backend::BackendRegistry;
 use crate::consts::connection::VFS_QUANTUM;
 use crate::limits::budget::ReplySender;
 use crate::limits::Limits;
 use crate::parser::{NfsArgWrapper, NfsArguments};
+use crate::protocol::Buffer;
 use crate::protocol::{ProcReply, ProcResult};
 use crate::rpc::auth::Credential;
 use crate::vfs::file::BackendId;

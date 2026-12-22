@@ -15,7 +15,7 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use tokio::time::timeout;
 
-use crate::allocator::{Allocator, Buffer};
+use crate::allocator::Allocator;
 use crate::connection_id::ConnectionId;
 use crate::consts::connection::VFS_QUANTUM;
 use crate::consts::nfsv3::{NfsProc, NFS3_FHSIZE, NFS_PROGRAM, NFS_VERSION};
@@ -23,6 +23,7 @@ use crate::consts::rpc::{HEADER_MASK, RPC_VERSION};
 use crate::limits::connection::ConnectionLimits;
 use crate::limits::probation::{Probation, Ticket};
 use crate::limits::{self, Limits};
+use crate::protocol::Buffer;
 use crate::protocol::{ProcReply, ProcResult};
 use crate::task::connection::read::{CommandSenders, ReadTask};
 use crate::task::connection::spawn_tasks;

@@ -14,11 +14,11 @@ mod tests;
 
 use std::future::Future;
 
-use crate::allocator::Buffer;
 use crate::mount::{mnt, umnt};
 use crate::nlm::procedures::{
     cancel::Nlm4CancelArgs, lock::Nlm4LockArgs, test::Nlm4TestArgs, unlock::Nlm4UnlockArgs,
 };
+use crate::protocol::Buffer;
 
 use crate::parser::error::Error;
 use crate::rpc::auth::Credential;

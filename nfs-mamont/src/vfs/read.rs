@@ -1,6 +1,6 @@
 //! Defines NFSv3 [`Read`] interface.
 
-use crate::allocator::Buffer;
+use crate::protocol::Buffer;
 use crate::rpc::auth::Credential;
 use crate::vfs;
 

@@ -10,10 +10,10 @@ use std::io::{ErrorKind, IoSlice, Write};
 
 use tokio::io::{AsyncWrite, AsyncWriteExt};
 
-use crate::allocator::Buffer;
 use crate::consts::rpc::{HEADER_MASK, MAX_FRAGMENT_SIZE, RMS_HEADER_SIZE};
 use crate::mount::MountRes;
 use crate::nlm::NlmRes;
+use crate::protocol::Buffer;
 use crate::rpc::{AcceptStat, Error, OpaqueAuth, RejectedReply, ReplyBody, RpcBody};
 
 use crate::consts::xdr::{padding_len, ALIGNMENT};
