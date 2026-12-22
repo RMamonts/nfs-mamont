@@ -1,34 +1,34 @@
 #[cfg(test)]
 mod tests;
 
+use std::num::NonZeroUsize;
 use std::sync::Arc;
 
 use drr_channel::{Cost, Receiver};
+use tokio::task::JoinSet;
 use tracing::{error, warn};
 
 use crate::allocator::Buffer;
 use crate::backend::BackendRegistry;
-use crate::consts::connection::VFS_QUANTUM;
 use crate::limits::budget::ReplySender;
-use crate::limits::Limits;
 use crate::parser::{NfsArgWrapper, NfsArguments};
 use crate::rpc::auth::Credential;
 use crate::task::{ProcReply, ProcResult};
-use crate::vfs::file::BackendId;
 use crate::vfs::{self, NfsRes, Vfs};
+use crate::BackendId;
 
 /// Bytes of READ or WRITE data that cost as much as one procedure.
 const COST_UNIT: u32 = 64 * 1024;
 
 /// One queued NFS procedure.
-pub struct VfsCommand<B: Buffer> {
+pub struct ProcedureCommand<B: Buffer> {
     /// Parsed RPC header and procedure arguments.
     pub args: NfsArgWrapper<B>,
     /// Channel to the write task of the connection the reply goes to.
     pub result_tx: ReplySender<B>,
 }
 
-impl<B: Buffer> Cost for VfsCommand<B> {
+impl<B: Buffer> Cost for ProcedureCommand<B> {
     fn cost(&self) -> u32 {
         cost(&self.args.proc)
     }
@@ -45,8 +45,8 @@ fn cost<B: Buffer>(proc: &NfsArguments<B>) -> u32 {
     1 + bytes.div_ceil(COST_UNIT)
 }
 
-/// Queues the procedures of one connection for the pool, see [`VfsManager::sender`].
-pub type VfsSender<B> = drr_channel::FlowSender<VfsCommand<B>>;
+/// Queues the procedures of one connection for the [`TaskManager`].
+pub type TaskSender<B> = drr_channel::FlowSender<ProcedureCommand<B>>;
 
 /// Backend a parsed procedure has to be executed against.
 enum Target {
@@ -166,90 +166,55 @@ fn failed_response<B: Buffer>(proc: &NfsArguments<B>, error: vfs::Error) -> NfsR
     }
 }
 
-/// Pool of [`VfsTask`] workers fed from one queue per connection, served in deficit
-/// round robin, see [`drr_channel`].
+/// Executes the protocol procedures of all connections against the backends.
 ///
-/// Every worker is a separate tokio task that executes one procedure at a time, so:
-/// - procedures run in parallel on all runtime worker threads: the CPU work done inside
-///   backend futures (copying data, checksums, synchronous syscalls, ...) is spread over
-///   the cores instead of being serialized in a single task;
-/// - at most as many procedures as there are workers are executed against the backends
-///   at the same time, the rest wait in their queues. The pool size is therefore the
-///   backend queue depth.
+/// This is the pool's procedure executor. It is not bound to any one protocol program:
+/// a single coordinator reads one queue per connection, served in deficit round robin,
+/// see [`drr_channel`], and dispatches each parsed procedure in its own task on a
+/// [`tokio::task::JoinSet`]. Procedures therefore run in parallel on the runtime worker
+/// threads, and the coordinator stays responsive while they execute. At most the
+/// `concurrency` passed to [`TaskManager::new`] procedures run at once; the rest wait.
 ///
-/// Dropping the manager closes the queues; the workers stop once they are drained.
-pub struct VfsManager<B: Buffer> {
-    /// Opens the queues of new connections.
-    sender: drr_channel::Sender<VfsCommand<B>>,
+/// Dropping the manager closes the queues; the coordinator stops once they are drained
+/// and its tasks are done.
+pub struct TaskManager<B: Buffer, V: Vfs<B> + Send + Sync + 'static> {
+    /// Registry of filesystem implementations, cloned into every dispatched task.
+    backends: Arc<BackendRegistry<V>>,
+    /// Tasks executing the procedures, one per procedure.
+    join_set: JoinSet<()>,
+    /// Queues of the connections, read by the coordinator.
+    receiver: drr_channel::Receiver<ProcedureCommand<B>>,
+    /// Max number of operations held in the [`JoinSet`] at once, the `concurrency` of
+    /// [`TaskManager::new`].
+    concurrency: NonZeroUsize,
 }
 
-impl<B: Buffer + 'static> VfsManager<B> {
-    /// Creates a new [`VfsManager`] with [`Limits::vfs_concurrency`] workers that hold at
-    /// most [`Limits::max_pending`] procedures.
+impl<B: Buffer + 'static, V: Vfs<B> + Send + Sync + 'static> TaskManager<B, V> {
+    /// Creates a new [`TaskManager`]
     ///
     /// # Parameters
     ///
     /// - `backends` --- registry of filesystem implementations, may be empty
-    /// - `limits` --- limits of the server
+    /// - `receiver` --- receiver part of [`drr_channel`]
+    /// - `concurrency` --- max amount of operations held inside JoinSet
     ///
     /// # Returns
     ///
-    /// A new [`VfsManager`] whose workers are already running.
+    /// The new [`TaskManager`] (call [`Self::spawn`] to run it)
     ///
     /// # Panics
     ///
     /// If called outside of tokio runtime context.
-    pub fn new<V>(backends: BackendRegistry<V>, limits: &Limits) -> Self
-    where
-        V: Vfs<B> + Send + Sync + 'static,
-    {
-        let (sender, receiver) = drr_channel::channel(limits.max_pending, VFS_QUANTUM);
-        for _ in 0..limits.vfs_concurrency.get() {
-            VfsTask::new(backends.clone(), receiver.clone()).spawn();
-        }
-
-        Self { sender }
+    pub fn new(
+        backends: Arc<BackendRegistry<V>>,
+        receiver: Receiver<ProcedureCommand<B>>,
+        concurrency: NonZeroUsize,
+    ) -> Self {
+        let join_set = JoinSet::new();
+        Self { receiver, join_set, backends, concurrency }
     }
 
-    /// Opens the queue a new connection sends its procedures through.
-    pub fn sender(&self) -> VfsSender<B> {
-        self.sender.flow()
-    }
-}
-
-/// Worker of [`VfsManager`]: executes NFS procedures against [`Vfs`] one at a time and
-/// sends the result to the writer pipeline.
-pub struct VfsTask<V, B>
-where
-    B: Buffer,
-    V: vfs::Vfs<B> + Send + Sync + 'static,
-{
-    /// Registry of filesystem implementations, indexed by the first byte of a file handle.
-    backends: BackendRegistry<V>,
-    /// Queues of the pool, shared by all workers.
-    receiver: Receiver<VfsCommand<B>>,
-}
-
-impl<V, B> VfsTask<V, B>
-where
-    B: Buffer + 'static,
-    V: vfs::Vfs<B> + Send + Sync + 'static,
-{
-    /// Builds a worker that reads commands from the pool and executes them.
-    ///
-    /// # Parameters
-    ///
-    /// - `backends` --- registry of filesystem implementations, may be empty
-    /// - `receiver` --- queues of the pool
-    ///
-    /// # Returns
-    ///
-    /// A new [`VfsTask`] that reads commands from the pool and executes them.
-    pub fn new(backends: BackendRegistry<V>, receiver: Receiver<VfsCommand<B>>) -> Self {
-        Self { backends, receiver }
-    }
-
-    /// Spawns a [`VfsTask`].
+    /// Spawns a [`TaskManager`].
     ///
     /// # Panics
     ///
@@ -258,24 +223,42 @@ where
         tokio::spawn(async move { self.run().await });
     }
 
-    /// Consumes commands until the pool is closed and drained, dispatching each NFS op
-    /// and sending replies.
-    async fn run(self) {
-        while let Some((command, slot)) = self.receiver.recv().await {
-            dispatch(&self.backends, command).await;
-            // Held until the reply is queued, then goes to the next procedure.
-            drop(slot);
+    /// Consumes commands until the channel is closed and drained, dispatching each NFS
+    /// op in its own task and sending replies.
+    async fn run(mut self) {
+        let max_concurrency = self.concurrency.get();
+        loop {
+            tokio::select! {
+                Some(result) = self.join_set.join_next() => {
+                    if let Err(err) = result {
+                        warn!("task_pool join failed: {}", err);
+                    }
+                },
+                Some((command, slot)) = self.receiver.recv(), if self.join_set.len() < max_concurrency => {
+                    let backend = self.backends.clone();
+                    self.join_set.spawn(async {
+                        dispatch(backend, command).await;
+                        // Held until the reply is queued, then goes to the next procedure.
+                        drop(slot);
+                    });
+                },
+                // case when channel is closed and join set is processed => can drop whole actor
+                //
+                // so, all tasks from join_set would ultimately be processed and attempted to
+                // send their results
+                else => break,
+            }
         }
     }
 }
 
 /// Routes a single NFS procedure to the backend owning its file handle and sends the reply.
-async fn dispatch<V, B>(backends: &BackendRegistry<V>, command: VfsCommand<B>)
+async fn dispatch<V, B>(backends: Arc<BackendRegistry<V>>, command: ProcedureCommand<B>)
 where
     B: Buffer + 'static,
     V: vfs::Vfs<B> + Send + Sync + 'static,
 {
-    let VfsCommand { args: NfsArgWrapper { header, proc }, result_tx } = command;
+    let ProcedureCommand { args: NfsArgWrapper { header, proc }, result_tx } = command;
     let proc_name = proc.get_name();
 
     let response = match target(&proc) {

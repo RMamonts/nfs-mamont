@@ -23,7 +23,7 @@ use crate::limits::connection::ConnectionLimits;
 use crate::task::connection::read::CommandSenders;
 use crate::task::global::mount::MountCommand;
 use crate::task::global::nlm::nlm_task::NlmCommand;
-use crate::task::global::vfs::VfsSender;
+use crate::task::global::task_pool::TaskSender;
 use crate::vfs::Vfs;
 
 mod read;
@@ -36,7 +36,7 @@ pub fn new<A, V, B>(
     socket: TcpStream,
     mount_sender: async_channel::Sender<MountCommand<B>>,
     nlm_sender: async_channel::Sender<NlmCommand<B>>,
-    vfs_sender: VfsSender<B>,
+    vfs_sender: TaskSender<B>,
     context: &ServerContext<A, V, B>,
     pass: Pass,
 ) where
@@ -57,7 +57,7 @@ pub fn new<A, V, B>(
     // channel for result
     let (result_sender, result_receiver) = async_channel::unbounded::<InFlightReply<B>>();
     let limits = context.limits();
-    let connection_limits = ConnectionLimits::new(limits, result_sender, Some(pass.ticket));
+    let connection_limits = ConnectionLimits::new(&limits, result_sender, Some(pass.ticket));
 
     let command_senders = CommandSenders::<B>::new(mount_sender, nlm_sender, vfs_sender);
 

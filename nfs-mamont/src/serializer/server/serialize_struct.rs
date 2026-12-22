@@ -1,6 +1,6 @@
 //! High-level XDR serializer for complete RPC/NFS replies.
 //!
-//! This module bridges `crate::vfs` results to the wire format by selecting the
+//! This module bridges `crate::task_pool` results to the wire format by selecting the
 //! appropriate per-procedure serializer from `crate::serializer::nfs` (and
 //! mount serializers from `crate::serializer::mount`), then emitting a complete
 //! RPC reply to an async writer.
@@ -368,7 +368,7 @@ impl<T: AsyncWrite + Unpin> WriteBuffer<T> {
 
         // this place is a bit paradox
         // In READ procedure (https://datatracker.ietf.org/doc/html/rfc1813#autoid-25) opaque data
-        // (which is represented with Buffer in vfs::read::Success) from XDR
+        // (which is represented with Buffer in task_pool::read::Success) from XDR
         // (https://datatracker.ietf.org/doc/html/rfc4506#autoid-17) is used, which mean (quote):
         //    The array is encoded as the element count n
         //    (an unsigned integer) followed by the encoding of each of the array's

@@ -1,7 +1,7 @@
 //! NFSv3-specific XDR serializers.
 //!
 //! Each submodule corresponds to an NFSv3 procedure and provides helpers that
-//! serialize the associated `crate::vfs::*` result types into XDR.
+//! serialize the associated `crate::task_pool::*` result types into XDR.
 
 pub mod access;
 pub mod commit;
@@ -30,7 +30,7 @@ use std::io::{Result, Write};
 use super::super::variant;
 use crate::vfs;
 
-/// Serializes `vfs::Error` as the XDR `nfsstat3` enum discriminant.
+/// Serializes `task_pool::Error` as the XDR `nfsstat3` enum discriminant.
 pub fn status(dest: &mut impl Write, stat: vfs::Error) -> Result<()> {
     variant(dest, stat)
 }

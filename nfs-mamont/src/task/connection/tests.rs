@@ -28,7 +28,7 @@ use crate::task::connection::spawn_tasks;
 use crate::task::connection::write::WriteTask;
 use crate::task::global::mount::MountCommand;
 use crate::task::global::nlm::nlm_task::NlmCommand;
-use crate::task::global::vfs::{VfsCommand, VfsSender};
+use crate::task::global::task_pool::{ProcedureCommand, TaskSender};
 use crate::task::{ProcReply, ProcResult};
 use crate::vfs::NfsRes;
 
@@ -122,16 +122,16 @@ struct Pipeline {
     pool_rx: Pool,
 }
 
-/// The VFS pool of a test: the queues of its connections, read by the test instead of
-/// the workers, behind `max_pending` slots.
+/// The VFS channel of a test: the queues of its connections, read by the test instead of
+/// the [`crate::task::global::task_pool::TaskManager`] coordinator, behind `max_pending` slots.
 struct Pool {
-    sender: drr_channel::Sender<VfsCommand<TestBuffer>>,
-    receiver: drr_channel::Receiver<VfsCommand<TestBuffer>>,
+    sender: drr_channel::Sender<ProcedureCommand<TestBuffer>>,
+    receiver: drr_channel::Receiver<ProcedureCommand<TestBuffer>>,
 }
 
 impl Pool {
     /// Opens the queue of a new connection.
-    fn sender(&self) -> VfsSender<TestBuffer> {
+    fn sender(&self) -> TaskSender<TestBuffer> {
         self.sender.flow()
     }
 
@@ -141,13 +141,13 @@ impl Pool {
     }
 
     /// Returns whether every connection is gone; commands it queued may still wait for
-    /// the workers.
+    /// the coordinator.
     fn is_closed(&self) -> bool {
         self.receiver.senders() == 0
     }
 
-    /// Takes the next command, in the order the workers would.
-    async fn recv(&self) -> (VfsCommand<TestBuffer>, Slot) {
+    /// Takes the next command, in the order the coordinator would.
+    async fn recv(&self) -> (ProcedureCommand<TestBuffer>, Slot) {
         self.receiver.recv().await.unwrap()
     }
 }
@@ -212,7 +212,7 @@ async fn flooded_pipeline(
 
 /// Starts a connection queueing into `pool` and sends it `setup.calls` calls, with xids
 /// from `setup.first_xid` on.
-async fn flooded_connection(pool: VfsSender<TestBuffer>, setup: Setup) -> Connection {
+async fn flooded_connection(pool: TaskSender<TestBuffer>, setup: Setup) -> Connection {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let (client, accepted) = tokio::join!(TcpStream::connect(addr), listener.accept());
@@ -251,8 +251,8 @@ async fn flooded_connection(pool: VfsSender<TestBuffer>, setup: Setup) -> Connec
 
 /// Answers the oldest queued command; returns its xid.
 async fn answer_one(pool_rx: &Pool) -> u32 {
-    // The slot of `max_pending` is held until the reply is queued, as the workers do.
-    let (VfsCommand { args, result_tx }, _slot) = pool_rx.recv().await;
+    // The slot of `max_pending` is held until the reply is queued, as the coordinator does.
+    let (ProcedureCommand { args, result_tx }, _slot) = pool_rx.recv().await;
     let xid = args.header.xid;
     let reply = ProcReply { xid, proc_result: Ok(ProcResult::Nfs3(Box::new(NfsRes::Null))) };
     result_tx.send(reply).await.unwrap();
