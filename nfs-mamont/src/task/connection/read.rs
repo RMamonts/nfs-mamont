@@ -20,7 +20,7 @@ use crate::parser::{
 use crate::rpc::{Error, ErrorWrapper};
 use crate::task::global::mount::MountCommand;
 use crate::task::global::nlm::nlm_task::NlmCommand;
-use crate::task::global::vfs::{VfsCommand, VfsSender};
+use crate::task::global::task_pool::{ProcedureCommand, TaskSender};
 use crate::task::{ProcReply, ProcResult};
 use crate::vfs::NfsRes;
 
@@ -30,22 +30,22 @@ pub struct CommandSenders<B: Buffer + 'static> {
     mount_sender: Sender<MountCommand<B>>,
     /// To send command into nlm task.
     nlm_sender: Sender<NlmCommand<B>>,
-    /// To pass command into vfs task.
-    pool_sender: VfsSender<B>,
+    /// To pass command into task_pool task.
+    pool_sender: TaskSender<B>,
 }
 
 impl<B: Buffer + 'static> CommandSenders<B> {
     pub fn new(
         mount_sender: Sender<MountCommand<B>>,
         nlm_sender: Sender<NlmCommand<B>>,
-        pool_sender: VfsSender<B>,
+        pool_sender: TaskSender<B>,
     ) -> Self {
         Self { mount_sender, nlm_sender, pool_sender }
     }
 }
 
 /// Reads RPC commands from a network connection, parses them,
-/// and forwards to [`super::super::global::vfs::VfsManager`] or other global tasks.
+/// and forwards to [`super::super::global::task_pool::TaskManager`] or other global tasks.
 pub struct ReadTask<
     A: Allocator + Send + Sync + 'static,
     B: Buffer + 'static = <A as Allocator>::Buffer,
@@ -141,9 +141,10 @@ where
                     let xid = header.xid;
                     debug!(client=%self.client_id.into_inner(), xid, program="NFS", proc="NON_NULL", "rpc dispatch");
                     self.limits.charge(&mut result_tx, &proc);
-                    // Parsed before the [VFS channel](crate::task::global::vfs) slot is
+                    // Parsed before the [procedure channel](crate::task::global::task_pool) slot is
                     // taken, so that an idle connection holds no slot.
-                    let command = VfsCommand { args: NfsArgWrapper { header, proc }, result_tx };
+                    let command =
+                        ProcedureCommand { args: NfsArgWrapper { header, proc }, result_tx };
                     if let Err(command) = self.command_senders.pool_sender.send(command).await {
                         return command.result_tx.broken_pipe(xid).await;
                     }

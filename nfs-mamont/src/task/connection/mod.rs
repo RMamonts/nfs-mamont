@@ -23,7 +23,7 @@ use crate::limits::connection::ConnectionLimits;
 use crate::task::connection::read::CommandSenders;
 use crate::task::global::mount::MountCommand;
 use crate::task::global::nlm::nlm_task::NlmCommand;
-use crate::task::global::vfs::VfsSender;
+use crate::task::global::task_pool::TaskSender;
 use crate::vfs::Vfs;
 
 mod read;
@@ -36,7 +36,7 @@ pub fn new<A, V, B>(
     socket: TcpStream,
     mount_sender: async_channel::Sender<MountCommand<B>>,
     nlm_sender: async_channel::Sender<NlmCommand<B>>,
-    vfs_sender: VfsSender<B>,
+    vfs_sender: TaskSender<B>,
     context: &ServerContext<A, V, B>,
     pass: Pass,
 ) where

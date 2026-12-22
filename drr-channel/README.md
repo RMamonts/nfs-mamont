@@ -7,7 +7,7 @@ first: a source that queues a thousand items makes everyone else wait behind the
 `drr-channel` gives every source a queue of its own, a *flow*, and hands the items out in
 turn, so each flow gets its share of the workers however much the others have queued.
 
-It is built on `tokio::sync` and was written for the VFS worker pool of
+It is built on `tokio::sync` and was written for the global procedure worker pool of
 [`nfs-mamont`](https://crates.io/crates/nfs-mamont), where a flow is a client connection;
 nothing in it is specific to NFS.
 

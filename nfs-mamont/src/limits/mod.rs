@@ -8,7 +8,7 @@
 //!   request and whether the connection has to close;
 //! - the write task of a connection enforces its write timeout, see
 //!   [`crate::task::connection`];
-//! - the [`drr_channel`] of the [`VfsManager`] holds the procedures of all connections.
+//! - the [`drr_channel`] of the [`TaskManager`] holds the procedures of all connections.
 //!
 //! This is their map, in the order a request meets them: for each limit where it is
 //! enforced and what happens at it. The defaults are told by the `with_*` methods of
@@ -37,10 +37,10 @@
 //!
 //! # Shared by all connections
 //!
-//! - [`Limits::max_pending`], the capacity of the [`drr_channel`] of the [`VfsManager`].
+//! - [`Limits::max_pending`], the capacity of the [`drr_channel`] of the [`TaskManager`].
 //!   [`FlowSender::send`] takes a slot before a procedure is queued, freed once its reply
 //!   is queued. At the limit the read tasks wait, the one that waits longest first.
-//! - [`Limits::vfs_concurrency`]. The [`VfsManager`] runs at most this many procedures
+//! - [`Limits::vfs_concurrency`]. The [`TaskManager`] runs at most this many procedures
 //!   against the backends at once, the rest wait in the channel behind
 //!   [`Limits::max_pending`] slots. It also sizes the derived per-connection limits.
 //! - The allocator pool. [`Allocator::allocate`], called by the parser in the read task
@@ -53,7 +53,7 @@
 //!
 //! - The result channel of a connection holds at most `max_in_flight` replies, so the
 //!   global tasks never wait for a slow client.
-//! - The [`VfsManager`] holds at most `max_pending` NFS procedures, however many
+//! - The [`TaskManager`] holds at most `max_pending` NFS procedures, however many
 //!   connections there are, and executes at most `vfs_concurrency` of them at once; the
 //!   MOUNT and NLM queues hold at most `max_in_flight` requests per open connection.
 //! - READ and WRITE data of all connections never exceeds the allocator pool;
@@ -70,7 +70,7 @@
 //! [`ConnectionLimits::acquire`]: connection::ConnectionLimits::acquire
 //! [`ConnectionLimits::charge`]: connection::ConnectionLimits::charge
 //! [`FlowSender::send`]: drr_channel::FlowSender::send
-//! [`VfsManager`]: crate::task::global::vfs::VfsManager
+//! [`TaskManager`]: crate::task::global::task_pool::TaskManager
 //! [`Buffer::footprint`]: crate::Buffer::footprint
 //! [`Allocator::allocate`]: crate::Allocator::allocate
 
