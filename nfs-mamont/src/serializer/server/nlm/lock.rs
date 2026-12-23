@@ -3,7 +3,7 @@
 use std::io;
 use std::io::Write;
 
-use nfs_mamont_protocol::nlm::procedures::lock::Nlm4LockRes;
+use nfs_mamont_protocol::nlm::types::procedures::lock::Nlm4LockRes;
 
 use super::{cookie, stat};
 

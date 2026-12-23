@@ -1,6 +1,6 @@
 use std::io::{Result, Write};
 
-use nfs_mamont_protocol::v3::set_attr::{Args, Guard, NewAttr, SetTime, SetTimeMode};
+use nfs_mamont_protocol::v3::types::set_attr::{Args, Guard, NewAttr, SetTime, SetTimeMode};
 use nfs_mamont_protocol::Time;
 
 use crate::serializer::files::file_handle;

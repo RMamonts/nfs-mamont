@@ -3,7 +3,7 @@
 use std::io;
 use std::io::Write;
 
-use nfs_mamont_protocol::nlm::procedures::cancel::Nlm4CancelRes;
+use nfs_mamont_protocol::nlm::types::procedures::cancel::Nlm4CancelRes;
 
 use super::{cookie, stat};
 

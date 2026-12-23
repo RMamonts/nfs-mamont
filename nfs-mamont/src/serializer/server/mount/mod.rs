@@ -6,7 +6,7 @@
 use std::io;
 use std::io::Write;
 
-use nfs_mamont_protocol::mount::mnt::Fail;
+use nfs_mamont_protocol::mount::types::mnt::Fail;
 
 use crate::serializer::variant;
 

@@ -1,6 +1,6 @@
 use nfs_mamont_protocol::file::{BackendId, Handle, Name, PAYLOAD_SIZE};
-use nfs_mamont_protocol::v3::dir_op::DirOpArgs;
-use nfs_mamont_protocol::v3::{get_attr, link, read, rename, write};
+use nfs_mamont_protocol::v3::types::dir_op::DirOpArgs;
+use nfs_mamont_protocol::v3::types::{get_attr, link, read, rename, write};
 use nfs_mamont_protocol::Buffer;
 use nfs_mamont_protocol::Error;
 

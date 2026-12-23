@@ -3,10 +3,10 @@
 //! Argument and result structures for the `NLMPROC4_TEST`
 //! operation as specified in RFC 1813.
 
-use crate::nlm::cookie::Cookie;
-use crate::nlm::holder::Nlm4Holder;
-use crate::nlm::lock::Nlm4Lock;
-use crate::nlm::Nlm4Stats;
+use crate::nlm::types::cookie::Cookie;
+use crate::nlm::types::holder::Nlm4Holder;
+use crate::nlm::types::lock::Nlm4Lock;
+use crate::nlm::types::Nlm4Stats;
 
 /// NLM TEST arguments.
 ///
@@ -22,7 +22,7 @@ pub struct Nlm4TestArgs {
 
 /// NLM TEST result.
 ///
-/// Returned by the [`NlmProc::Test`](crate::consts::nlm::NlmProc::Test) procedure.
+/// Returned by the [`NlmProc::Test`](crate::nlm::consts::NlmProc::Test) procedure.
 pub struct Nlm4TestRes {
     /// Transaction identifier for matching request/response.
     pub cookie: Cookie,

@@ -3,7 +3,7 @@
 use std::io;
 use std::io::Write;
 
-use nfs_mamont_protocol::v3::fs_info;
+use nfs_mamont_protocol::v3::types::fs_info;
 
 use crate::serializer::files::{file_attr, nfs_time};
 use crate::serializer::{option, u32, u64};

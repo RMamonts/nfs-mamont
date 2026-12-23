@@ -1,7 +1,7 @@
 use std::io;
 use std::io::Write;
 
-use nfs_mamont_protocol::mount::mnt;
+use nfs_mamont_protocol::mount::types::mnt;
 use nfs_mamont_protocol::rpc::AuthFlavor;
 
 use crate::serializer::files::file_handle;

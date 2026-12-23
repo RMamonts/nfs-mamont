@@ -1,7 +1,7 @@
 use std::io;
 use std::io::Write;
 
-use nfs_mamont_protocol::mount::umnt;
+use nfs_mamont_protocol::mount::types::umnt;
 
 use crate::serializer::files::file_path;
 

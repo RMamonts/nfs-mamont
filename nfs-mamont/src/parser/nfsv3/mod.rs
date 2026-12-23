@@ -1,4 +1,4 @@
-//! Implements [`nfs_mamont_protocol::v3`] arguments parsing.
+//! Implements [`nfs_mamont_protocol::v3::types`] arguments parsing.
 
 pub mod access;
 pub mod commit;

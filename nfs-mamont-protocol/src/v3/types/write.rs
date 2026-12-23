@@ -2,8 +2,8 @@
 
 use num_derive::{FromPrimitive, ToPrimitive};
 
-use crate::consts::nfsv3::NFS3_WRITEVERFSIZE;
 use crate::file::Handle;
+use crate::v3::consts::NFS3_WRITEVERFSIZE;
 use crate::{Buffer, Error, WccData};
 
 /// Enum describing servers behaviour after performing write:

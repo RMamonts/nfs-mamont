@@ -2,10 +2,10 @@
 
 use std::io::Read;
 
-use nfs_mamont_protocol::consts::nlm;
-use nfs_mamont_protocol::consts::nlm::OPAQUE_HANDLE_SIZE;
-use nfs_mamont_protocol::nlm::lock::Nlm4Lock;
-use nfs_mamont_protocol::nlm::{Name, OpaqueHandle};
+use nfs_mamont_protocol::nlm::consts::OPAQUE_HANDLE_SIZE;
+use nfs_mamont_protocol::nlm::consts::{self};
+use nfs_mamont_protocol::nlm::types::lock::Nlm4Lock;
+use nfs_mamont_protocol::nlm::types::{Name, OpaqueHandle};
 
 use crate::parser::nfsv3::file;
 use crate::parser::primitive::{i32, string_max_size, u64, vec_max_size};
@@ -23,7 +23,7 @@ pub fn opaque_handle(src: &mut impl Read) -> Result<OpaqueHandle> {
 }
 
 pub fn caller_name(src: &mut impl Read) -> Result<Name> {
-    Name::new(string_max_size(src, nlm::LM_MAXSTRLEN)?).map_err(|_| Error::FormatMismatch)
+    Name::new(string_max_size(src, consts::LM_MAXSTRLEN)?).map_err(|_| Error::FormatMismatch)
 }
 
 /// Decodes the lock-arguments block shared by every LOCK/UNLOCK/TEST/CANCEL request.

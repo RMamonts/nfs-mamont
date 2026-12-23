@@ -1,11 +1,17 @@
 //! On-wire data model of the protocols spoken by the nfs-mamont server.
 //!
 //! This crate carries the wire types of the three RPC programs served by
-//! `nfs-mamont`:
-//! - NFS version 3: [`mod@file`] handles and paths, [`Attr`] node attributes,
-//!   [`v3`] argument/result structures and [`STATUS_OK`]/[`Error`] codes;
-//! - MOUNT version 3: [`mount`] procedure arguments and results;
-//! - NLM version 4: [`nlm`] lock types, cookies and procedure structures.
+//! `nfs-mamont`. Each program is organized as its own module tree:
+//! - NFS version 3: [`v3`] with protocol constants ([`v3::consts`])
+//!   and procedure argument/result structures ([`v3::types`]);
+//! - MOUNT version 3: [`mount`] with [`mount::consts`] and
+//!   [`mount::types`] procedure structures;
+//! - NLM version 4: [`nlm`] with [`nlm::consts`] and [`nlm::types`]
+//!   lock types, cookies and procedure structures.
+//!
+//! Shared wire types used across programs stay at the top level:
+//! [`mod@file`] handles and paths, [`Attr`] node attributes and
+//! [`STATUS_OK`]/[`Error`] codes.
 //!
 //! [`Buffer`] is the byte buffer contract the codec operates on, and
 //! [`rpc`] carries the RPC-level authentication flavors.
@@ -16,7 +22,6 @@
 
 mod attr;
 mod buffer;
-pub mod consts;
 pub mod file;
 pub mod mount;
 pub mod nlm;

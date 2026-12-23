@@ -2,7 +2,7 @@
 
 use std::io::Read;
 
-use nfs_mamont_protocol::v3::access;
+use nfs_mamont_protocol::v3::types::access;
 
 use crate::parser::nfsv3::file;
 use crate::parser::primitive::u32;

@@ -23,10 +23,10 @@ use tokio::net::TcpStream;
 use tokio::time::{self, Duration};
 use tracing::warn;
 
-use nfs_mamont_protocol::consts::mount::{MOUNT_PROGRAM, MOUNT_VERSION};
-use nfs_mamont_protocol::consts::nfsv3::{NFS_PROGRAM, NFS_VERSION};
-use nfs_mamont_protocol::consts::nlm::{NLM_PROGRAM, NLM_VERSION};
+use nfs_mamont_protocol::mount::consts::{MOUNT_PROGRAM, MOUNT_VERSION};
+use nfs_mamont_protocol::nlm::consts::{NLM_PROGRAM, NLM_VERSION};
 use nfs_mamont_protocol::rpc::AuthFlavor;
+use nfs_mamont_protocol::v3::consts::{NFS_PROGRAM, NFS_VERSION};
 
 use crate::consts::rpc::RPC_VERSION;
 use crate::parser::primitive;

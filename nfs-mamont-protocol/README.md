@@ -23,15 +23,17 @@ cargo add nfs-mamont-protocol
 
 ## What is inside
 
+Each RPC program is organized as its own module tree with `consts` (protocol
+constants) and `types` (procedure data):
+
 | Module | Contents |
 |--------|----------|
-| [`v3`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/v3/) | NFSv3 procedure argument/result structures, one module per RFC 1813 procedure |
-| [`file`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/file/) | File handles, paths and names: `Handle`, `Path`, `Name`, `BackendId`, `PAYLOAD_SIZE` |
-| [`attr`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/attr/) | Node attributes and cache-consistency data: `Attr`, `WccData`, `WccAttr`, `Type`, `Time`, `Device` |
-| [`mount`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/mount/) | MOUNT v3 procedure arguments and results |
-| [`nlm`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/nlm/) | NLM v4 lock types, cookies and procedure structures |
+| [`v3`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/v3/) | NFSv3: [`consts`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/v3/consts/) wire constants and [`types`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/v3/types/) argument/result structures, one module per RFC 1813 procedure |
+| [`mount`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/mount/) | MOUNT v3: [`consts`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/mount/consts/) limits and [`types`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/mount/types/) procedure structures and entries |
+| [`nlm`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/nlm/) | NLM v4: [`consts`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/nlm/consts/) limits and [`types`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/nlm/types/) lock types, cookies and procedure structures |
+| [`file`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/file/) | Shared file handles, paths and names: `Handle`, `Path`, `Name`, `BackendId`, `PAYLOAD_SIZE` |
+| [`attr`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/attr/) | Shared node attributes and cache-consistency data: `Attr`, `WccData`, `WccAttr`, `Type`, `Time`, `Device` |
 | [`rpc`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/rpc/) | RPC-level authentication flavors |
-| [`consts`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/consts/) | Wire constants (`nfsv3`), name and path length limits |
 | top level | [`Buffer`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/trait.Buffer.html) byte-buffer contract, `Error` / `STATUS_OK` codes |
 
 ## Example

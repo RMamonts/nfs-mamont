@@ -1,6 +1,6 @@
 use std::io::{Result, Write};
 
-use nfs_mamont_protocol::v3::link::Args;
+use nfs_mamont_protocol::v3::types::link::Args;
 
 use crate::serializer::files::dir_op_arg;
 use crate::serializer::files::file_handle;

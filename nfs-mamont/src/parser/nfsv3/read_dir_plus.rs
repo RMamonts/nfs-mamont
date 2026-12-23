@@ -2,7 +2,7 @@
 
 use std::io::Read;
 
-use nfs_mamont_protocol::v3::{read_dir, read_dir_plus};
+use nfs_mamont_protocol::v3::types::{read_dir, read_dir_plus};
 
 use crate::parser::nfsv3::file;
 use crate::parser::primitive::{array, u32, u64};

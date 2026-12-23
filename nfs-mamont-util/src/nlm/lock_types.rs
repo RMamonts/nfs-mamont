@@ -1,4 +1,4 @@
-use nfs_mamont_protocol::nlm::{cookie::Cookie, OpaqueHandle};
+use nfs_mamont_protocol::nlm::types::{cookie::Cookie, OpaqueHandle};
 
 /// A held lock with full owner identity and state.
 #[derive(Clone)]

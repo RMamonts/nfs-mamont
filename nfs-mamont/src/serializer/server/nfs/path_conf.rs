@@ -3,7 +3,7 @@
 use std::io;
 use std::io::Write;
 
-use nfs_mamont_protocol::v3::path_conf;
+use nfs_mamont_protocol::v3::types::path_conf;
 
 use crate::serializer::files::file_attr;
 use crate::serializer::{bool, option, u32};

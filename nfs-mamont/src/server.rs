@@ -229,7 +229,7 @@ mod tests {
     use tokio::net::{TcpListener, TcpStream};
     use tokio::time::timeout;
 
-    use nfs_mamont_protocol::v3::{
+    use nfs_mamont_protocol::v3::types::{
         access, commit, create, fs_info, fs_stat, get_attr, link, lookup, mk_dir, mk_node,
         path_conf, read, read_dir, read_dir_plus, read_link, remove, rename, rm_dir, set_attr,
         symlink, write,
@@ -448,16 +448,18 @@ mod tests {
     impl Mount for NullMount {
         async fn mnt(
             &self,
-            _args: nfs_mamont_protocol::mount::mnt::Args,
+            _args: nfs_mamont_protocol::mount::types::mnt::Args,
             _connection_id: ConnectionId,
             _cred: &Credential,
-        ) -> Result<nfs_mamont_protocol::mount::mnt::Success, nfs_mamont_protocol::mount::mnt::Fail>
-        {
+        ) -> Result<
+            nfs_mamont_protocol::mount::types::mnt::Success,
+            nfs_mamont_protocol::mount::types::mnt::Fail,
+        > {
             unimplemented!()
         }
         async fn umnt(
             &self,
-            _args: nfs_mamont_protocol::mount::umnt::Args,
+            _args: nfs_mamont_protocol::mount::types::umnt::Args,
             _connection_id: ConnectionId,
             _cred: &Credential,
         ) {
@@ -466,10 +468,16 @@ mod tests {
         async fn umntall(&self, _connection_id: ConnectionId, _cred: &Credential) {
             unimplemented!()
         }
-        async fn export(&self, _cred: &Credential) -> nfs_mamont_protocol::mount::export::Success {
+        async fn export(
+            &self,
+            _cred: &Credential,
+        ) -> nfs_mamont_protocol::mount::types::export::Success {
             unimplemented!()
         }
-        async fn dump(&self, _cred: &Credential) -> nfs_mamont_protocol::mount::dump::Success {
+        async fn dump(
+            &self,
+            _cred: &Credential,
+        ) -> nfs_mamont_protocol::mount::types::dump::Success {
             unimplemented!()
         }
     }
@@ -480,30 +488,30 @@ mod tests {
     impl Nlm for NullNlm {
         async fn lock(
             &self,
-            _args: nfs_mamont_protocol::nlm::procedures::lock::Nlm4LockArgs,
+            _args: nfs_mamont_protocol::nlm::types::procedures::lock::Nlm4LockArgs,
             _cred: &Credential,
-        ) -> nfs_mamont_protocol::nlm::procedures::lock::Nlm4LockRes {
+        ) -> nfs_mamont_protocol::nlm::types::procedures::lock::Nlm4LockRes {
             unimplemented!()
         }
         async fn unlock(
             &self,
-            _args: nfs_mamont_protocol::nlm::procedures::unlock::Nlm4UnlockArgs,
+            _args: nfs_mamont_protocol::nlm::types::procedures::unlock::Nlm4UnlockArgs,
             _cred: &Credential,
-        ) -> nfs_mamont_protocol::nlm::procedures::unlock::Nlm4UnlockRes {
+        ) -> nfs_mamont_protocol::nlm::types::procedures::unlock::Nlm4UnlockRes {
             unimplemented!()
         }
         async fn test(
             &self,
-            _args: nfs_mamont_protocol::nlm::procedures::test::Nlm4TestArgs,
+            _args: nfs_mamont_protocol::nlm::types::procedures::test::Nlm4TestArgs,
             _cred: &Credential,
-        ) -> nfs_mamont_protocol::nlm::procedures::test::Nlm4TestRes {
+        ) -> nfs_mamont_protocol::nlm::types::procedures::test::Nlm4TestRes {
             unimplemented!()
         }
         async fn cancel(
             &self,
-            _args: nfs_mamont_protocol::nlm::procedures::cancel::Nlm4CancelArgs,
+            _args: nfs_mamont_protocol::nlm::types::procedures::cancel::Nlm4CancelArgs,
             _cred: &Credential,
-        ) -> nfs_mamont_protocol::nlm::procedures::cancel::Nlm4CancelRes {
+        ) -> nfs_mamont_protocol::nlm::types::procedures::cancel::Nlm4CancelRes {
             unimplemented!()
         }
     }

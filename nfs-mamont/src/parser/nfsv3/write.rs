@@ -2,8 +2,8 @@
 
 use std::io::Read;
 
-use nfs_mamont_protocol::v3::write;
-use nfs_mamont_protocol::v3::write::StableHow;
+use nfs_mamont_protocol::v3::types::write;
+use nfs_mamont_protocol::v3::types::write::StableHow;
 
 use crate::parser::nfsv3::file;
 use crate::parser::primitive::{u32, u64, variant};

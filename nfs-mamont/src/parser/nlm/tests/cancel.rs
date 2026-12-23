@@ -1,6 +1,6 @@
 use std::io::Cursor;
 
-use nfs_mamont_protocol::nlm::Name;
+use nfs_mamont_protocol::nlm::types::Name;
 
 use crate::parser::nlm::cancel::cancel;
 

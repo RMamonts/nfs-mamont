@@ -1,6 +1,6 @@
 use std::io::{Result, Write};
 
-use nfs_mamont_protocol::v3::remove::Args;
+use nfs_mamont_protocol::v3::types::remove::Args;
 
 use crate::serializer::files::dir_op_arg;
 

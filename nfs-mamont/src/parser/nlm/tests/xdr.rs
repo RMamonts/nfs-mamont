@@ -6,7 +6,7 @@ use std::io::Write;
 
 use byteorder::{BigEndian, WriteBytesExt};
 
-use nfs_mamont_protocol::consts::nfsv3::NFS3_FHSIZE;
+use nfs_mamont_protocol::v3::consts::NFS3_FHSIZE;
 
 use crate::serializer;
 

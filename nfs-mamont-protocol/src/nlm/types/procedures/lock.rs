@@ -3,9 +3,9 @@
 //! Argument and result structures for the `NLMPROC4_LOCK`
 //! operation as specified in RFC 1813.
 
-use crate::nlm::cookie::Cookie;
-use crate::nlm::lock::Nlm4Lock;
-use crate::nlm::Nlm4Stats;
+use crate::nlm::types::cookie::Cookie;
+use crate::nlm::types::lock::Nlm4Lock;
+use crate::nlm::types::Nlm4Stats;
 
 /// Defines the information needed to request a lock on a server.
 pub struct Nlm4LockArgs {
@@ -26,7 +26,7 @@ pub struct Nlm4LockArgs {
 
 /// NLM LOCK result.
 ///
-/// Returned by the [`NlmProc::Lock`](crate::consts::nlm::NlmProc::Lock) procedure.
+/// Returned by the [`NlmProc::Lock`](crate::nlm::consts::NlmProc::Lock) procedure.
 pub struct Nlm4LockRes {
     /// Transaction identifier for matching request/response.
     pub cookie: Cookie,

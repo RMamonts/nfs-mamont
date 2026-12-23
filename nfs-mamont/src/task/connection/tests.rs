@@ -16,7 +16,7 @@ use tokio::time::timeout;
 
 use drr_channel::Slot;
 
-use nfs_mamont_protocol::consts::nfsv3::{NfsProc, NFS3_FHSIZE, NFS_PROGRAM, NFS_VERSION};
+use nfs_mamont_protocol::v3::consts::{NfsProc, NFS3_FHSIZE, NFS_PROGRAM, NFS_VERSION};
 use nfs_mamont_protocol::Buffer;
 
 use crate::allocator::Allocator;

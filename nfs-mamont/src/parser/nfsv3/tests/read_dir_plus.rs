@@ -1,6 +1,6 @@
 use std::io::Cursor;
 
-use nfs_mamont_protocol::v3::read_dir;
+use nfs_mamont_protocol::v3::types::read_dir;
 
 use crate::parser::nfsv3::read_dir_plus::args;
 

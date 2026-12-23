@@ -4,7 +4,7 @@
 //! as defined in RFC 1813. The wire types live in [`nfs_mamont_protocol::nlm`]
 //! and are consumed by the trait methods directly.
 
-use nfs_mamont_protocol::nlm::procedures::{
+use nfs_mamont_protocol::nlm::types::procedures::{
     cancel::{Nlm4CancelArgs, Nlm4CancelRes},
     lock::{Nlm4LockArgs, Nlm4LockRes},
     test::{Nlm4TestArgs, Nlm4TestRes},

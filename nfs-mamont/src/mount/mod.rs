@@ -5,7 +5,7 @@
 //! The wire types live in [`nfs_mamont_protocol::mount`] and are consumed
 //! by the trait methods directly.
 
-use nfs_mamont_protocol::mount::{dump, export, mnt, umnt};
+use nfs_mamont_protocol::mount::types::{dump, export, mnt, umnt};
 
 use crate::connection_id::ConnectionId;
 use crate::rpc::auth::Credential;

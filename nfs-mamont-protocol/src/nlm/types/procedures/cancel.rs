@@ -3,9 +3,9 @@
 //! Argument and result structures for the `NLMPROC4_CANCEL`
 //! operation as specified in RFC 1813.
 
-use crate::nlm::cookie::Cookie;
-use crate::nlm::lock::Nlm4Lock;
-use crate::nlm::Nlm4Stats;
+use crate::nlm::types::cookie::Cookie;
+use crate::nlm::types::lock::Nlm4Lock;
+use crate::nlm::types::Nlm4Stats;
 
 /// Defines the information needed to cancel an outstanding lock request.
 /// The data in the `Nlm4CancelArgs` structure must exactly match the corresponding information in the `Nlm4LockArgs` structure of the outstanding lock request to be cancelled.
@@ -23,7 +23,7 @@ pub struct Nlm4CancelArgs {
 
 /// NLM CANCEL result.
 ///
-/// Returned by the [`NlmProc::Cancel`](crate::consts::nlm::NlmProc::Cancel) procedure.
+/// Returned by the [`NlmProc::Cancel`](crate::nlm::consts::NlmProc::Cancel) procedure.
 pub struct Nlm4CancelRes {
     /// Transaction identifier for matching request/response.
     pub cookie: Cookie,

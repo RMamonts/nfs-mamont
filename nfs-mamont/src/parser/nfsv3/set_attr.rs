@@ -2,8 +2,8 @@
 
 use std::io::Read;
 
-use nfs_mamont_protocol::v3::set_attr;
-use nfs_mamont_protocol::v3::set_attr::{Guard, NewAttr, SetTime, SetTimeMode};
+use nfs_mamont_protocol::v3::types::set_attr;
+use nfs_mamont_protocol::v3::types::set_attr::{Guard, NewAttr, SetTime, SetTimeMode};
 
 use crate::parser::nfsv3::file;
 use crate::parser::primitive::{bool, option, u32, u64, variant};

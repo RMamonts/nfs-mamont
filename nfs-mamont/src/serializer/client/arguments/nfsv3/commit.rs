@@ -1,6 +1,6 @@
 use std::io::{Result, Write};
 
-use nfs_mamont_protocol::v3::commit::Args;
+use nfs_mamont_protocol::v3::types::commit::Args;
 
 use crate::serializer::files::file_handle;
 use crate::serializer::{u32, u64};

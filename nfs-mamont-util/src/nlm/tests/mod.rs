@@ -1,9 +1,9 @@
 use nfs_mamont_protocol::file::{BackendId, Handle, PAYLOAD_SIZE};
-use nfs_mamont_protocol::nlm::cookie::Cookie;
-use nfs_mamont_protocol::nlm::lock::Nlm4Lock;
-use nfs_mamont_protocol::nlm::procedures::lock::Nlm4LockArgs;
-use nfs_mamont_protocol::nlm::procedures::unlock::Nlm4UnlockArgs;
-use nfs_mamont_protocol::nlm::{Name, OpaqueHandle};
+use nfs_mamont_protocol::nlm::types::cookie::Cookie;
+use nfs_mamont_protocol::nlm::types::lock::Nlm4Lock;
+use nfs_mamont_protocol::nlm::types::procedures::lock::Nlm4LockArgs;
+use nfs_mamont_protocol::nlm::types::procedures::unlock::Nlm4UnlockArgs;
+use nfs_mamont_protocol::nlm::types::{Name, OpaqueHandle};
 
 use crate::nlm::lock_types::ActiveLock;
 use crate::nlm::LockRegistry;
@@ -21,7 +21,7 @@ pub fn fill_fh(value: u8) -> Handle {
 }
 
 pub fn fill_opaque(value: u8) -> OpaqueHandle {
-    OpaqueHandle::new([value; nfs_mamont_protocol::consts::nlm::OPAQUE_HANDLE_SIZE].to_vec())
+    OpaqueHandle::new([value; nfs_mamont_protocol::nlm::consts::OPAQUE_HANDLE_SIZE].to_vec())
         .unwrap()
 }
 

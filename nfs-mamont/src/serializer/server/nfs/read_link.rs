@@ -3,7 +3,7 @@
 use std::io;
 use std::io::Write;
 
-use nfs_mamont_protocol::v3::read_link;
+use nfs_mamont_protocol::v3::types::read_link;
 
 use crate::serializer::files::{file_attr, file_path};
 use crate::serializer::option;

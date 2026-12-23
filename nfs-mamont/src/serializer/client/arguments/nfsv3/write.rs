@@ -1,7 +1,7 @@
 use std::io;
 use std::io::{Result, Write};
 
-use nfs_mamont_protocol::v3::write::Args;
+use nfs_mamont_protocol::v3::types::write::Args;
 use nfs_mamont_protocol::Buffer;
 
 use crate::serializer::files::file_handle;

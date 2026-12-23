@@ -1,7 +1,7 @@
 use std::io::Cursor;
 
-use nfs_mamont_protocol::v3::mk_node;
-use nfs_mamont_protocol::v3::set_attr;
+use nfs_mamont_protocol::v3::types::mk_node;
+use nfs_mamont_protocol::v3::types::set_attr;
 
 use crate::parser::nfsv3::mk_node::{args, what};
 use crate::parser::Error;

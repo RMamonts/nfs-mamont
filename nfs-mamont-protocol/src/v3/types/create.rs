@@ -2,8 +2,8 @@
 
 use num_derive::{FromPrimitive, ToPrimitive};
 
-use crate::consts::nfsv3::NFS3_CREATEVERFSIZE;
 use crate::file::Handle;
+use crate::v3::consts::NFS3_CREATEVERFSIZE;
 use crate::{Attr, Error, WccData};
 
 use super::dir_op::DirOpArgs;

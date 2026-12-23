@@ -6,7 +6,7 @@
 //!
 //! Future NFS protocol versions will get their own modules next to this one.
 
-use nfs_mamont_protocol::v3::{
+use nfs_mamont_protocol::v3::types::{
     access, commit, create, fs_info, fs_stat, get_attr, link, lookup, mk_dir, mk_node, path_conf,
     read, read_dir, read_dir_plus, read_link, remove, rename, rm_dir, set_attr, symlink, write,
 };
@@ -97,7 +97,7 @@ pub trait Vfs<B: Buffer> {
         cred: &Credential,
     ) -> Result<read::Success<B>, read::Fail>;
 
-    /// [`nfs_mamont_protocol::v3::fs_info::Success::read_dir_pref`].
+    /// [`nfs_mamont_protocol::v3::types::fs_info::Success::read_dir_pref`].
     async fn read_dir(
         &self,
         args: read_dir::Args,
@@ -165,128 +165,128 @@ pub enum NfsRes<B: Buffer> {
     Null,
     GetAttr(
         std::result::Result<
-            nfs_mamont_protocol::v3::get_attr::Success,
-            nfs_mamont_protocol::v3::get_attr::Fail,
+            nfs_mamont_protocol::v3::types::get_attr::Success,
+            nfs_mamont_protocol::v3::types::get_attr::Fail,
         >,
     ),
     SetAttr(
         std::result::Result<
-            nfs_mamont_protocol::v3::set_attr::Success,
-            nfs_mamont_protocol::v3::set_attr::Fail,
+            nfs_mamont_protocol::v3::types::set_attr::Success,
+            nfs_mamont_protocol::v3::types::set_attr::Fail,
         >,
     ),
     LookUp(
         std::result::Result<
-            nfs_mamont_protocol::v3::lookup::Success,
-            nfs_mamont_protocol::v3::lookup::Fail,
+            nfs_mamont_protocol::v3::types::lookup::Success,
+            nfs_mamont_protocol::v3::types::lookup::Fail,
         >,
     ),
     Access(
         std::result::Result<
-            nfs_mamont_protocol::v3::access::Success,
-            nfs_mamont_protocol::v3::access::Fail,
+            nfs_mamont_protocol::v3::types::access::Success,
+            nfs_mamont_protocol::v3::types::access::Fail,
         >,
     ),
     ReadLink(
         std::result::Result<
-            nfs_mamont_protocol::v3::read_link::Success,
-            nfs_mamont_protocol::v3::read_link::Fail,
+            nfs_mamont_protocol::v3::types::read_link::Success,
+            nfs_mamont_protocol::v3::types::read_link::Fail,
         >,
     ),
     Read(
         std::result::Result<
-            nfs_mamont_protocol::v3::read::Success<B>,
-            nfs_mamont_protocol::v3::read::Fail,
+            nfs_mamont_protocol::v3::types::read::Success<B>,
+            nfs_mamont_protocol::v3::types::read::Fail,
         >,
     ),
     Write(
         std::result::Result<
-            nfs_mamont_protocol::v3::write::Success,
-            nfs_mamont_protocol::v3::write::Fail,
+            nfs_mamont_protocol::v3::types::write::Success,
+            nfs_mamont_protocol::v3::types::write::Fail,
         >,
     ),
     Create(
         std::result::Result<
-            nfs_mamont_protocol::v3::create::Success,
-            nfs_mamont_protocol::v3::create::Fail,
+            nfs_mamont_protocol::v3::types::create::Success,
+            nfs_mamont_protocol::v3::types::create::Fail,
         >,
     ),
     MkDir(
         std::result::Result<
-            nfs_mamont_protocol::v3::mk_dir::Success,
-            nfs_mamont_protocol::v3::mk_dir::Fail,
+            nfs_mamont_protocol::v3::types::mk_dir::Success,
+            nfs_mamont_protocol::v3::types::mk_dir::Fail,
         >,
     ),
     SymLink(
         std::result::Result<
-            nfs_mamont_protocol::v3::symlink::Success,
-            nfs_mamont_protocol::v3::symlink::Fail,
+            nfs_mamont_protocol::v3::types::symlink::Success,
+            nfs_mamont_protocol::v3::types::symlink::Fail,
         >,
     ),
     MkNod(
         std::result::Result<
-            nfs_mamont_protocol::v3::mk_node::Success,
-            nfs_mamont_protocol::v3::mk_node::Fail,
+            nfs_mamont_protocol::v3::types::mk_node::Success,
+            nfs_mamont_protocol::v3::types::mk_node::Fail,
         >,
     ),
     Remove(
         std::result::Result<
-            nfs_mamont_protocol::v3::remove::Success,
-            nfs_mamont_protocol::v3::remove::Fail,
+            nfs_mamont_protocol::v3::types::remove::Success,
+            nfs_mamont_protocol::v3::types::remove::Fail,
         >,
     ),
     RmDir(
         std::result::Result<
-            nfs_mamont_protocol::v3::rm_dir::Success,
-            nfs_mamont_protocol::v3::rm_dir::Fail,
+            nfs_mamont_protocol::v3::types::rm_dir::Success,
+            nfs_mamont_protocol::v3::types::rm_dir::Fail,
         >,
     ),
     Rename(
         std::result::Result<
-            nfs_mamont_protocol::v3::rename::Success,
-            nfs_mamont_protocol::v3::rename::Fail,
+            nfs_mamont_protocol::v3::types::rename::Success,
+            nfs_mamont_protocol::v3::types::rename::Fail,
         >,
     ),
     Link(
         std::result::Result<
-            nfs_mamont_protocol::v3::link::Success,
-            nfs_mamont_protocol::v3::link::Fail,
+            nfs_mamont_protocol::v3::types::link::Success,
+            nfs_mamont_protocol::v3::types::link::Fail,
         >,
     ),
     ReadDir(
         std::result::Result<
-            nfs_mamont_protocol::v3::read_dir::Success,
-            nfs_mamont_protocol::v3::read_dir::Fail,
+            nfs_mamont_protocol::v3::types::read_dir::Success,
+            nfs_mamont_protocol::v3::types::read_dir::Fail,
         >,
     ),
     ReadDirPlus(
         std::result::Result<
-            nfs_mamont_protocol::v3::read_dir_plus::Success,
-            nfs_mamont_protocol::v3::read_dir_plus::Fail,
+            nfs_mamont_protocol::v3::types::read_dir_plus::Success,
+            nfs_mamont_protocol::v3::types::read_dir_plus::Fail,
         >,
     ),
     FsStat(
         std::result::Result<
-            nfs_mamont_protocol::v3::fs_stat::Success,
-            nfs_mamont_protocol::v3::fs_stat::Fail,
+            nfs_mamont_protocol::v3::types::fs_stat::Success,
+            nfs_mamont_protocol::v3::types::fs_stat::Fail,
         >,
     ),
     FsInfo(
         std::result::Result<
-            nfs_mamont_protocol::v3::fs_info::Success,
-            nfs_mamont_protocol::v3::fs_info::Fail,
+            nfs_mamont_protocol::v3::types::fs_info::Success,
+            nfs_mamont_protocol::v3::types::fs_info::Fail,
         >,
     ),
     PathConf(
         std::result::Result<
-            nfs_mamont_protocol::v3::path_conf::Success,
-            nfs_mamont_protocol::v3::path_conf::Fail,
+            nfs_mamont_protocol::v3::types::path_conf::Success,
+            nfs_mamont_protocol::v3::types::path_conf::Fail,
         >,
     ),
     Commit(
         std::result::Result<
-            nfs_mamont_protocol::v3::commit::Success,
-            nfs_mamont_protocol::v3::commit::Fail,
+            nfs_mamont_protocol::v3::types::commit::Success,
+            nfs_mamont_protocol::v3::types::commit::Fail,
         >,
     ),
 }

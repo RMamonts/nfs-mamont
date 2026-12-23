@@ -2,8 +2,8 @@
 
 use std::io::Read;
 
-use nfs_mamont_protocol::nlm::cookie::Cookie;
-use nfs_mamont_protocol::nlm::procedures::unlock::Nlm4UnlockArgs;
+use nfs_mamont_protocol::nlm::types::cookie::Cookie;
+use nfs_mamont_protocol::nlm::types::procedures::unlock::Nlm4UnlockArgs;
 
 use crate::parser::nlm::parse_lock;
 use crate::parser::primitive::u64;

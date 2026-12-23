@@ -29,7 +29,9 @@ use nfs_mamont::auth::Credential;
 use nfs_mamont::mount::Mount;
 use nfs_mamont::ConnectionId;
 use nfs_mamont_protocol::file;
-use nfs_mamont_protocol::mount::{dump, export, mnt, umnt, ExportEntry, HostName, MountEntry};
+use nfs_mamont_protocol::mount::types::{
+    dump, export, mnt, umnt, ExportEntry, HostName, MountEntry,
+};
 use nfs_mamont_protocol::rpc::AuthFlavor;
 
 #[cfg(test)]

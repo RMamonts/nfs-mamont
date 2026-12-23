@@ -2,7 +2,7 @@
 
 use std::io::Read;
 
-use nfs_mamont_protocol::v3::get_attr;
+use nfs_mamont_protocol::v3::types::get_attr;
 
 use crate::parser::nfsv3::file;
 use crate::parser::Result;

@@ -4,9 +4,9 @@ use std::io;
 use std::io::{ErrorKind, Write};
 
 use nfs_mamont_protocol as protocol;
-use nfs_mamont_protocol::consts::nfsv3::NFS3_FHSIZE;
 use nfs_mamont_protocol::file::{Handle, Name, Path};
-use nfs_mamont_protocol::v3::dir_op::DirOpArgs;
+use nfs_mamont_protocol::v3::consts::NFS3_FHSIZE;
+use nfs_mamont_protocol::v3::types::dir_op::DirOpArgs;
 use nfs_mamont_protocol::{Attr, Time, Type, WccAttr, MAX_PATH_LEN};
 
 use crate::serializer::{array, option, string_max_size, u32, u64, usize_as_u32, variant};

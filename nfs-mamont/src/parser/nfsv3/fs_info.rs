@@ -2,7 +2,7 @@
 
 use std::io::Read;
 
-use nfs_mamont_protocol::v3::fs_info;
+use nfs_mamont_protocol::v3::types::fs_info;
 
 use crate::parser::nfsv3::file;
 use crate::parser::Result;

@@ -14,13 +14,13 @@ mod tests;
 
 use std::future::Future;
 
-use nfs_mamont_protocol::mount::{mnt, umnt};
-use nfs_mamont_protocol::nlm::procedures::{
+use nfs_mamont_protocol::mount::types::{mnt, umnt};
+use nfs_mamont_protocol::nlm::types::procedures::{
     cancel::Nlm4CancelArgs, lock::Nlm4LockArgs, test::Nlm4TestArgs, unlock::Nlm4UnlockArgs,
 };
 use nfs_mamont_protocol::Buffer;
 
-use nfs_mamont_protocol::v3::{
+use nfs_mamont_protocol::v3::types::{
     access, commit, create, fs_info, fs_stat, get_attr, link, lookup, mk_dir, mk_node, path_conf,
     read, read_dir, read_dir_plus, read_link, remove, rename, rm_dir, set_attr, symlink, write,
 };

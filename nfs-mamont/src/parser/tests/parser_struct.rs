@@ -3,12 +3,12 @@ use std::sync::Arc;
 use num_traits::ToPrimitive;
 
 use nfs_mamont_protocol as protocol;
-use nfs_mamont_protocol::consts::mount::{MountProc, MOUNT_PROGRAM, MOUNT_VERSION};
-use nfs_mamont_protocol::consts::nfsv3::{NfsProc, NFS3_FHSIZE, NFS_PROGRAM, NFS_VERSION};
-use nfs_mamont_protocol::consts::nlm::{NLM_PROGRAM, NLM_VERSION};
 use nfs_mamont_protocol::file::Handle;
-use nfs_mamont_protocol::v3::write;
-use nfs_mamont_protocol::v3::write::StableHow;
+use nfs_mamont_protocol::mount::consts::{MountProc, MOUNT_PROGRAM, MOUNT_VERSION};
+use nfs_mamont_protocol::nlm::consts::{NLM_PROGRAM, NLM_VERSION};
+use nfs_mamont_protocol::v3::consts::{NfsProc, NFS3_FHSIZE, NFS_PROGRAM, NFS_VERSION};
+use nfs_mamont_protocol::v3::types::write;
+use nfs_mamont_protocol::v3::types::write::StableHow;
 use nfs_mamont_protocol::Buffer;
 
 use crate::consts::rpc::RPC_VERSION;

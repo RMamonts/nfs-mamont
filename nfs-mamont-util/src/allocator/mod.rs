@@ -19,10 +19,9 @@ use tokio::sync::Semaphore;
 
 use nfs_mamont::Allocator;
 
-use state::PoolState;
-
 use buffer::UnownedBuffer;
 pub use slice::Slice;
+use state::PoolState;
 
 /// [`Allocator`] backed by a fixed pool of equally sized buffers.
 ///

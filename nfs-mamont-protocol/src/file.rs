@@ -9,7 +9,7 @@
 use std::io;
 use std::path::PathBuf;
 
-use crate::consts::nfsv3::NFS3_FHSIZE;
+use crate::v3::consts::NFS3_FHSIZE;
 
 use super::{MAX_NAME_LEN, MAX_PATH_LEN};
 

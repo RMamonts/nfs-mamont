@@ -1,7 +1,7 @@
 use std::io;
 
-use crate::consts::nfsv3::NFS3_FHSIZE;
 use crate::file::{BackendId, Handle, Name, Path, PAYLOAD_SIZE};
+use crate::v3::consts::NFS3_FHSIZE;
 use crate::{MAX_NAME_LEN, MAX_PATH_LEN};
 
 #[test]

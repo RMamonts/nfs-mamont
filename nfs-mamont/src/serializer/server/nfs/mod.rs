@@ -1,7 +1,7 @@
 //! NFSv3-specific XDR serializers.
 //!
 //! Each submodule corresponds to an NFSv3 procedure and provides helpers that
-//! serialize the associated `nfs_mamont_protocol::v3::*` result types into XDR.
+//! serialize the associated `nfs_mamont_protocol::v3::types::*` result types into XDR.
 
 pub mod access;
 pub mod commit;

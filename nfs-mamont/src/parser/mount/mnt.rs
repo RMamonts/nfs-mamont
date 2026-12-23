@@ -1,8 +1,8 @@
 use std::io::Read;
 
-use nfs_mamont_protocol::consts::mount::MOUNT_DIRPATH_LEN;
 use nfs_mamont_protocol::file;
-use nfs_mamont_protocol::mount::mnt::Args;
+use nfs_mamont_protocol::mount::consts::MOUNT_DIRPATH_LEN;
+use nfs_mamont_protocol::mount::types::mnt::Args;
 
 use crate::parser::primitive::string_max_size;
 use crate::parser::Error;

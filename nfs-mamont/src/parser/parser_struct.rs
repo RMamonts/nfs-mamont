@@ -26,11 +26,11 @@ use num_traits::FromPrimitive;
 use tokio::io::AsyncRead;
 use tracing::{debug, error, warn};
 
-use nfs_mamont_protocol::consts::mount::{MountProc, MOUNT_PROGRAM, MOUNT_VERSION};
-use nfs_mamont_protocol::consts::nfsv3::{NfsProc, NFS_PROGRAM, NFS_VERSION};
-use nfs_mamont_protocol::consts::nlm::{NlmProc, NLM_PROGRAM, NLM_VERSION};
+use nfs_mamont_protocol::mount::consts::{MountProc, MOUNT_PROGRAM, MOUNT_VERSION};
+use nfs_mamont_protocol::nlm::consts::{NlmProc, NLM_PROGRAM, NLM_VERSION};
 use nfs_mamont_protocol::rpc::AuthFlavor;
-use nfs_mamont_protocol::v3;
+use nfs_mamont_protocol::v3::consts::{NfsProc, NFS_PROGRAM, NFS_VERSION};
+use nfs_mamont_protocol::v3::types;
 use nfs_mamont_protocol::Buffer;
 
 use crate::allocator::Allocator;
@@ -57,7 +57,7 @@ use crate::rpc::{ErrorWrapper, OpaqueAuth, RpcBody, VersionMismatch};
 
 /// Minimum buffer size, that could hold complete RPC message
 /// with NFSv3 or Mount protocol arguments, except for NFSv3 `WRITE` procedure -
-/// this size is enough to hold only arguments without opaque data ([`Buffer`] in [`v3::write::Args`]).
+/// this size is enough to hold only arguments without opaque data ([`Buffer`] in [`types::write::Args`]).
 ///
 /// The arguments of every procedure except for the opaque `WRITE` data MUST fit
 /// into the parser buffer: the parser reads at most `capacity` bytes of a
@@ -557,7 +557,7 @@ impl<A: Allocator, S: AsyncRead + Unpin> RpcParser<A, S> {
 ///
 /// # Returns
 ///
-/// Returns the parsed [`v3::write::Args`] with the allocated data, or an error if:
+/// Returns the parsed [`types::write::Args`] with the allocated data, or an error if:
 /// - Parsing fails
 /// - The declared data length does not fit into the frame
 /// - Memory allocation fails
@@ -565,7 +565,7 @@ impl<A: Allocator, S: AsyncRead + Unpin> RpcParser<A, S> {
 async fn adapter_for_write<A, S>(
     alloc: &Arc<A>,
     reader: &mut FrameReader<S>,
-) -> parser::Result<v3::write::Args<A::Buffer>>
+) -> parser::Result<types::write::Args<A::Buffer>>
 where
     A: Allocator,
     S: AsyncRead + Unpin,
@@ -618,7 +618,7 @@ where
 
     // Discard any trailing padding bytes after the data.
     reader.discard_body(padding).await.map_err(parser::Error::IO)?;
-    Ok(v3::write::Args {
+    Ok(types::write::Args {
         file: part_arg.file,
         offset: part_arg.offset,
         size: part_arg.size,
@@ -642,13 +642,13 @@ where
 ///
 /// # Returns
 ///
-/// Returns the parsed [`v3::read::Args`] together with the allocated output
+/// Returns the parsed [`types::read::Args`] together with the allocated output
 /// buffer, or an error if parsing fails or memory allocation fails. A zero-byte
 /// read yields an empty buffer without touching the allocator.
 async fn adapter_for_read<A, S>(
     alloc: &Arc<A>,
     reader: &mut FrameReader<S>,
-) -> parser::Result<(v3::read::Args, A::Buffer)>
+) -> parser::Result<(types::read::Args, A::Buffer)>
 where
     A: Allocator,
     S: AsyncRead + Unpin,

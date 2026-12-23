@@ -1,6 +1,6 @@
 use std::io::{Result, Write};
 
-use nfs_mamont_protocol::v3::mk_node::{Args, What};
+use nfs_mamont_protocol::v3::types::mk_node::{Args, What};
 use nfs_mamont_protocol::{Device, Type};
 
 use crate::serializer::files::dir_op_arg;

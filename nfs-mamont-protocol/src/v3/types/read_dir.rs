@@ -1,7 +1,7 @@
 //! On-wire result types of the NFSv3 `readdir3` procedure.
 
-use crate::consts::nfsv3::NFS3_COOKIEVERFSIZE;
 use crate::file::{Handle, Name};
+use crate::v3::consts::NFS3_COOKIEVERFSIZE;
 use crate::{Attr, Error};
 
 /// Identifies a point in the directory.

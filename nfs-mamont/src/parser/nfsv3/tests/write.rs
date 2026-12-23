@@ -1,6 +1,6 @@
 use std::io::Cursor;
 
-use nfs_mamont_protocol::v3::write;
+use nfs_mamont_protocol::v3::types::write;
 
 use crate::parser::nfsv3::write::args;
 

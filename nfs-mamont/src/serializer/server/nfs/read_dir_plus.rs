@@ -3,8 +3,8 @@
 use std::io;
 use std::io::Write;
 
-use nfs_mamont_protocol::v3::read_dir_plus;
-use nfs_mamont_protocol::v3::read_dir_plus::Entry;
+use nfs_mamont_protocol::v3::types::read_dir_plus;
+use nfs_mamont_protocol::v3::types::read_dir_plus::Entry;
 
 use crate::serializer::files::{file_attr, file_handle, file_name};
 use crate::serializer::{array, bool, option, u64};

@@ -13,11 +13,11 @@ mod tests;
 
 use nfs_mamont::auth::Credential;
 use nfs_mamont::nlm::Nlm;
-use nfs_mamont_protocol::nlm::procedures::cancel::{Nlm4CancelArgs, Nlm4CancelRes};
-use nfs_mamont_protocol::nlm::procedures::lock::{Nlm4LockArgs, Nlm4LockRes};
-use nfs_mamont_protocol::nlm::procedures::test::{Nlm4TestArgs, Nlm4TestReply, Nlm4TestRes};
-use nfs_mamont_protocol::nlm::procedures::unlock::{Nlm4UnlockArgs, Nlm4UnlockRes};
-use nfs_mamont_protocol::nlm::Nlm4Stats;
+use nfs_mamont_protocol::nlm::types::procedures::cancel::{Nlm4CancelArgs, Nlm4CancelRes};
+use nfs_mamont_protocol::nlm::types::procedures::lock::{Nlm4LockArgs, Nlm4LockRes};
+use nfs_mamont_protocol::nlm::types::procedures::test::{Nlm4TestArgs, Nlm4TestReply, Nlm4TestRes};
+use nfs_mamont_protocol::nlm::types::procedures::unlock::{Nlm4UnlockArgs, Nlm4UnlockRes};
+use nfs_mamont_protocol::nlm::types::Nlm4Stats;
 
 use crate::nlm::lock_registry::LockRegistry;
 use crate::nlm::lock_types::{ActiveLock, PendingLock};

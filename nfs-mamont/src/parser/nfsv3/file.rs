@@ -3,8 +3,8 @@
 use std::io::Read;
 
 use nfs_mamont_protocol as protocol;
-use nfs_mamont_protocol::consts::nfsv3::NFS3_FHSIZE;
 use nfs_mamont_protocol::file::{Name, Path};
+use nfs_mamont_protocol::v3::consts::NFS3_FHSIZE;
 use nfs_mamont_protocol::{file, Attr, Device, Time, Type, WccAttr, MAX_PATH_LEN};
 
 use crate::parser::primitive::{array, string_max_size, u32, u32_as_usize, u64, variant};

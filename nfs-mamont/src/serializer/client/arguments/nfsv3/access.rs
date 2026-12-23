@@ -1,6 +1,6 @@
 use std::io::{Result, Write};
 
-use nfs_mamont_protocol::v3::access::Args;
+use nfs_mamont_protocol::v3::types::access::Args;
 
 use crate::serializer;
 use crate::serializer::files::file_handle;

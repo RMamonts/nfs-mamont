@@ -2,7 +2,7 @@
 
 use std::io::Read;
 
-use nfs_mamont_protocol::v3::read_link;
+use nfs_mamont_protocol::v3::types::read_link;
 
 use crate::parser::nfsv3::file;
 use crate::parser::Result;

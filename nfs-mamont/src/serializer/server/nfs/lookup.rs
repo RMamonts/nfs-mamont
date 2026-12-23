@@ -3,7 +3,7 @@
 use std::io;
 use std::io::Write;
 
-use nfs_mamont_protocol::v3::lookup;
+use nfs_mamont_protocol::v3::types::lookup;
 
 use crate::serializer::files::{file_attr, file_handle};
 use crate::serializer::option;

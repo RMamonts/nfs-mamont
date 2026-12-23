@@ -11,16 +11,14 @@ use std::io::{ErrorKind, IoSlice, Write};
 use tokio::io::{AsyncWrite, AsyncWriteExt};
 
 use nfs_mamont_protocol::Buffer;
-
-use crate::consts::rpc::{HEADER_MASK, MAX_FRAGMENT_SIZE, RMS_HEADER_SIZE};
-use crate::mount::MountRes;
-use crate::nlm::NlmRes;
-use crate::rpc::{AcceptStat, Error, OpaqueAuth, RejectedReply, ReplyBody, RpcBody};
-
 use nfs_mamont_protocol::STATUS_OK;
 
+use crate::consts::rpc::{HEADER_MASK, MAX_FRAGMENT_SIZE, RMS_HEADER_SIZE};
 use crate::consts::xdr::{padding_len, ALIGNMENT};
+use crate::mount::MountRes;
+use crate::nlm::NlmRes;
 use crate::reply::{ProcReply, ProcResult};
+use crate::rpc::{AcceptStat, Error, OpaqueAuth, RejectedReply, ReplyBody, RpcBody};
 use crate::serializer::{u32, usize_as_u32};
 use crate::vfs::v3::NfsRes;
 
@@ -35,7 +33,7 @@ use super::rpc::auth;
 
 /// Minimum buffer size, that could hold complete RPC message
 /// with NFSv3 or Mount protocol replies, except for NFSv3 `READ` procedure reply -
-/// this size is enough to hold only arguments without opaque data ([`Buffer`] in [`nfs_mamont_protocol::v3::read::Success`])
+/// this size is enough to hold only arguments without opaque data ([`Buffer`] in [`nfs_mamont_protocol::v3::types::read::Success`])
 const DEFAULT_SIZE: usize = 4096;
 
 macro_rules! nfs_result {

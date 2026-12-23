@@ -1,7 +1,7 @@
 use std::io::{Result, Write};
 
-use nfs_mamont_protocol::consts::nfsv3::NFS3_COOKIEVERFSIZE;
-use nfs_mamont_protocol::v3::read_dir::{Args, CookieVerifier};
+use nfs_mamont_protocol::v3::consts::NFS3_COOKIEVERFSIZE;
+use nfs_mamont_protocol::v3::types::read_dir::{Args, CookieVerifier};
 
 use crate::serializer::array;
 use crate::serializer::files::file_handle;

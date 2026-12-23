@@ -3,7 +3,7 @@
 use std::io;
 use std::io::Write;
 
-use nfs_mamont_protocol::v3::link;
+use nfs_mamont_protocol::v3::types::link;
 
 use crate::serializer::files::{file_attr, wcc_data};
 use crate::serializer::option;

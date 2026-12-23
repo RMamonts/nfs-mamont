@@ -1,6 +1,6 @@
 use std::io::{Result, Write};
 
-use nfs_mamont_protocol::v3::read_dir_plus::Args;
+use nfs_mamont_protocol::v3::types::read_dir_plus::Args;
 
 use crate::serializer::files::file_handle;
 use crate::serializer::{u32, u64};
