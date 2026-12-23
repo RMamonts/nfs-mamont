@@ -23,13 +23,13 @@ use crate::serializer::{u32, usize_as_u32};
 use crate::vfs::v3::NfsRes;
 
 use super::mount::mnt;
-use super::nfs::{
+use super::nlm;
+use super::rpc::auth;
+use super::v3::{
     access, commit, create, fs_info, fs_stat, get_attr, link, lookup, mk_dir, mk_node, path_conf,
     read, read_dir, read_dir_plus, read_link, remove, rename, rm_dir, set_attr, status, symlink,
     write,
 };
-use super::nlm;
-use super::rpc::auth;
 
 /// Minimum buffer size, that could hold complete RPC message
 /// with NFSv3 or Mount protocol replies, except for NFSv3 `READ` procedure reply -

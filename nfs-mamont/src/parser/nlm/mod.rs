@@ -7,8 +7,8 @@ use nfs_mamont_protocol::nlm::consts::{self};
 use nfs_mamont_protocol::nlm::types::lock::Nlm4Lock;
 use nfs_mamont_protocol::nlm::types::{Name, OpaqueHandle};
 
-use crate::parser::nfsv3::file;
 use crate::parser::primitive::{i32, string_max_size, u64, vec_max_size};
+use crate::parser::v3::file;
 use crate::parser::{Error, Result};
 
 pub mod cancel;

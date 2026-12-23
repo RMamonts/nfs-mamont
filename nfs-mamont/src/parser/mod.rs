@@ -2,12 +2,12 @@
 
 pub mod error;
 pub mod mount;
-pub mod nfsv3;
 pub mod nlm;
 pub mod parser_struct;
 pub mod primitive;
 pub mod read_buffer;
 pub mod rpc;
+pub mod v3;
 
 #[cfg(test)]
 mod tests;
