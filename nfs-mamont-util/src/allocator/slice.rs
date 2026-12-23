@@ -26,6 +26,11 @@ impl Slice {
     /// Panics if `range.start > range.end`, if `range.end` exceeds the total
     /// length of `buffers`, or if any buffer is empty. All of these are bugs
     /// in the caller.
+    //
+    // Deliberately `pub(crate)`: `Slice` is re-exported as a public type, but
+    // `new` must not become public API — it takes pool-internal buffers and
+    // state and bypasses the allocator's accounting. (`pub` would leak through
+    // the re-export, `pub(super)`/`pub(in)` are banned by the project style.)
     pub(crate) fn new(
         buffers: Vec<super::UnownedBuffer>,
         range: std::ops::Range<usize>,

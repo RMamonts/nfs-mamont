@@ -9,7 +9,9 @@ fn backend_id_round_trip() {
     let id = BackendId::new(7, 3);
     assert_eq!(id.slot(), 7);
     assert_eq!(id.generation(), 3);
-    assert_eq!(BackendId::from_bytes(id.to_bytes()), id);
+    // Round trip through the wire representation of a full handle.
+    let raw = Handle::new(id, [0; PAYLOAD_SIZE]).into_bytes();
+    assert_eq!(BackendId::from_bytes([raw[0], raw[1]]), id);
     assert_eq!(BackendId::from_bytes([u8::MAX, u8::MAX]), BackendId::new(255, 255));
 }
 
@@ -23,7 +25,7 @@ fn handle_layout_and_round_trip() {
 
     // Raw layout: backend id first, then the opaque payload.
     let raw = handle.clone().into_bytes();
-    assert_eq!([raw[0], raw[1]], id.to_bytes());
+    assert_eq!(BackendId::from_bytes([raw[0], raw[1]]), id);
     assert_eq!(&raw[2..], &payload[..]);
 
     // Round trip through the wire representation.

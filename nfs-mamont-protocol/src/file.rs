@@ -51,7 +51,7 @@ impl BackendId {
 
     /// Returns the on-wire representation stored at the start of a [`Handle`].
     #[inline]
-    pub(crate) fn to_bytes(self) -> [u8; BACKEND_ID_SIZE] {
+    fn to_bytes(self) -> [u8; BACKEND_ID_SIZE] {
         [self.slot, self.generation]
     }
 
