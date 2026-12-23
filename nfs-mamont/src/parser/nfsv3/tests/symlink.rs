@@ -1,7 +1,8 @@
 use std::io::Cursor;
 
+use nfs_mamont_protocol::v3::set_attr;
+
 use crate::parser::nfsv3::symlink::args;
-use crate::vfs::set_attr;
 
 #[test]
 fn test_symlink() {

@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use nfs_mamont::Buffer;
+use nfs_mamont_protocol::Buffer;
 
 /// Represents bounded by custom range list of buffers.
 #[cfg_attr(test, derive(Debug))]

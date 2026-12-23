@@ -1,9 +1,10 @@
 use std::io::{Result, Write};
 
-use crate::consts::nfsv3::NFS3_CREATEVERFSIZE;
+use nfs_mamont_protocol::consts::nfsv3::NFS3_CREATEVERFSIZE;
+use nfs_mamont_protocol::v3::create::{Args, How, HowMode, Verifier};
+
 use crate::serializer::files::dir_op_arg;
 use crate::serializer::{array, variant};
-use crate::vfs::create::{Args, How, HowMode, Verifier};
 
 use crate::serializer::client::arguments::nfsv3::set_attr::serialize_new_attr;
 

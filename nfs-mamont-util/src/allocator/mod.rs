@@ -15,8 +15,9 @@ use std::num::NonZeroUsize;
 use std::sync::Arc;
 
 use crossbeam_queue::ArrayQueue;
-use nfs_mamont::Allocator;
 use tokio::sync::Semaphore;
+
+use nfs_mamont::Allocator;
 
 use state::PoolState;
 

@@ -1,7 +1,9 @@
 use std::io::Cursor;
 
+use nfs_mamont_protocol::file::{Handle, Name, Path};
+use nfs_mamont_protocol::{Time, Type, WccAttr};
+
 use crate::serializer::files::{file_handle, file_name, file_path, file_type, nfs_time, wcc_attr};
-use crate::vfs::file;
 
 #[test]
 fn test_nfstime_success() {
@@ -14,7 +16,7 @@ fn test_nfstime_success() {
 
     let mut buffer = Cursor::new([1u8; 9]);
 
-    let time = file::Time { seconds: 1, nanos: 2 };
+    let time = Time { seconds: 1, nanos: 2 };
 
     nfs_time(&mut buffer, time).unwrap();
 
@@ -33,8 +35,7 @@ fn test_nfs_fh3_success() {
 
     let mut buffer = Cursor::new([1u8; 17]);
 
-    let handle =
-        file::Handle::from_bytes([0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09]);
+    let handle = Handle::from_bytes([0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09]);
 
     file_handle(&mut buffer, handle).unwrap();
 
@@ -47,7 +48,7 @@ fn test_type_regular() {
 
     let mut buffer = Cursor::new([1u8; 5]);
 
-    file_type(&mut buffer, file::Type::Regular).unwrap();
+    file_type(&mut buffer, Type::Regular).unwrap();
     assert_eq!(buffer.into_inner(), DATA);
 }
 
@@ -57,7 +58,7 @@ fn test_type_dir() {
 
     let mut buffer = Cursor::new([1u8; 5]);
 
-    file_type(&mut buffer, file::Type::Directory).unwrap();
+    file_type(&mut buffer, Type::Directory).unwrap();
     assert_eq!(buffer.into_inner(), DATA);
 }
 
@@ -67,7 +68,7 @@ fn test_type_symlink() {
 
     let mut buffer = Cursor::new([1u8; 5]);
 
-    file_type(&mut buffer, file::Type::Symlink).unwrap();
+    file_type(&mut buffer, Type::Symlink).unwrap();
     assert_eq!(buffer.into_inner(), DATA);
 }
 
@@ -82,7 +83,7 @@ fn test_file_path_with_padding() {
     ];
 
     let mut buffer = Cursor::new([1u8; 13]);
-    let file = file::Path::new("dir/0".to_string()).unwrap();
+    let file = Path::new("dir/0".to_string()).unwrap();
     file_path(&mut buffer, file).unwrap();
     assert_eq!(buffer.into_inner(), DATA);
 }
@@ -97,7 +98,7 @@ fn test_file_path_without_padding() {
     ];
 
     let mut buffer = Cursor::new([1u8; 9]);
-    let file = file::Path::new("/d/e".to_string()).unwrap();
+    let file = Path::new("/d/e".to_string()).unwrap();
     file_path(&mut buffer, file).unwrap();
     assert_eq!(buffer.into_inner(), DATA);
 }
@@ -111,7 +112,7 @@ fn test_file_name_without_padding() {
         0x01
     ];
 
-    let file = file::Name::new("file".to_string()).unwrap();
+    let file = Name::new("file".to_string()).unwrap();
 
     let mut buffer = Cursor::new([1u8; 9]);
     file_name(&mut buffer, file).unwrap();
@@ -129,7 +130,7 @@ fn test_file_name_with_padding() {
     ];
 
     let mut buffer = Cursor::new([1u8; 13]);
-    let file = file::Name::new("file0".to_string()).unwrap();
+    let file = Name::new("file0".to_string()).unwrap();
     file_name(&mut buffer, file).unwrap();
     assert_eq!(buffer.into_inner(), DATA);
 }
@@ -143,10 +144,10 @@ fn test_wcc_attr_success() {
         0x00, 0x00, 0x00, 0xA0, 0x00, 0x00, 0x05, 0x23,
     ];
 
-    let attr = file::WccAttr {
+    let attr = WccAttr {
         size: 82,
-        mtime: file::Time { seconds: 15, nanos: 257 },
-        ctime: file::Time { seconds: 160, nanos: 1315 },
+        mtime: Time { seconds: 15, nanos: 257 },
+        ctime: Time { seconds: 160, nanos: 1315 },
     };
 
     let mut buffer = Cursor::new([1u8; 24]);

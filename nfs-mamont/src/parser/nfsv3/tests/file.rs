@@ -1,9 +1,11 @@
 use std::io::Cursor;
 
+use nfs_mamont_protocol::file;
+use nfs_mamont_protocol::Time;
+use nfs_mamont_protocol::{Type, WccAttr};
+
 use crate::parser::nfsv3::file::{device, file_name, file_path, handle, r#type, time, wcc_attr};
 use crate::parser::Error;
-use crate::vfs::file;
-use crate::vfs::file::Time;
 
 #[test]
 fn test_parse_device_success() {
@@ -78,7 +80,7 @@ fn test_type_regular() {
     const DATA: &[u8] = &[0x00, 0x00, 0x00, 0x01];
 
     let result = r#type(&mut Cursor::new(DATA)).unwrap();
-    assert!(matches!(result, file::Type::Regular));
+    assert!(matches!(result, Type::Regular));
 }
 
 #[test]
@@ -86,7 +88,7 @@ fn test_type_dir() {
     const DATA: &[u8] = &[0x00, 0x00, 0x00, 0x02];
 
     let result = r#type(&mut Cursor::new(DATA)).unwrap();
-    assert!(matches!(result, file::Type::Directory));
+    assert!(matches!(result, Type::Directory));
 }
 
 #[test]
@@ -101,7 +103,7 @@ fn test_type_block() {
     ];
 
     let result = r#type(&mut Cursor::new(DATA)).unwrap();
-    assert!(matches!(result, file::Type::BlockDevice));
+    assert!(matches!(result, Type::BlockDevice));
 }
 
 #[test]
@@ -109,7 +111,7 @@ fn test_type_symlink() {
     const DATA: &[u8] = &[0x00, 0x00, 0x00, 0x05];
 
     let result = r#type(&mut Cursor::new(DATA)).unwrap();
-    assert!(matches!(result, file::Type::Symlink));
+    assert!(matches!(result, Type::Symlink));
 }
 
 #[test]
@@ -178,7 +180,7 @@ fn test_wcc_attr_success() {
         0x00, 0x00, 0x00, 0xA0, 0x00, 0x00, 0x05, 0x23,
     ];
 
-    let expected = file::WccAttr {
+    let expected = WccAttr {
         size: 82,
         mtime: Time { seconds: 15, nanos: 257 },
         ctime: Time { seconds: 160, nanos: 1315 },

@@ -1,8 +1,9 @@
 use std::io;
 use std::io::Write;
 
-use crate::consts::mount::MOUNT_HOST_NAME_LEN;
-use crate::mount::{self, export};
+use nfs_mamont_protocol::consts::mount::MOUNT_HOST_NAME_LEN;
+use nfs_mamont_protocol::mount::{self, export};
+
 use crate::serializer::files::file_path;
 use crate::serializer::{bool, string_max_size};
 

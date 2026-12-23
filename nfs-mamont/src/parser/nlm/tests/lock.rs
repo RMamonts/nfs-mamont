@@ -1,9 +1,11 @@
 use std::io::Cursor;
 
-use super::xdr;
-use crate::consts::nfsv3::NFS3_FHSIZE;
-use crate::nlm::Name;
+use nfs_mamont_protocol::consts::nfsv3::NFS3_FHSIZE;
+use nfs_mamont_protocol::nlm::Name;
+
 use crate::parser::nlm::lock::lock;
+
+use super::xdr;
 
 #[test]
 fn test_lock() {

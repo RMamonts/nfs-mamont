@@ -1,6 +1,7 @@
 use std::io::Cursor;
 
-use crate::nlm::Name;
+use nfs_mamont_protocol::nlm::Name;
+
 use crate::parser::nlm::cancel::cancel;
 
 use super::xdr;

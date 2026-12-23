@@ -1,15 +1,15 @@
 use std::io::Cursor;
 
-use crate::consts::nlm::OPAQUE_HANDLE_SIZE;
-use crate::nlm::cookie::Cookie;
-use crate::nlm::holder::Nlm4Holder;
-use crate::nlm::procedures::{
+use nfs_mamont_protocol::consts::nlm::OPAQUE_HANDLE_SIZE;
+use nfs_mamont_protocol::nlm::cookie::Cookie;
+use nfs_mamont_protocol::nlm::holder::Nlm4Holder;
+use nfs_mamont_protocol::nlm::procedures::{
     cancel::Nlm4CancelRes,
     lock::Nlm4LockRes,
     test::{Nlm4TestReply, Nlm4TestRes},
     unlock::Nlm4UnlockRes,
 };
-use crate::nlm::{Nlm4Stats, OpaqueHandle};
+use nfs_mamont_protocol::nlm::{Nlm4Stats, OpaqueHandle};
 
 use super::{cancel_res, lock_res, test_res, unlock_res};
 

@@ -1,9 +1,10 @@
 use std::io::Cursor;
 
+use nfs_mamont_protocol::v3::set_attr;
+use nfs_mamont_protocol::Time;
+
 use crate::parser::nfsv3::set_attr::{args, new_attr, set_time};
 use crate::parser::Error;
-use crate::vfs::file;
-use crate::vfs::set_attr;
 
 #[test]
 fn test_set_attr() {
@@ -30,13 +31,10 @@ fn test_set_attr() {
     assert_eq!(args.new_attr.size, Some(16));
     assert!(matches!(
         args.new_attr.atime,
-        set_attr::SetTime::ToClient(file::Time { seconds: 1, nanos: 0 })
+        set_attr::SetTime::ToClient(Time { seconds: 1, nanos: 0 })
     ));
     assert!(matches!(args.new_attr.mtime, set_attr::SetTime::ToServer));
-    assert!(matches!(
-        args.guard,
-        Some(set_attr::Guard { ctime: file::Time { seconds: 2, nanos: 0 } })
-    ));
+    assert!(matches!(args.guard, Some(set_attr::Guard { ctime: Time { seconds: 2, nanos: 0 } })));
 }
 
 #[test]
@@ -78,7 +76,7 @@ fn test_set_time_to_client() {
 
     let result = set_time(&mut Cursor::new(DATA)).unwrap();
 
-    assert!(matches!(result, set_attr::SetTime::ToClient(file::Time { seconds: 1, nanos: 2 })));
+    assert!(matches!(result, set_attr::SetTime::ToClient(Time { seconds: 1, nanos: 2 })));
 }
 
 #[test]

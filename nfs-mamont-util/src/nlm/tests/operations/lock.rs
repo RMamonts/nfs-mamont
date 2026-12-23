@@ -1,6 +1,6 @@
-use nfs_mamont::nlm::procedures::lock::{Lock, Nlm4LockArgs};
-use nfs_mamont::nlm::procedures::unlock::Unlock;
-use nfs_mamont::nlm::Nlm4Stats;
+use nfs_mamont::nlm::Nlm;
+use nfs_mamont_protocol::nlm::procedures::lock::Nlm4LockArgs;
+use nfs_mamont_protocol::nlm::Nlm4Stats;
 
 use crate::nlm::tests::operations::DEFAULT_CRED;
 use crate::nlm::tests::{

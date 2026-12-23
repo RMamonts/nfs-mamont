@@ -7,6 +7,8 @@ use tokio::net::TcpListener;
 use tokio::sync::watch;
 use tracing::{info, warn};
 
+use nfs_mamont_protocol::Buffer;
+
 use crate::allocator::Allocator;
 use crate::consts::socket::{
     ACCEPT_ERROR_BACKOFF, ACCEPT_ERROR_EBADF, ACCEPT_ERROR_EINVAL, ACCEPT_ERROR_ENOTSOCK,
@@ -15,13 +17,12 @@ use crate::context::ServerContext;
 use crate::limits::admission::Admission;
 use crate::mount::Mount;
 use crate::nlm::Nlm;
-use crate::protocol::Buffer;
 use crate::rpcbind;
 use crate::task::connection;
 use crate::task::global::mount::MountTask;
 use crate::task::global::nlm::nlm_task::NlmTask;
 use crate::task::global::vfs::VfsManager;
-use crate::vfs::Vfs;
+use crate::vfs::v3::Vfs;
 
 /// Owns the [`ServerContext`] and the MOUNT and NLM services, and runs the server
 /// until [`Server::stop`] is called.
@@ -228,35 +229,22 @@ mod tests {
     use tokio::net::{TcpListener, TcpStream};
     use tokio::time::timeout;
 
-    use super::Server;
+    use nfs_mamont_protocol::v3::{
+        access, commit, create, fs_info, fs_stat, get_attr, link, lookup, mk_dir, mk_node,
+        path_conf, read, read_dir, read_dir_plus, read_link, remove, rename, rm_dir, set_attr,
+        symlink, write,
+    };
+    use nfs_mamont_protocol::Buffer;
+
     use crate::allocator::Allocator;
     use crate::connection_id::ConnectionId;
     use crate::context::ServerContext;
-    use crate::mount::{dump, export, mnt, umnt, umntall};
-    use crate::nlm::procedures::{cancel, lock, test, unlock};
-    use crate::protocol::Buffer;
+    use crate::mount::Mount;
+    use crate::nlm::Nlm;
     use crate::rpc::auth::Credential;
-    use crate::vfs::access;
-    use crate::vfs::commit;
-    use crate::vfs::create;
-    use crate::vfs::fs_info;
-    use crate::vfs::fs_stat;
-    use crate::vfs::get_attr;
-    use crate::vfs::link;
-    use crate::vfs::lookup;
-    use crate::vfs::mk_dir;
-    use crate::vfs::mk_node;
-    use crate::vfs::path_conf;
-    use crate::vfs::read;
-    use crate::vfs::read_dir;
-    use crate::vfs::read_dir_plus;
-    use crate::vfs::read_link;
-    use crate::vfs::remove;
-    use crate::vfs::rename;
-    use crate::vfs::rm_dir;
-    use crate::vfs::set_attr;
-    use crate::vfs::symlink;
-    use crate::vfs::write;
+    use crate::vfs::v3::Vfs;
+
+    use super::Server;
 
     /// How many NFS procedures the test server may run at the same time.
     const VFS_CONCURRENCY: usize = 1;
@@ -303,7 +291,7 @@ mod tests {
     /// A `Vfs` the tests never call: no request is run through the server.
     struct NullVfs;
 
-    impl access::Access for NullVfs {
+    impl Vfs<TestBuffer> for NullVfs {
         async fn access(
             &self,
             _args: access::Args,
@@ -311,9 +299,6 @@ mod tests {
         ) -> Result<access::Success, access::Fail> {
             unimplemented!()
         }
-    }
-
-    impl commit::Commit for NullVfs {
         async fn commit(
             &self,
             _args: commit::Args,
@@ -321,9 +306,6 @@ mod tests {
         ) -> Result<commit::Success, commit::Fail> {
             unimplemented!()
         }
-    }
-
-    impl create::Create for NullVfs {
         async fn create(
             &self,
             _args: create::Args,
@@ -331,9 +313,6 @@ mod tests {
         ) -> Result<create::Success, create::Fail> {
             unimplemented!()
         }
-    }
-
-    impl fs_info::FsInfo for NullVfs {
         async fn fs_info(
             &self,
             _args: fs_info::Args,
@@ -341,9 +320,6 @@ mod tests {
         ) -> Result<fs_info::Success, fs_info::Fail> {
             unimplemented!()
         }
-    }
-
-    impl fs_stat::FsStat for NullVfs {
         async fn fs_stat(
             &self,
             _args: fs_stat::Args,
@@ -351,9 +327,6 @@ mod tests {
         ) -> Result<fs_stat::Success, fs_stat::Fail> {
             unimplemented!()
         }
-    }
-
-    impl get_attr::GetAttr for NullVfs {
         async fn get_attr(
             &self,
             _args: get_attr::Args,
@@ -361,9 +334,6 @@ mod tests {
         ) -> Result<get_attr::Success, get_attr::Fail> {
             unimplemented!()
         }
-    }
-
-    impl link::Link for NullVfs {
         async fn link(
             &self,
             _args: link::Args,
@@ -371,9 +341,6 @@ mod tests {
         ) -> Result<link::Success, link::Fail> {
             unimplemented!()
         }
-    }
-
-    impl lookup::Lookup for NullVfs {
         async fn lookup(
             &self,
             _args: lookup::Args,
@@ -381,9 +348,6 @@ mod tests {
         ) -> Result<lookup::Success, lookup::Fail> {
             unimplemented!()
         }
-    }
-
-    impl mk_dir::MkDir for NullVfs {
         async fn mk_dir(
             &self,
             _args: mk_dir::Args,
@@ -391,9 +355,6 @@ mod tests {
         ) -> Result<mk_dir::Success, mk_dir::Fail> {
             unimplemented!()
         }
-    }
-
-    impl mk_node::MkNode for NullVfs {
         async fn mk_node(
             &self,
             _args: mk_node::Args,
@@ -401,9 +362,6 @@ mod tests {
         ) -> Result<mk_node::Success, mk_node::Fail> {
             unimplemented!()
         }
-    }
-
-    impl path_conf::PathConf for NullVfs {
         async fn path_conf(
             &self,
             _args: path_conf::Args,
@@ -411,9 +369,6 @@ mod tests {
         ) -> Result<path_conf::Success, path_conf::Fail> {
             unimplemented!()
         }
-    }
-
-    impl read::Read<TestBuffer> for NullVfs {
         async fn read(
             &self,
             _args: read::Args,
@@ -422,9 +377,6 @@ mod tests {
         ) -> Result<read::Success<TestBuffer>, read::Fail> {
             unimplemented!()
         }
-    }
-
-    impl read_dir::ReadDir for NullVfs {
         async fn read_dir(
             &self,
             _args: read_dir::Args,
@@ -432,9 +384,6 @@ mod tests {
         ) -> Result<read_dir::Success, read_dir::Fail> {
             unimplemented!()
         }
-    }
-
-    impl read_dir_plus::ReadDirPlus for NullVfs {
         async fn read_dir_plus(
             &self,
             _args: read_dir_plus::Args,
@@ -442,9 +391,6 @@ mod tests {
         ) -> Result<read_dir_plus::Success, read_dir_plus::Fail> {
             unimplemented!()
         }
-    }
-
-    impl read_link::ReadLink for NullVfs {
         async fn read_link(
             &self,
             _args: read_link::Args,
@@ -452,9 +398,6 @@ mod tests {
         ) -> Result<read_link::Success, read_link::Fail> {
             unimplemented!()
         }
-    }
-
-    impl remove::Remove for NullVfs {
         async fn remove(
             &self,
             _args: remove::Args,
@@ -462,9 +405,6 @@ mod tests {
         ) -> Result<remove::Success, remove::Fail> {
             unimplemented!()
         }
-    }
-
-    impl rename::Rename for NullVfs {
         async fn rename(
             &self,
             _args: rename::Args,
@@ -472,9 +412,6 @@ mod tests {
         ) -> Result<rename::Success, rename::Fail> {
             unimplemented!()
         }
-    }
-
-    impl rm_dir::RmDir for NullVfs {
         async fn rm_dir(
             &self,
             _args: rm_dir::Args,
@@ -482,9 +419,6 @@ mod tests {
         ) -> Result<rm_dir::Success, rm_dir::Fail> {
             unimplemented!()
         }
-    }
-
-    impl set_attr::SetAttr for NullVfs {
         async fn set_attr(
             &self,
             _args: set_attr::Args,
@@ -492,9 +426,6 @@ mod tests {
         ) -> Result<set_attr::Success, set_attr::Fail> {
             unimplemented!()
         }
-    }
-
-    impl symlink::Symlink for NullVfs {
         async fn symlink(
             &self,
             _args: symlink::Args,
@@ -502,9 +433,6 @@ mod tests {
         ) -> Result<symlink::Success, symlink::Fail> {
             unimplemented!()
         }
-    }
-
-    impl write::Write<TestBuffer> for NullVfs {
         async fn write(
             &self,
             _args: write::Args<TestBuffer>,
@@ -517,37 +445,31 @@ mod tests {
     /// A `Mount` the tests never call: no request is run through the server.
     struct NullMount;
 
-    impl mnt::Mnt for NullMount {
+    impl Mount for NullMount {
         async fn mnt(
             &self,
-            _args: mnt::Args,
+            _args: nfs_mamont_protocol::mount::mnt::Args,
             _connection_id: ConnectionId,
             _cred: &Credential,
-        ) -> Result<mnt::Success, mnt::Fail> {
+        ) -> Result<nfs_mamont_protocol::mount::mnt::Success, nfs_mamont_protocol::mount::mnt::Fail>
+        {
             unimplemented!()
         }
-    }
-
-    impl umnt::Umnt for NullMount {
-        async fn umnt(&self, _args: umnt::Args, _connection_id: ConnectionId, _cred: &Credential) {
+        async fn umnt(
+            &self,
+            _args: nfs_mamont_protocol::mount::umnt::Args,
+            _connection_id: ConnectionId,
+            _cred: &Credential,
+        ) {
             unimplemented!()
         }
-    }
-
-    impl umntall::Umntall for NullMount {
         async fn umntall(&self, _connection_id: ConnectionId, _cred: &Credential) {
             unimplemented!()
         }
-    }
-
-    impl export::Export for NullMount {
-        async fn export(&self, _cred: &Credential) -> export::Success {
+        async fn export(&self, _cred: &Credential) -> nfs_mamont_protocol::mount::export::Success {
             unimplemented!()
         }
-    }
-
-    impl dump::Dump for NullMount {
-        async fn dump(&self, _cred: &Credential) -> dump::Success {
+        async fn dump(&self, _cred: &Credential) -> nfs_mamont_protocol::mount::dump::Success {
             unimplemented!()
         }
     }
@@ -555,34 +477,33 @@ mod tests {
     /// An `Nlm` the tests never call: no request is run through the server.
     struct NullNlm;
 
-    impl lock::Lock for NullNlm {
-        async fn lock(&self, _args: lock::Nlm4LockArgs, _cred: &Credential) -> lock::Nlm4LockRes {
+    impl Nlm for NullNlm {
+        async fn lock(
+            &self,
+            _args: nfs_mamont_protocol::nlm::procedures::lock::Nlm4LockArgs,
+            _cred: &Credential,
+        ) -> nfs_mamont_protocol::nlm::procedures::lock::Nlm4LockRes {
             unimplemented!()
         }
-    }
-
-    impl unlock::Unlock for NullNlm {
         async fn unlock(
             &self,
-            _args: unlock::Nlm4UnlockArgs,
+            _args: nfs_mamont_protocol::nlm::procedures::unlock::Nlm4UnlockArgs,
             _cred: &Credential,
-        ) -> unlock::Nlm4UnlockRes {
+        ) -> nfs_mamont_protocol::nlm::procedures::unlock::Nlm4UnlockRes {
             unimplemented!()
         }
-    }
-
-    impl test::Test for NullNlm {
-        async fn test(&self, _args: test::Nlm4TestArgs, _cred: &Credential) -> test::Nlm4TestRes {
+        async fn test(
+            &self,
+            _args: nfs_mamont_protocol::nlm::procedures::test::Nlm4TestArgs,
+            _cred: &Credential,
+        ) -> nfs_mamont_protocol::nlm::procedures::test::Nlm4TestRes {
             unimplemented!()
         }
-    }
-
-    impl cancel::Cancel for NullNlm {
         async fn cancel(
             &self,
-            _args: cancel::Nlm4CancelArgs,
+            _args: nfs_mamont_protocol::nlm::procedures::cancel::Nlm4CancelArgs,
             _cred: &Credential,
-        ) -> cancel::Nlm4CancelRes {
+        ) -> nfs_mamont_protocol::nlm::procedures::cancel::Nlm4CancelRes {
             unimplemented!()
         }
     }

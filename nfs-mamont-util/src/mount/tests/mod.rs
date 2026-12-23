@@ -1,4 +1,4 @@
-use nfs_mamont::vfs::file;
+use nfs_mamont_protocol::file;
 
 use super::MountService;
 

@@ -3,8 +3,8 @@
 use std::io;
 use std::io::Write;
 
-use crate::nlm::procedures::test::Nlm4TestRes;
-use crate::nlm::Nlm4Stats;
+use nfs_mamont_protocol::nlm::procedures::test::Nlm4TestRes;
+use nfs_mamont_protocol::nlm::Nlm4Stats;
 
 use super::{cookie, holder, stat};
 

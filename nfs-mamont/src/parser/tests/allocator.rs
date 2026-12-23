@@ -2,8 +2,9 @@
 
 use std::num::NonZeroUsize;
 
+use nfs_mamont_protocol::Buffer;
+
 use crate::allocator::Allocator;
-use crate::protocol::Buffer;
 
 /// Single-chunk [`Buffer`] that owns its memory.
 #[derive(Debug, Default)]

@@ -20,9 +20,10 @@ use async_channel::Sender;
 use tokio::sync::Notify;
 use tokio::time::{Instant, Sleep};
 
+use nfs_mamont_protocol::Buffer;
+
 use crate::limits::Limits;
-use crate::protocol::Buffer;
-use crate::protocol::ProcReply;
+use crate::reply::ProcReply;
 use crate::rpc::Error;
 
 struct Limiter {

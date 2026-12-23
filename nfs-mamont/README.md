@@ -37,8 +37,11 @@ The ready-made implementations are in
 [`nfs-mamont-util`](https://crates.io/crates/nfs-mamont-util). `nfs-mamont` does not depend on it,
 so you only need it if you do not write your own.
 
-`Vfs`, `Mount` and `Nlm` have one sub-trait per protocol procedure, for example `vfs::read::Read`
-or `mount::mnt::Mnt`. Implement the sub-traits: the umbrella trait then applies automatically.
+`Vfs`, `Mount` and `Nlm` are single async traits (made `Send` with `trait_variant`), with one
+method per RFC 1813 procedure. Their signatures are built from the wire types of the
+[`nfs-mamont-protocol`](https://crates.io/crates/nfs-mamont-protocol) crate: `v3` for the NFSv3
+procedures, `nlm` for locking, `mount` for MOUNT. Implement the trait, and the protocol
+dispatcher calls the right method for each incoming request.
 
 ### Running the server
 

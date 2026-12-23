@@ -2,14 +2,14 @@
 
 mod allocator;
 mod backend;
-pub mod connection_id;
-pub mod consts;
+mod connection_id;
+mod consts;
 mod context;
 mod limits;
 pub mod mount;
 pub mod nlm;
 mod parser;
-mod protocol;
+mod reply;
 mod rpc;
 mod rpcbind;
 mod serializer;
@@ -19,10 +19,8 @@ pub mod vfs;
 
 pub use allocator::Allocator;
 pub use backend::BackendRegistry;
+pub use connection_id::ConnectionId;
 pub use context::ServerContext;
 pub use limits::Limits;
-pub use protocol::Buffer;
 pub use rpc::auth;
-pub use rpc::AuthFlavor;
 pub use server::Server;
-pub use vfs::file::BackendId;

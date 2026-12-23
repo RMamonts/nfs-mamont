@@ -10,16 +10,19 @@ use std::io::{ErrorKind, IoSlice, Write};
 
 use tokio::io::{AsyncWrite, AsyncWriteExt};
 
+use nfs_mamont_protocol::Buffer;
+
 use crate::consts::rpc::{HEADER_MASK, MAX_FRAGMENT_SIZE, RMS_HEADER_SIZE};
 use crate::mount::MountRes;
 use crate::nlm::NlmRes;
-use crate::protocol::Buffer;
 use crate::rpc::{AcceptStat, Error, OpaqueAuth, RejectedReply, ReplyBody, RpcBody};
 
+use nfs_mamont_protocol::STATUS_OK;
+
 use crate::consts::xdr::{padding_len, ALIGNMENT};
-use crate::protocol::{ProcReply, ProcResult};
+use crate::reply::{ProcReply, ProcResult};
 use crate::serializer::{u32, usize_as_u32};
-use crate::vfs::{NfsRes, STATUS_OK};
+use crate::vfs::v3::NfsRes;
 
 use super::mount::mnt;
 use super::nfs::{
@@ -32,7 +35,7 @@ use super::rpc::auth;
 
 /// Minimum buffer size, that could hold complete RPC message
 /// with NFSv3 or Mount protocol replies, except for NFSv3 `READ` procedure reply -
-/// this size is enough to hold only arguments without opaque data ([`Buffer`] in [`crate::vfs::read::Success`])
+/// this size is enough to hold only arguments without opaque data ([`Buffer`] in [`nfs_mamont_protocol::v3::read::Success`])
 const DEFAULT_SIZE: usize = 4096;
 
 macro_rules! nfs_result {
@@ -368,7 +371,7 @@ impl<T: AsyncWrite + Unpin> WriteBuffer<T> {
 
         // this place is a bit paradox
         // In READ procedure (https://datatracker.ietf.org/doc/html/rfc1813#autoid-25) opaque data
-        // (which is represented with Buffer in vfs::read::Success) from XDR
+        // (which is represented with Buffer in protocol::v3::read::Success) from XDR
         // (https://datatracker.ietf.org/doc/html/rfc4506#autoid-17) is used, which mean (quote):
         //    The array is encoded as the element count n
         //    (an unsigned integer) followed by the encoding of each of the array's

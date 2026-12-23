@@ -108,11 +108,12 @@ dependencies = [
 
 [[package]]
 name = "nfs-mamont"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "async-channel",
  "byteorder",
  "drr-channel",
+ "nfs-mamont-protocol",
  "num-derive",
  "num-traits",
  "tokio",
@@ -121,12 +122,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "nfs-mamont-protocol"
+version = "0.5.0"
+dependencies = [
+ "num-derive",
+ "num-traits",
+]
+
+[[package]]
 name = "nfs-mamont-util"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "crossbeam-queue",
  "libc",
  "nfs-mamont",
+ "nfs-mamont-protocol",
  "tokio",
  "tracing",
 ]

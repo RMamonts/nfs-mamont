@@ -3,10 +3,11 @@
 use std::io;
 use std::io::Write;
 
+use nfs_mamont_protocol::v3::read_dir;
+use nfs_mamont_protocol::v3::read_dir::Entry;
+
 use crate::serializer::files::{file_attr, file_name};
 use crate::serializer::{array, bool, option, u64};
-use crate::vfs::read_dir;
-use crate::vfs::read_dir::Entry;
 
 /// Serializes a single [`Entry`] (READDIR3 entry) into XDR.
 fn entry(dest: &mut impl Write, entry: Entry) -> io::Result<()> {

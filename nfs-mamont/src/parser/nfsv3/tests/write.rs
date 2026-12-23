@@ -1,7 +1,8 @@
 use std::io::Cursor;
 
+use nfs_mamont_protocol::v3::write;
+
 use crate::parser::nfsv3::write::args;
-use crate::vfs::write;
 
 #[test]
 fn test_write() {

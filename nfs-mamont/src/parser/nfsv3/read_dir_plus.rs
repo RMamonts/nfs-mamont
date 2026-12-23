@@ -2,10 +2,11 @@
 
 use std::io::Read;
 
+use nfs_mamont_protocol::v3::{read_dir, read_dir_plus};
+
 use crate::parser::nfsv3::file;
 use crate::parser::primitive::{array, u32, u64};
 use crate::parser::Result;
-use crate::vfs::{read_dir, read_dir_plus};
 
 /// Parses a [`read_dir::Cookie`] from the provided `Read` source.
 pub fn cookie(src: &mut impl Read) -> Result<read_dir::Cookie> {

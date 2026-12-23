@@ -2,10 +2,11 @@
 
 use std::io::Read;
 
-use crate::consts::nlm;
-use crate::consts::nlm::OPAQUE_HANDLE_SIZE;
-use crate::nlm::lock::Nlm4Lock;
-use crate::nlm::{Name, OpaqueHandle};
+use nfs_mamont_protocol::consts::nlm;
+use nfs_mamont_protocol::consts::nlm::OPAQUE_HANDLE_SIZE;
+use nfs_mamont_protocol::nlm::lock::Nlm4Lock;
+use nfs_mamont_protocol::nlm::{Name, OpaqueHandle};
+
 use crate::parser::nfsv3::file;
 use crate::parser::primitive::{i32, string_max_size, u64, vec_max_size};
 use crate::parser::{Error, Result};
