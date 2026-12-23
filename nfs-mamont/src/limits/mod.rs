@@ -71,7 +71,7 @@
 //! [`ConnectionLimits::charge`]: connection::ConnectionLimits::charge
 //! [`FlowSender::send`]: drr_channel::FlowSender::send
 //! [`VfsManager`]: crate::task::global::vfs::VfsManager
-//! [`Buffer::footprint`]: crate::Buffer::footprint
+//! [`Buffer::footprint`]: nfs_mamont_protocol::Buffer::footprint
 //! [`Allocator::allocate`]: crate::Allocator::allocate
 
 pub mod admission;
