@@ -6,7 +6,7 @@ use nfs_mamont_protocol::{Device, Type};
 use crate::serializer::files::dir_op_arg;
 use crate::serializer::u32;
 
-use crate::serializer::client::arguments::v3::set_attr::serialize_new_attr;
+use crate::serializer::client::v3::set_attr::serialize_new_attr;
 
 /// Serializes [`Device`].
 fn serialize_device(dest: &mut impl Write, arg: Device) -> Result<()> {

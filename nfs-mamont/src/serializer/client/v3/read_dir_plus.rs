@@ -5,7 +5,7 @@ use nfs_mamont_protocol::v3::types::read_dir_plus::Args;
 use crate::serializer::files::file_handle;
 use crate::serializer::{u32, u64};
 
-use crate::serializer::client::arguments::v3::read_dir::serialize_cookie_verifier;
+use crate::serializer::client::v3::read_dir::serialize_cookie_verifier;
 
 /// Serializes the arguments [`Args`] for an NFSv3 `READDIRPLUS` operation to the provided `Write` destination.
 pub fn read_dir_plus_args(dest: &mut impl Write, arg: Args) -> Result<()> {

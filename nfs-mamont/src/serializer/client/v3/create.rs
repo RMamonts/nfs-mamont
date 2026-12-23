@@ -6,7 +6,7 @@ use nfs_mamont_protocol::v3::types::create::{Args, How, HowMode, Verifier};
 use crate::serializer::files::dir_op_arg;
 use crate::serializer::{array, variant};
 
-use crate::serializer::client::arguments::v3::set_attr::serialize_new_attr;
+use crate::serializer::client::v3::set_attr::serialize_new_attr;
 
 /// Serializes [`Verifier`].
 fn serialize_verifier(dest: &mut impl Write, verf: Verifier) -> Result<()> {

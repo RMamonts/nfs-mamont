@@ -2,7 +2,7 @@ use std::io::{Result, Write};
 
 use nfs_mamont_protocol::v3::types::symlink::Args;
 
-use crate::serializer::client::arguments::v3::set_attr::serialize_new_attr;
+use crate::serializer::client::v3::set_attr::serialize_new_attr;
 use crate::serializer::files::dir_op_arg;
 use crate::serializer::files::file_path;
 

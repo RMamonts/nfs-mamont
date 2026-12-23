@@ -4,7 +4,7 @@ use nfs_mamont_protocol::v3::types::mk_dir::Args;
 
 use crate::serializer::files::dir_op_arg;
 
-use crate::serializer::client::arguments::v3::set_attr::serialize_new_attr;
+use crate::serializer::client::v3::set_attr::serialize_new_attr;
 
 /// Serializes the arguments [`Args`] for an NFSv3 `ACCESS` operation to the provided `Write` destination.
 pub fn mk_dir_args(dest: &mut impl Write, arg: Args) -> Result<()> {
