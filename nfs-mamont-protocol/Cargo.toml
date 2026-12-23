@@ -10,6 +10,5 @@ readme = "README.md"
 repository = "https://github.com/RMamonts/nfs-mamont"
 
 [dependencies]
-byteorder.workspace = true
 num-derive.workspace = true
 num-traits.workspace = true

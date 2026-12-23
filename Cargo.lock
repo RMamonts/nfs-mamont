@@ -125,7 +125,6 @@ dependencies = [
 name = "nfs-mamont-protocol"
 version = "0.5.0"
 dependencies = [
- "byteorder",
  "num-derive",
  "num-traits",
 ]
