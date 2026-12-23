@@ -23,13 +23,13 @@ use crate::consts::rpc::{HEADER_MASK, RPC_VERSION};
 use crate::limits::connection::ConnectionLimits;
 use crate::limits::probation::{Probation, Ticket};
 use crate::limits::{self, Limits};
+use crate::protocol::{ProcReply, ProcResult};
 use crate::task::connection::read::{CommandSenders, ReadTask};
 use crate::task::connection::spawn_tasks;
 use crate::task::connection::write::WriteTask;
 use crate::task::global::mount::MountCommand;
 use crate::task::global::nlm::nlm_task::NlmCommand;
 use crate::task::global::vfs::{VfsCommand, VfsSender};
-use crate::task::{ProcReply, ProcResult};
 use crate::vfs::NfsRes;
 
 const LIMIT: usize = 4;

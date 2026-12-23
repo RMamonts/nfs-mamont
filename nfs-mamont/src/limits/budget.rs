@@ -22,8 +22,8 @@ use tokio::time::{Instant, Sleep};
 
 use crate::allocator::Buffer;
 use crate::limits::Limits;
+use crate::protocol::ProcReply;
 use crate::rpc::Error;
-use crate::task::ProcReply;
 
 struct Limiter {
     /// Slots freed so far, wrapping.

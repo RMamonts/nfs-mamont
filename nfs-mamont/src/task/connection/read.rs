@@ -17,11 +17,11 @@ use crate::parser::{
     ArgWrapper, MountArgWrapper, MountArguments, NfsArgWrapper, NfsArguments, NlmArgWrapper,
     NlmArguments, ProcArguments,
 };
+use crate::protocol::{ProcReply, ProcResult};
 use crate::rpc::{Error, ErrorWrapper};
 use crate::task::global::mount::MountCommand;
 use crate::task::global::nlm::nlm_task::NlmCommand;
 use crate::task::global::vfs::{VfsCommand, VfsSender};
-use crate::task::{ProcReply, ProcResult};
 use crate::vfs::NfsRes;
 
 /// Wrapper for NLM, NFS, mount command senders.
