@@ -4,6 +4,7 @@
 mod tests;
 
 use std::io;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use tokio::net::TcpListener;
@@ -55,6 +56,9 @@ where
     /// The other end of the stop signal, kept so that a stop before the start is
     /// remembered.
     shutdown_rx: watch::Receiver<bool>,
+    /// Whether an accept loop of this server is currently running. Shared by all
+    /// clones: a server runs a single accept loop, see [`Server::start`].
+    running: Arc<AtomicBool>,
 }
 
 impl<A, B, M, N, V> Server<A, B, M, N, V>
@@ -77,14 +81,22 @@ where
         nlm_service: Arc<N>,
     ) -> Self {
         let (shutdown, shutdown_rx) = watch::channel(false);
-        Self { context, mount_service, nlm_service, rpcbind: false, shutdown, shutdown_rx }
+        Self {
+            context,
+            mount_service,
+            nlm_service,
+            rpcbind: true,
+            shutdown,
+            shutdown_rx,
+            running: Arc::new(AtomicBool::new(false)),
+        }
     }
 
     /// Registers the NFS, MOUNT and NLM services with the local rpcbind, or not.
     ///
-    /// Off by default. When on, [`Server::start`] publishes the services on the port
-    /// of the listener, and unpublishes them on exit. A registration failure is only
-    /// logged: the server keeps running.
+    /// On by default, matching [`Server::new`] behavior. When on, [`Server::start`]
+    /// publishes the services on the port of the listener, and unpublishes them on
+    /// exit. A registration failure is only logged: the server keeps running.
     pub fn with_rpcbind(mut self, enabled: bool) -> Self {
         self.rpcbind = enabled;
         self
@@ -102,9 +114,9 @@ where
     /// logged rather than awaited by the caller. An `accept` error from which
     /// the listener cannot recover, such as `EBADF`, stops the server with a
     /// `warn`; a stop via [`Server::stop`] is the normal way to end it.
-    /// Starting an already running server starts another accept loop on the new
-    /// listener — the loops share the stop signal, so a single
-    /// [`Server::stop`] stops them all.
+    ///
+    /// A server runs a single accept loop: starting a server whose loop is
+    /// already running is a no-op with a `warn`.
     pub fn start(&self, listener: TcpListener) {
         let server = self.clone();
         tokio::spawn(async move {
@@ -129,6 +141,14 @@ where
         // A stop before the start has set the signal already: do not even start.
         let mut shutdown = self.shutdown_rx.clone();
         if *shutdown.borrow() {
+            return Ok(());
+        }
+
+        // A server runs a single accept loop. Another clone has already started
+        // this server: do not start a second loop, which would both accept on
+        // its own port and fight over the rpcbind registrations.
+        if self.running.swap(true, Ordering::AcqRel) {
+            warn!("the server is already running; the second start is ignored");
             return Ok(());
         }
 
@@ -184,6 +204,7 @@ where
             let _ = rpcbind::unregister(port).await;
         }
 
+        self.running.store(false, Ordering::Release);
         accept_result
     }
 }
@@ -206,6 +227,7 @@ where
             rpcbind: self.rpcbind,
             shutdown: self.shutdown.clone(),
             shutdown_rx: self.shutdown_rx.clone(),
+            running: Arc::clone(&self.running),
         }
     }
 }

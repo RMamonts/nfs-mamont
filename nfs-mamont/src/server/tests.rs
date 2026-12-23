@@ -75,6 +75,40 @@ async fn the_server_with_rpcbind_on_runs_where_rpcbind_is_absent() {
 }
 
 #[tokio::test]
+async fn the_server_registers_with_rpcbind_by_default() {
+    // `Server::new` keeps the `handle_forever` default: services are published
+    // with the local rpcbind unless disabled via `with_rpcbind(false)`.
+    assert!(test_server().rpcbind);
+}
+
+#[tokio::test]
+async fn the_second_accept_loop_is_ignored() {
+    // A server runs a single accept loop: a concurrent start on another
+    // listener returns without accepting, so it can neither steal the rpcbind
+    // registrations nor unregister them while the first loop is running.
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let other = TcpListener::bind("127.0.0.1:0").await.unwrap();
+
+    let server = test_server();
+    let first = tokio::spawn(server.clone().run(listener));
+
+    // Give the first loop time to reach the accept loop.
+    tokio::time::sleep(Duration::from_millis(50)).await;
+
+    let second = tokio::spawn(server.clone().run(other));
+    assert!(
+        timeout(Duration::from_secs(5), second).await.unwrap().unwrap().is_ok(),
+        "the second start should be a no-op"
+    );
+
+    server.stop();
+    assert!(
+        timeout(Duration::from_secs(5), first).await.unwrap().unwrap().is_ok(),
+        "the first loop should stop on the stop signal"
+    );
+}
+
+#[tokio::test]
 async fn the_server_stopped_before_start_exits_immediately() {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
 

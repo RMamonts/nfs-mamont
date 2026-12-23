@@ -50,7 +50,7 @@ Pass your implementations to these items, which `nfs-mamont` provides:
 | Item | Role |
 |------|------|
 | `ServerContext` | Holds the allocator and the `Vfs` backends |
-| `Server` | Runs the server: `start(listener)` accepts connections, `stop()` stops it; `with_rpcbind(true)` publishes the services with rpcbind |
+| `Server` | Runs the server: `start(listener)` accepts connections, `stop()` stops it; services are published with rpcbind by default, `with_rpcbind(false)` disables that |
 
 For a complete server, see the [demo](https://github.com/RMamonts/mirror-fs).
 
