@@ -15,6 +15,8 @@ mod rpcbind;
 mod serializer;
 mod server;
 mod task;
+#[cfg(test)]
+mod test_util;
 pub mod vfs;
 
 pub use allocator::Allocator;

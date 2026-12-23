@@ -17,9 +17,7 @@ use tokio::time::timeout;
 use drr_channel::Slot;
 
 use nfs_mamont_protocol::v3::consts::{NfsProc, NFS3_FHSIZE, NFS_PROGRAM, NFS_VERSION};
-use nfs_mamont_protocol::Buffer;
 
-use crate::allocator::Allocator;
 use crate::connection_id::ConnectionId;
 use crate::consts::connection::VFS_QUANTUM;
 use crate::consts::rpc::{HEADER_MASK, RPC_VERSION};
@@ -33,6 +31,7 @@ use crate::task::connection::write::WriteTask;
 use crate::task::global::mount::MountCommand;
 use crate::task::global::nlm::nlm_task::NlmCommand;
 use crate::task::global::vfs::{VfsCommand, VfsSender};
+use crate::test_util::{TestAllocator, TestBuffer};
 use crate::vfs::v3::NfsRes;
 
 const LIMIT: usize = 4;
@@ -42,51 +41,6 @@ const IDLE_TIMEOUT: Duration = Duration::from_millis(100);
 const WAIT: Duration = Duration::from_millis(50);
 /// Bytes every READ of the tests asks for.
 const READ_COUNT: u32 = 1000;
-/// Allocator memory a test buffer holds per started unit, like a pool of whole buffers.
-const UNIT: usize = 2048;
-
-struct TestBuffer(Vec<u8>);
-
-impl Buffer for TestBuffer {
-    fn chunks(&self) -> impl Iterator<Item = &[u8]> + Send + '_ {
-        std::iter::once(&self.0[..])
-    }
-
-    fn chunks_mut(&mut self) -> impl Iterator<Item = &mut [u8]> + Send + '_ {
-        std::iter::once(&mut self.0[..])
-    }
-
-    fn len(&self) -> usize {
-        self.0.len()
-    }
-
-    fn is_empty(&self) -> bool {
-        self.0.is_empty()
-    }
-
-    fn footprint(&self) -> usize {
-        self.0.len().div_ceil(UNIT) * UNIT
-    }
-
-    fn empty() -> Self {
-        TestBuffer(Vec::new())
-    }
-}
-
-struct TestAllocator;
-
-impl Allocator for TestAllocator {
-    type Buffer = TestBuffer;
-
-    async fn allocate(&self, size: NonZeroUsize) -> Option<TestBuffer> {
-        Some(TestBuffer(vec![0; size.get()]))
-    }
-
-    fn capacity(&self) -> NonZeroUsize {
-        NonZeroUsize::new(1 << 20).unwrap()
-    }
-}
-
 /// Builds one record-marked call of `proc` on a file handle, followed by `args`, with
 /// `AUTH_NONE` credentials and verifier.
 fn call_frame(xid: u32, proc: NfsProc, args: &[u32]) -> Vec<u8> {
