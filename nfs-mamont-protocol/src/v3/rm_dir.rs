@@ -1,7 +1,8 @@
 //! On-wire result types of the NFSv3 `rmdir3` procedure.
 
-use super::dir_op::DirOpArgs;
 use crate::{Error, WccData};
+
+use super::dir_op::DirOpArgs;
 
 /// Arguments of the NFSv3 `rmdir3` procedure.
 pub struct Args {

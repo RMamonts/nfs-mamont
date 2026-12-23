@@ -3,8 +3,9 @@
 use std::io;
 use std::io::Write;
 
-use crate::serializer::files::file_attr;
 use nfs_mamont_protocol::v3::get_attr;
+
+use crate::serializer::files::file_attr;
 
 /// Serializes [`get_attr::Success`] (GETATTR3resok body) into XDR.
 pub fn result_ok(dest: &mut impl Write, arg: get_attr::Success) -> io::Result<()> {

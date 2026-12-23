@@ -2,10 +2,11 @@
 
 use std::io::Read;
 
+use nfs_mamont_protocol::v3::rm_dir;
+
 use crate::parser::nfsv3::file;
 use crate::parser::nfsv3::file::file_name;
 use crate::parser::Result;
-use nfs_mamont_protocol::v3::rm_dir;
 
 /// Parses the arguments for an NFSv3 `RMDIR` operation from the provided `Read` source.
 pub fn args(src: &mut impl Read) -> Result<rm_dir::Args> {

@@ -5,8 +5,9 @@ use std::io::Read;
 use byteorder::{BigEndian, ReadBytesExt};
 use num_traits::{FromPrimitive, ToPrimitive};
 
-use super::{Error, Result};
 use crate::consts::xdr::{padding_len, ALIGNMENT};
+
+use super::{Error, Result};
 
 /// Reads and discards padding bytes to ensure XDR alignment.
 #[inline]

@@ -2,12 +2,13 @@
 
 use std::io::Read;
 
-use crate::parser::primitive::{array, string_max_size, u32, u32_as_usize, u64, variant};
-use crate::parser::{Error, Result};
 use nfs_mamont_protocol as protocol;
 use nfs_mamont_protocol::consts::nfsv3::NFS3_FHSIZE;
 use nfs_mamont_protocol::file::{Name, Path};
 use nfs_mamont_protocol::{file, Attr, Device, Time, Type, WccAttr, MAX_PATH_LEN};
+
+use crate::parser::primitive::{array, string_max_size, u32, u32_as_usize, u64, variant};
+use crate::parser::{Error, Result};
 
 /// Parses a [`file::Handle`] from the provided `Read` source.
 pub fn handle(src: &mut impl Read) -> Result<file::Handle> {

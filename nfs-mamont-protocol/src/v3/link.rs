@@ -1,8 +1,9 @@
 //! On-wire result types of the NFSv3 `link3` procedure.
 
-use super::dir_op::DirOpArgs;
 use crate::file::Handle;
 use crate::{Attr, Error, WccData};
+
+use super::dir_op::DirOpArgs;
 
 /// Arguments of the NFSv3 `link3` procedure.
 pub struct Args {

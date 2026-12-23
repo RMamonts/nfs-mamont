@@ -3,9 +3,10 @@
 use std::io;
 use std::io::Write;
 
+use nfs_mamont_protocol::v3::read;
+
 use crate::serializer::files::file_attr;
 use crate::serializer::{bool, option, u32};
-use nfs_mamont_protocol::v3::read;
 
 /// Serializes the non-payload part of [`read::SuccessHeader`] (READ3resok body) into XDR.
 ///

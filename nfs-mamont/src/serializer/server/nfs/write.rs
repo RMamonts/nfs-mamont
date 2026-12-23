@@ -3,9 +3,10 @@
 use std::io;
 use std::io::Write;
 
+use nfs_mamont_protocol::v3::write;
+
 use crate::serializer::files::wcc_data;
 use crate::serializer::{array, u32, variant};
-use nfs_mamont_protocol::v3::write;
 
 /// Serializes [`write::StableHow`] as the XDR `stable_how` enum discriminant.
 fn stable_how(dest: &mut impl Write, how: write::StableHow) -> io::Result<()> {

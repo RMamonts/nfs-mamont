@@ -3,9 +3,10 @@
 use std::io;
 use std::io::Write;
 
+use nfs_mamont_protocol::v3::commit;
+
 use crate::serializer::array;
 use crate::serializer::files::wcc_data;
-use nfs_mamont_protocol::v3::commit;
 
 /// Serializes [`commit::Success`] (COMMIT3resok body) into XDR.
 pub fn result_ok(dest: &mut impl Write, arg: commit::Success) -> io::Result<()> {

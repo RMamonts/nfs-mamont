@@ -1,9 +1,10 @@
 use std::io::{Result, Write};
 
+use nfs_mamont_protocol::v3::symlink::Args;
+
 use crate::serializer::client::arguments::nfsv3::set_attr::serialize_new_attr;
 use crate::serializer::files::dir_op_arg;
 use crate::serializer::files::file_path;
-use nfs_mamont_protocol::v3::symlink::Args;
 
 /// Serializes the arguments [`Args`] for an NFSv3 `SYMLINK` operation to the provided `Write` destination.
 pub fn symlink_args(dest: &mut impl Write, arg: Args) -> Result<()> {

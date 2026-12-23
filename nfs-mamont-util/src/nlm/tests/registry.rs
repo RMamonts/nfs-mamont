@@ -1,6 +1,7 @@
-use super::{fill_fh, make_active_lock, push_lock, FH_DEFAULT, FH_OTHER, LOCK_WHOLE_LENGTH};
 use crate::nlm::lock_types::ActiveLock;
 use crate::nlm::LockRegistry;
+
+use super::{fill_fh, make_active_lock, push_lock, FH_DEFAULT, FH_OTHER, LOCK_WHOLE_LENGTH};
 
 fn other_request() -> ActiveLock {
     make_active_lock("other", 999, false, 0, 0, 0)

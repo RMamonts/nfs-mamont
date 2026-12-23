@@ -3,8 +3,9 @@
 use std::io;
 use std::io::Write;
 
-use crate::serializer::files::wcc_data;
 use nfs_mamont_protocol::v3::rm_dir;
+
+use crate::serializer::files::wcc_data;
 
 /// Serializes [`rm_dir::Success`] (RMDIR3resok body) into XDR.
 pub fn result_ok(dest: &mut impl Write, arg: rm_dir::Success) -> io::Result<()> {

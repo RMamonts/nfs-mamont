@@ -5,11 +5,12 @@ use std::future::pending;
 
 use async_channel::Sender;
 
+use nfs_mamont_protocol::Buffer;
+
 use crate::limits::budget::{Budget, InFlightReply, ReplySender};
 use crate::limits::probation::Ticket;
 use crate::limits::Limits;
 use crate::parser::NfsArguments;
-use nfs_mamont_protocol::Buffer;
 
 /// Why a connection has to close, see [`ConnectionLimits::expired`].
 pub enum Expiry {

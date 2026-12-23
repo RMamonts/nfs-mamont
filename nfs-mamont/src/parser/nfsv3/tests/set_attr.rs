@@ -1,9 +1,10 @@
 use std::io::Cursor;
 
-use crate::parser::nfsv3::set_attr::{args, new_attr, set_time};
-use crate::parser::Error;
 use nfs_mamont_protocol::v3::set_attr;
 use nfs_mamont_protocol::Time;
+
+use crate::parser::nfsv3::set_attr::{args, new_attr, set_time};
+use crate::parser::Error;
 
 #[test]
 fn test_set_attr() {

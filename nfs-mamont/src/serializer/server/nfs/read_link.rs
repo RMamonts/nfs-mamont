@@ -3,9 +3,10 @@
 use std::io;
 use std::io::Write;
 
+use nfs_mamont_protocol::v3::read_link;
+
 use crate::serializer::files::{file_attr, file_path};
 use crate::serializer::option;
-use nfs_mamont_protocol::v3::read_link;
 
 /// Serializes [`read_link::Success`] (READLINK3resok body) into XDR.
 pub fn result_ok(dest: &mut impl Write, arg: read_link::Success) -> io::Result<()> {

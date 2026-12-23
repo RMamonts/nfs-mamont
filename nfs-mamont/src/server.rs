@@ -7,6 +7,8 @@ use tokio::net::TcpListener;
 use tokio::sync::watch;
 use tracing::{info, warn};
 
+use nfs_mamont_protocol::Buffer;
+
 use crate::allocator::Allocator;
 use crate::consts::socket::{
     ACCEPT_ERROR_BACKOFF, ACCEPT_ERROR_EBADF, ACCEPT_ERROR_EINVAL, ACCEPT_ERROR_ENOTSOCK,
@@ -21,7 +23,6 @@ use crate::task::global::mount::MountTask;
 use crate::task::global::nlm::nlm_task::NlmTask;
 use crate::task::global::vfs::VfsManager;
 use crate::vfs::v3::Vfs;
-use nfs_mamont_protocol::Buffer;
 
 /// Owns the [`ServerContext`] and the MOUNT and NLM services, and runs the server
 /// until [`Server::stop`] is called.
@@ -228,7 +229,13 @@ mod tests {
     use tokio::net::{TcpListener, TcpStream};
     use tokio::time::timeout;
 
-    use super::Server;
+    use nfs_mamont_protocol::v3::{
+        access, commit, create, fs_info, fs_stat, get_attr, link, lookup, mk_dir, mk_node,
+        path_conf, read, read_dir, read_dir_plus, read_link, remove, rename, rm_dir, set_attr,
+        symlink, write,
+    };
+    use nfs_mamont_protocol::Buffer;
+
     use crate::allocator::Allocator;
     use crate::connection_id::ConnectionId;
     use crate::context::ServerContext;
@@ -236,12 +243,8 @@ mod tests {
     use crate::nlm::Nlm;
     use crate::rpc::auth::Credential;
     use crate::vfs::v3::Vfs;
-    use nfs_mamont_protocol::v3::{
-        access, commit, create, fs_info, fs_stat, get_attr, link, lookup, mk_dir, mk_node,
-        path_conf, read, read_dir, read_dir_plus, read_link, remove, rename, rm_dir, set_attr,
-        symlink, write,
-    };
-    use nfs_mamont_protocol::Buffer;
+
+    use super::Server;
 
     /// How many NFS procedures the test server may run at the same time.
     const VFS_CONCURRENCY: usize = 1;

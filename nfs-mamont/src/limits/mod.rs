@@ -155,8 +155,9 @@ fn default_max_pending(vfs_concurrency: NonZeroUsize) -> NonZeroUsize {
 mod tests {
     use std::num::NonZeroUsize;
 
-    use super::{default_max_data_per_connection, default_max_in_flight, default_max_pending};
     use crate::consts::connection::DEFAULT_MAX_IN_FLIGHT;
+
+    use super::{default_max_data_per_connection, default_max_in_flight, default_max_pending};
 
     #[test]
     fn the_default_limit_grows_with_the_pool() {

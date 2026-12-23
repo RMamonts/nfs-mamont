@@ -6,9 +6,10 @@
 use std::io;
 use std::io::Write;
 
-use crate::serializer::{bool, u32, u64, variant, vector};
 use nfs_mamont_protocol::nlm::holder::Nlm4Holder;
 use nfs_mamont_protocol::nlm::Nlm4Stats;
+
+use crate::serializer::{bool, u32, u64, variant, vector};
 
 mod cancel;
 mod lock;

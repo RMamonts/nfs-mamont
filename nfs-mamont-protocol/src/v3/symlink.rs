@@ -1,9 +1,10 @@
 //! On-wire result types of the NFSv3 `symlink3` procedure.
 
-use super::dir_op::DirOpArgs;
-use super::set_attr::NewAttr;
 use crate::file::{Handle, Path};
 use crate::{Attr, Error, WccData};
+
+use super::dir_op::DirOpArgs;
+use super::set_attr::NewAttr;
 
 /// Arguments of the NFSv3 `symlink3` procedure.
 pub struct Args {

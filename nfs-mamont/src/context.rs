@@ -2,12 +2,13 @@ use std::num::NonZeroUsize;
 use std::sync::Arc;
 use std::time::Duration;
 
+use nfs_mamont_protocol::file::BackendId;
+use nfs_mamont_protocol::Buffer;
+
 use crate::allocator::Allocator;
 use crate::backend::BackendRegistry;
 use crate::limits::{self, Limits};
 use crate::vfs;
-use nfs_mamont_protocol::file::BackendId;
-use nfs_mamont_protocol::Buffer;
 
 /// Shared server resources: buffer allocator, backends and limits.
 ///
@@ -98,7 +99,7 @@ where
 
     /// Limits the connections that have not sent a valid call yet: a new one closes the
     /// oldest of them. Clients that send requests are never affected. The default is
-    /// [`crate::consts::connection::DEFAULT_MAX_UNVERIFIED_CONNECTIONS`].
+    /// `DEFAULT_MAX_UNVERIFIED_CONNECTIONS`.
     pub fn with_max_unverified_connections(mut self, max: NonZeroUsize) -> Self {
         self.limits.max_unverified_connections = max;
         self
@@ -107,7 +108,7 @@ where
     /// Closes a connection that has had no request in flight, and no request read or
     /// answered, for `timeout` to twice that, so that the connections of clients that are
     /// gone do not stay open. The default is
-    /// [`crate::consts::connection::DEFAULT_IDLE_TIMEOUT`]; a zero `timeout` turns it off.
+    /// `DEFAULT_IDLE_TIMEOUT`; a zero `timeout` turns it off.
     /// Clients reconnect when they have a request to send, and with nothing in flight none
     /// has to be sent again.
     pub fn with_idle_timeout(mut self, timeout: Duration) -> Self {
@@ -118,8 +119,8 @@ where
     /// Sets how many requests one connection may have read from the socket but not yet
     /// answered; beyond it the server stops reading and TCP flow control holds the
     /// client back. The default is the larger of
-    /// [`crate::consts::connection::DEFAULT_MAX_IN_FLIGHT`] and
-    /// [`crate::consts::connection::IN_FLIGHT_PER_VFS_WORKER`] × `vfs_concurrency`.
+    /// `DEFAULT_MAX_IN_FLIGHT` and
+    /// `IN_FLIGHT_PER_VFS_WORKER` × `vfs_concurrency`.
     ///
     /// The limit caps the throughput of one connection at `max_in_flight / latency`. It
     /// counts requests, not bytes: a client that stops reading its READ replies can still
@@ -132,7 +133,7 @@ where
     /// Limits the allocator memory the READ and WRITE requests of one connection may
     /// hold, counted by [`Buffer::footprint`], so that a client that stops reading its
     /// READ replies cannot take the whole pool. The default is [`Allocator::pool_size`]
-    /// divided by [`crate::consts::connection::CONNECTIONS_PER_POOL`], and no limit if
+    /// divided by `CONNECTIONS_PER_POOL`, and no limit if
     /// the allocator tells no pool size. A value that is never reached, such as
     /// [`NonZeroUsize::MAX`], takes the limit off.
     ///
@@ -145,7 +146,7 @@ where
     }
 
     /// Closes a connection whose client does not take a reply within `timeout`. The
-    /// default is [`crate::consts::connection::DEFAULT_WRITE_TIMEOUT`]; a zero `timeout`
+    /// default is `DEFAULT_WRITE_TIMEOUT`; a zero `timeout`
     /// turns it off.
     ///
     /// Without it, a client that stops reading keeps its connection, its in-flight
@@ -159,7 +160,7 @@ where
     /// Sets how many NFS procedures may wait for or run in the VFS pool at once, over
     /// all connections, so that the queue does not grow with their number; MOUNT and NLM
     /// procedures are not counted. The default is
-    /// [`crate::consts::connection::PENDING_PER_VFS_WORKER`] × `vfs_concurrency`: a few
+    /// `PENDING_PER_VFS_WORKER` × `vfs_concurrency`: a few
     /// slots per VFS worker keep the pool busy, more only add queueing delay. A value
     /// that is never reached, such as [`NonZeroUsize::MAX`], takes the limit off.
     pub fn with_max_pending(mut self, max_pending: NonZeroUsize) -> Self {

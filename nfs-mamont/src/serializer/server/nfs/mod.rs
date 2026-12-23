@@ -27,8 +27,9 @@ pub mod write;
 
 use std::io::{Result, Write};
 
-use super::super::variant;
 use nfs_mamont_protocol as protocol;
+
+use super::super::variant;
 
 /// Serializes `protocol::Error` as the XDR `nfsstat3` enum discriminant.
 pub fn status(dest: &mut impl Write, stat: protocol::Error) -> Result<()> {

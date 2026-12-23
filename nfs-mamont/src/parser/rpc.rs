@@ -1,11 +1,12 @@
 use std::io::Read;
 
+use nfs_mamont_protocol::rpc::AuthFlavor;
+
 use crate::consts::rpc::{AUTH_SYS_MAX_GIDS, AUTH_SYS_MAX_MACHINE_NAME, MAX_AUTH_SIZE};
 use crate::parser::primitive::{string_max_size, u32, u32_as_usize, variant, vec_max_size};
 use crate::parser::{Error, Result};
 use crate::rpc::auth::{AuthSysParams, Credential};
 use crate::rpc::OpaqueAuth;
-use nfs_mamont_protocol::rpc::AuthFlavor;
 
 #[derive(Debug)]
 pub struct RpcMessage {

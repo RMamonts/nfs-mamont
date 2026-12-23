@@ -1,9 +1,10 @@
 use std::io::{Result, Write};
 
-use crate::serializer::files::file_handle;
-use crate::serializer::{option, u32, u64, variant};
 use nfs_mamont_protocol::v3::set_attr::{Args, Guard, NewAttr, SetTime, SetTimeMode};
 use nfs_mamont_protocol::Time;
+
+use crate::serializer::files::file_handle;
+use crate::serializer::{option, u32, u64, variant};
 
 /// Serializes [`Time`].
 fn serialize_nfs_time(dest: &mut impl Write, time: Time) -> Result<()> {

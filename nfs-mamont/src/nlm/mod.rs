@@ -4,13 +4,14 @@
 //! as defined in RFC 1813. The wire types live in [`nfs_mamont_protocol::nlm`]
 //! and are consumed by the trait methods directly.
 
-use crate::rpc::auth::Credential;
 use nfs_mamont_protocol::nlm::procedures::{
     cancel::{Nlm4CancelArgs, Nlm4CancelRes},
     lock::{Nlm4LockArgs, Nlm4LockRes},
     test::{Nlm4TestArgs, Nlm4TestRes},
     unlock::{Nlm4UnlockArgs, Nlm4UnlockRes},
 };
+
+use crate::rpc::auth::Credential;
 
 /// Wrapper for all supported NLMv4 procedure result types.
 pub enum NlmRes {

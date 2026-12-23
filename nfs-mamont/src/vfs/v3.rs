@@ -6,12 +6,13 @@
 //!
 //! Future NFS protocol versions will get their own modules next to this one.
 
-use crate::rpc::auth::Credential;
 use nfs_mamont_protocol::v3::{
     access, commit, create, fs_info, fs_stat, get_attr, link, lookup, mk_dir, mk_node, path_conf,
     read, read_dir, read_dir_plus, read_link, remove, rename, rm_dir, set_attr, symlink, write,
 };
 use nfs_mamont_protocol::{Buffer, Error};
+
+use crate::rpc::auth::Credential;
 
 #[trait_variant::make(Send)]
 pub trait Vfs<B: Buffer> {

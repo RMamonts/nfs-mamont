@@ -3,9 +3,10 @@
 use std::io;
 use std::io::Write;
 
+use nfs_mamont_protocol::v3::lookup;
+
 use crate::serializer::files::{file_attr, file_handle};
 use crate::serializer::option;
-use nfs_mamont_protocol::v3::lookup;
 
 /// Serializes [`lookup::Success`] (LOOKUP3resok body) into XDR.
 pub fn result_ok(dest: &mut impl Write, arg: lookup::Success) -> io::Result<()> {

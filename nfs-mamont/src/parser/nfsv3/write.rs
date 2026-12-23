@@ -2,11 +2,12 @@
 
 use std::io::Read;
 
+use nfs_mamont_protocol::v3::write;
+use nfs_mamont_protocol::v3::write::StableHow;
+
 use crate::parser::nfsv3::file;
 use crate::parser::primitive::{u32, u64, variant};
 use crate::parser::Result;
-use nfs_mamont_protocol::v3::write;
-use nfs_mamont_protocol::v3::write::StableHow;
 
 /// Parses the arguments for an NFSv3 `WRITE` operation from the provided `Read` source.
 /// Function returns either `parser::Error` or `write::ArgPartial`.

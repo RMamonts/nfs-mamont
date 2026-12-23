@@ -3,9 +3,10 @@
 use std::io;
 use std::io::Write;
 
+use nfs_mamont_protocol::v3::fs_stat;
+
 use crate::serializer::files::file_attr;
 use crate::serializer::{option, u32, u64};
-use nfs_mamont_protocol::v3::fs_stat;
 
 /// Serializes [`fs_stat::Success`] (FSSTAT3resok body) into XDR.
 pub fn result_ok(dest: &mut impl Write, arg: fs_stat::Success) -> io::Result<()> {
