@@ -42,6 +42,9 @@ jobs:
       - name: Check nfs-mamont on its own
         run: cargo check -p nfs-mamont --all-targets --locked
 
+      - name: Check nfs-mamont-protocol on its own
+        run: cargo check -p nfs-mamont-protocol --all-targets --locked
+
       - name: Check drr-channel on its own
         run: cargo check -p drr-channel --all-targets --locked
 
