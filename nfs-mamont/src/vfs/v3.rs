@@ -6,6 +6,7 @@
 //!
 //! Future NFS protocol versions will get their own modules next to this one.
 
+use nfs_mamont_protocol::v3;
 use nfs_mamont_protocol::v3::types::{
     access, commit, create, fs_info, fs_stat, get_attr, link, lookup, mk_dir, mk_node, path_conf,
     read, read_dir, read_dir_plus, read_link, remove, rename, rm_dir, set_attr, symlink, write,
@@ -163,132 +164,29 @@ pub trait Vfs<B: Buffer> {
 /// Wrapper for all supported NFSv3 procedure result types coming from [`Vfs`].
 pub enum NfsRes<B: Buffer> {
     Null,
-    GetAttr(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::get_attr::Success,
-            nfs_mamont_protocol::v3::types::get_attr::Fail,
-        >,
-    ),
-    SetAttr(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::set_attr::Success,
-            nfs_mamont_protocol::v3::types::set_attr::Fail,
-        >,
-    ),
-    LookUp(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::lookup::Success,
-            nfs_mamont_protocol::v3::types::lookup::Fail,
-        >,
-    ),
-    Access(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::access::Success,
-            nfs_mamont_protocol::v3::types::access::Fail,
-        >,
-    ),
-    ReadLink(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::read_link::Success,
-            nfs_mamont_protocol::v3::types::read_link::Fail,
-        >,
-    ),
-    Read(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::read::Success<B>,
-            nfs_mamont_protocol::v3::types::read::Fail,
-        >,
-    ),
-    Write(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::write::Success,
-            nfs_mamont_protocol::v3::types::write::Fail,
-        >,
-    ),
-    Create(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::create::Success,
-            nfs_mamont_protocol::v3::types::create::Fail,
-        >,
-    ),
-    MkDir(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::mk_dir::Success,
-            nfs_mamont_protocol::v3::types::mk_dir::Fail,
-        >,
-    ),
-    SymLink(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::symlink::Success,
-            nfs_mamont_protocol::v3::types::symlink::Fail,
-        >,
-    ),
-    MkNod(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::mk_node::Success,
-            nfs_mamont_protocol::v3::types::mk_node::Fail,
-        >,
-    ),
-    Remove(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::remove::Success,
-            nfs_mamont_protocol::v3::types::remove::Fail,
-        >,
-    ),
-    RmDir(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::rm_dir::Success,
-            nfs_mamont_protocol::v3::types::rm_dir::Fail,
-        >,
-    ),
-    Rename(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::rename::Success,
-            nfs_mamont_protocol::v3::types::rename::Fail,
-        >,
-    ),
-    Link(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::link::Success,
-            nfs_mamont_protocol::v3::types::link::Fail,
-        >,
-    ),
-    ReadDir(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::read_dir::Success,
-            nfs_mamont_protocol::v3::types::read_dir::Fail,
-        >,
-    ),
+    GetAttr(std::result::Result<v3::types::get_attr::Success, v3::types::get_attr::Fail>),
+    SetAttr(std::result::Result<v3::types::set_attr::Success, v3::types::set_attr::Fail>),
+    LookUp(std::result::Result<v3::types::lookup::Success, v3::types::lookup::Fail>),
+    Access(std::result::Result<v3::types::access::Success, v3::types::access::Fail>),
+    ReadLink(std::result::Result<v3::types::read_link::Success, v3::types::read_link::Fail>),
+    Read(std::result::Result<v3::types::read::Success<B>, v3::types::read::Fail>),
+    Write(std::result::Result<v3::types::write::Success, v3::types::write::Fail>),
+    Create(std::result::Result<v3::types::create::Success, v3::types::create::Fail>),
+    MkDir(std::result::Result<v3::types::mk_dir::Success, v3::types::mk_dir::Fail>),
+    SymLink(std::result::Result<v3::types::symlink::Success, v3::types::symlink::Fail>),
+    MkNod(std::result::Result<v3::types::mk_node::Success, v3::types::mk_node::Fail>),
+    Remove(std::result::Result<v3::types::remove::Success, v3::types::remove::Fail>),
+    RmDir(std::result::Result<v3::types::rm_dir::Success, v3::types::rm_dir::Fail>),
+    Rename(std::result::Result<v3::types::rename::Success, v3::types::rename::Fail>),
+    Link(std::result::Result<v3::types::link::Success, v3::types::link::Fail>),
+    ReadDir(std::result::Result<v3::types::read_dir::Success, v3::types::read_dir::Fail>),
     ReadDirPlus(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::read_dir_plus::Success,
-            nfs_mamont_protocol::v3::types::read_dir_plus::Fail,
-        >,
+        std::result::Result<v3::types::read_dir_plus::Success, v3::types::read_dir_plus::Fail>,
     ),
-    FsStat(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::fs_stat::Success,
-            nfs_mamont_protocol::v3::types::fs_stat::Fail,
-        >,
-    ),
-    FsInfo(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::fs_info::Success,
-            nfs_mamont_protocol::v3::types::fs_info::Fail,
-        >,
-    ),
-    PathConf(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::path_conf::Success,
-            nfs_mamont_protocol::v3::types::path_conf::Fail,
-        >,
-    ),
-    Commit(
-        std::result::Result<
-            nfs_mamont_protocol::v3::types::commit::Success,
-            nfs_mamont_protocol::v3::types::commit::Fail,
-        >,
-    ),
+    FsStat(std::result::Result<v3::types::fs_stat::Success, v3::types::fs_stat::Fail>),
+    FsInfo(std::result::Result<v3::types::fs_info::Success, v3::types::fs_info::Fail>),
+    PathConf(std::result::Result<v3::types::path_conf::Success, v3::types::path_conf::Fail>),
+    Commit(std::result::Result<v3::types::commit::Success, v3::types::commit::Fail>),
 }
 
 impl<B: Buffer> NfsRes<B> {
