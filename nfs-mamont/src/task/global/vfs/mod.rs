@@ -8,6 +8,7 @@ use tracing::{error, warn};
 use drr_channel::{Cost, Receiver};
 
 use nfs_mamont_protocol::file::BackendId;
+use nfs_mamont_protocol::v3;
 use nfs_mamont_protocol::Buffer;
 use nfs_mamont_protocol::{Error, WccData};
 
@@ -110,123 +111,68 @@ fn failed_response<B: Buffer>(proc: &NfsArguments<B>, error: Error) -> NfsRes<B>
 
     match proc {
         NfsArguments::Null => NfsRes::Null,
-        NfsArguments::GetAttr(_) => {
-            NfsRes::GetAttr(Err(nfs_mamont_protocol::v3::types::get_attr::Fail { error }))
-        }
+        NfsArguments::GetAttr(_) => NfsRes::GetAttr(Err(v3::types::get_attr::Fail { error })),
         NfsArguments::SetAttr(_) => {
-            NfsRes::SetAttr(Err(nfs_mamont_protocol::v3::types::set_attr::Fail {
-                error,
-                wcc_data: wcc_data(),
-            }))
+            NfsRes::SetAttr(Err(v3::types::set_attr::Fail { error, wcc_data: wcc_data() }))
         }
         NfsArguments::LookUp(_) => {
-            NfsRes::LookUp(Err(nfs_mamont_protocol::v3::types::lookup::Fail {
-                error,
-                dir_attr: None,
-            }))
+            NfsRes::LookUp(Err(v3::types::lookup::Fail { error, dir_attr: None }))
         }
         NfsArguments::Access(_) => {
-            NfsRes::Access(Err(nfs_mamont_protocol::v3::types::access::Fail {
-                error,
-                object_attr: None,
-            }))
+            NfsRes::Access(Err(v3::types::access::Fail { error, object_attr: None }))
         }
         NfsArguments::ReadLink(_) => {
-            NfsRes::ReadLink(Err(nfs_mamont_protocol::v3::types::read_link::Fail {
-                error,
-                symlink_attr: None,
-            }))
+            NfsRes::ReadLink(Err(v3::types::read_link::Fail { error, symlink_attr: None }))
         }
         NfsArguments::Read(..) => {
-            NfsRes::Read(Err(nfs_mamont_protocol::v3::types::read::Fail { error, file_attr: None }))
+            NfsRes::Read(Err(v3::types::read::Fail { error, file_attr: None }))
         }
-        NfsArguments::Write(_) => NfsRes::Write(Err(nfs_mamont_protocol::v3::types::write::Fail {
-            error,
-            wcc_data: wcc_data(),
-        })),
+        NfsArguments::Write(_) => {
+            NfsRes::Write(Err(v3::types::write::Fail { error, wcc_data: wcc_data() }))
+        }
         NfsArguments::Create(_) => {
-            NfsRes::Create(Err(nfs_mamont_protocol::v3::types::create::Fail {
-                error,
-                wcc_data: wcc_data(),
-            }))
+            NfsRes::Create(Err(v3::types::create::Fail { error, wcc_data: wcc_data() }))
         }
         NfsArguments::MkDir(_) => {
-            NfsRes::MkDir(Err(nfs_mamont_protocol::v3::types::mk_dir::Fail {
-                error,
-                dir_wcc: wcc_data(),
-            }))
+            NfsRes::MkDir(Err(v3::types::mk_dir::Fail { error, dir_wcc: wcc_data() }))
         }
         NfsArguments::SymLink(_) => {
-            NfsRes::SymLink(Err(nfs_mamont_protocol::v3::types::symlink::Fail {
-                error,
-                dir_wcc: wcc_data(),
-            }))
+            NfsRes::SymLink(Err(v3::types::symlink::Fail { error, dir_wcc: wcc_data() }))
         }
         NfsArguments::MkNod(_) => {
-            NfsRes::MkNod(Err(nfs_mamont_protocol::v3::types::mk_node::Fail {
-                error,
-                dir_wcc: wcc_data(),
-            }))
+            NfsRes::MkNod(Err(v3::types::mk_node::Fail { error, dir_wcc: wcc_data() }))
         }
         NfsArguments::Remove(_) => {
-            NfsRes::Remove(Err(nfs_mamont_protocol::v3::types::remove::Fail {
-                error,
-                dir_wcc: wcc_data(),
-            }))
+            NfsRes::Remove(Err(v3::types::remove::Fail { error, dir_wcc: wcc_data() }))
         }
         NfsArguments::RmDir(_) => {
-            NfsRes::RmDir(Err(nfs_mamont_protocol::v3::types::rm_dir::Fail {
-                error,
-                dir_wcc: wcc_data(),
-            }))
+            NfsRes::RmDir(Err(v3::types::rm_dir::Fail { error, dir_wcc: wcc_data() }))
         }
-        NfsArguments::Rename(_) => {
-            NfsRes::Rename(Err(nfs_mamont_protocol::v3::types::rename::Fail {
-                error,
-                from_dir_wcc: wcc_data(),
-                to_dir_wcc: wcc_data(),
-            }))
-        }
-        NfsArguments::Link(_) => NfsRes::Link(Err(nfs_mamont_protocol::v3::types::link::Fail {
+        NfsArguments::Rename(_) => NfsRes::Rename(Err(v3::types::rename::Fail {
             error,
-            file_attr: None,
-            dir_wcc: wcc_data(),
+            from_dir_wcc: wcc_data(),
+            to_dir_wcc: wcc_data(),
         })),
+        NfsArguments::Link(_) => {
+            NfsRes::Link(Err(v3::types::link::Fail { error, file_attr: None, dir_wcc: wcc_data() }))
+        }
         NfsArguments::ReadDir(_) => {
-            NfsRes::ReadDir(Err(nfs_mamont_protocol::v3::types::read_dir::Fail {
-                error,
-                dir_attr: None,
-            }))
+            NfsRes::ReadDir(Err(v3::types::read_dir::Fail { error, dir_attr: None }))
         }
         NfsArguments::ReadDirPlus(_) => {
-            NfsRes::ReadDirPlus(Err(nfs_mamont_protocol::v3::types::read_dir_plus::Fail {
-                error,
-                dir_attr: None,
-            }))
+            NfsRes::ReadDirPlus(Err(v3::types::read_dir_plus::Fail { error, dir_attr: None }))
         }
         NfsArguments::FsStat(_) => {
-            NfsRes::FsStat(Err(nfs_mamont_protocol::v3::types::fs_stat::Fail {
-                error,
-                root_attr: None,
-            }))
+            NfsRes::FsStat(Err(v3::types::fs_stat::Fail { error, root_attr: None }))
         }
         NfsArguments::FsInfo(_) => {
-            NfsRes::FsInfo(Err(nfs_mamont_protocol::v3::types::fs_info::Fail {
-                error,
-                root_attr: None,
-            }))
+            NfsRes::FsInfo(Err(v3::types::fs_info::Fail { error, root_attr: None }))
         }
         NfsArguments::PathConf(_) => {
-            NfsRes::PathConf(Err(nfs_mamont_protocol::v3::types::path_conf::Fail {
-                error,
-                file_attr: None,
-            }))
+            NfsRes::PathConf(Err(v3::types::path_conf::Fail { error, file_attr: None }))
         }
         NfsArguments::Commit(_) => {
-            NfsRes::Commit(Err(nfs_mamont_protocol::v3::types::commit::Fail {
-                error,
-                file_wcc: wcc_data(),
-            }))
+            NfsRes::Commit(Err(v3::types::commit::Fail { error, file_wcc: wcc_data() }))
         }
     }
 }

@@ -2,8 +2,8 @@
 use std::io::Read;
 
 use nfs_mamont_protocol::v3::consts::NFS3_CREATEVERFSIZE;
-use nfs_mamont_protocol::v3::types::create;
 use nfs_mamont_protocol::v3::types::create::{HowMode, Verifier};
+use nfs_mamont_protocol::v3::types::{create, dir_op};
 
 use crate::parser::nfsv3::file;
 use crate::parser::nfsv3::file::file_name;
@@ -25,10 +25,7 @@ pub fn how(src: &mut impl Read) -> Result<create::How> {
 /// Parses the arguments for an NFSv3 `CREATE` operation from the provided `Read` source.
 pub fn args(src: &mut impl Read) -> Result<create::Args> {
     Ok(create::Args {
-        object: nfs_mamont_protocol::v3::types::dir_op::DirOpArgs {
-            dir: file::handle(src)?,
-            name: file_name(src)?,
-        },
+        object: dir_op::DirOpArgs { dir: file::handle(src)?, name: file_name(src)? },
         how: how(src)?,
     })
 }

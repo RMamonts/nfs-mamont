@@ -1,8 +1,8 @@
 //! Implements parsing for [`mk_node::Args`] structure.
 use std::io::Read;
 
-use nfs_mamont_protocol::v3::types::mk_node;
 use nfs_mamont_protocol::v3::types::mk_node::What;
+use nfs_mamont_protocol::v3::types::{dir_op, mk_node};
 use nfs_mamont_protocol::Type;
 
 use crate::parser::nfsv3::file;
@@ -27,10 +27,7 @@ pub fn what(src: &mut impl Read) -> Result<mk_node::What> {
 /// Parses the arguments for an NFSv3 `MKNOD` operation from the provided `Read` source.
 pub fn args(src: &mut impl Read) -> Result<mk_node::Args> {
     Ok(mk_node::Args {
-        object: nfs_mamont_protocol::v3::types::dir_op::DirOpArgs {
-            dir: file::handle(src)?,
-            name: file_name(src)?,
-        },
+        object: dir_op::DirOpArgs { dir: file::handle(src)?, name: file_name(src)? },
         what: what(src)?,
     })
 }

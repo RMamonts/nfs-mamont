@@ -2,7 +2,7 @@
 
 use std::io::Read;
 
-use nfs_mamont_protocol::v3::types::link;
+use nfs_mamont_protocol::v3::types::{dir_op, link};
 
 use crate::parser::nfsv3::file;
 use crate::parser::nfsv3::file::file_name;
@@ -12,9 +12,6 @@ use crate::parser::Result;
 pub fn args(src: &mut impl Read) -> Result<link::Args> {
     Ok(link::Args {
         file: file::handle(src)?,
-        link: nfs_mamont_protocol::v3::types::dir_op::DirOpArgs {
-            dir: file::handle(src)?,
-            name: file_name(src)?,
-        },
+        link: dir_op::DirOpArgs { dir: file::handle(src)?, name: file_name(src)? },
     })
 }
