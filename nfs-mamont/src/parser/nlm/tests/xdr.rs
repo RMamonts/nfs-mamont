@@ -6,8 +6,8 @@ use std::io::Write;
 
 use byteorder::{BigEndian, WriteBytesExt};
 
-use crate::consts::nfsv3::NFS3_FHSIZE;
 use crate::serializer;
+use nfs_mamont_protocol::consts::nfsv3::NFS3_FHSIZE;
 
 pub fn string(s: &str) -> Vec<u8> {
     let mut buf = Vec::new();

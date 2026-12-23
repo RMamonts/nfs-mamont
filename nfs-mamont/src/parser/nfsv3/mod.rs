@@ -1,4 +1,4 @@
-//! Implements [`crate::vfs`] interfaces arguments parsing.
+//! Implements [`nfs_mamont_protocol::v3`] arguments parsing.
 
 pub mod access;
 pub mod commit;

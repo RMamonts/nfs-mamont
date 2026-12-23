@@ -1,7 +1,7 @@
 use std::io::Cursor;
 
 use crate::parser::nfsv3::mk_dir::args;
-use crate::vfs::set_attr;
+use nfs_mamont_protocol::v3::set_attr;
 
 #[test]
 fn test_mkdir() {

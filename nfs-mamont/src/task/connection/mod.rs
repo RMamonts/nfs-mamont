@@ -20,12 +20,12 @@ use crate::context::ServerContext;
 use crate::limits::admission::Pass;
 use crate::limits::budget::InFlightReply;
 use crate::limits::connection::ConnectionLimits;
-use crate::protocol::Buffer;
 use crate::task::connection::read::CommandSenders;
 use crate::task::global::mount::MountCommand;
 use crate::task::global::nlm::nlm_task::NlmCommand;
 use crate::task::global::vfs::VfsSender;
-use crate::vfs::Vfs;
+use crate::vfs::v3::Vfs;
+use nfs_mamont_protocol::Buffer;
 
 mod read;
 #[cfg(test)]

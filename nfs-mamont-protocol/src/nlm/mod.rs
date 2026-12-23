@@ -1,0 +1,122 @@
+//! NLMv4 (Network Lock Manager, version 4) wire types.
+//!
+//! This module contains the on-wire data model for the NLMv4 protocol:
+//! status codes ([`Nlm4Stats`]), the opaque lock owner handle
+//! ([`OpaqueHandle`]), the caller name ([`Name`]) and the procedure
+//! argument/result structures ([`procedures`]). The service traits
+//! live in the `nfs-mamont` crate's `nlm` module and consume these
+//! types directly.
+
+pub mod cookie;
+pub mod holder;
+pub mod lock;
+pub mod procedures;
+pub mod share;
+
+use std::io;
+
+use num_derive::{FromPrimitive, ToPrimitive};
+
+use crate::consts::nlm::{LM_MAXSTRLEN, OPAQUE_HANDLE_SIZE};
+
+/// `Nlm4Stats` indicates the success or failure of a call.
+#[repr(u32)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, ToPrimitive, FromPrimitive)]
+pub enum Nlm4Stats {
+    /// The call was successfully completed, and the lock was set.
+    Granted = 0,
+    /// For attempts to set a lock.
+    /// If the client retries the call later, it may succeed.
+    Denied = 1,
+    /// The call failed because the server could not allocate the necessary resources.
+    DeniedNolocks = 2,
+    /// The request is queued.
+    /// The server will issue an `NLMPROC4_GRANTED` callback
+    /// to the client when the lock is granted.
+    Blocked = 3,
+    /// The call failed because the server is reestablishing old
+    /// locks after a reboot and is not yet ready to resume normal service.
+    DeniedGracePeriod = 4,
+    /// The request could not be granted and blocking would cause a deadlock.
+    Deadlock = 5,
+    /// The call failed because the remote file system is read-only.
+    Rofs = 6,
+    /// The call failed because it uses an invalid file handle.
+    /// This can happen if the file has been removed
+    /// or if access to the file has been revoked on the server.
+    StaleFh = 7,
+    /// The call failed because it specified a length or offset
+    /// that exceeds the range supported by the server.
+    Fbig = 8,
+    /// The call failed for some reason not already listed.
+    /// The client should take this status as a strong hint not to retry the request.
+    Failed = 9,
+}
+
+/// The unique identifier of the lock owner.
+#[derive(Clone, PartialEq)]
+pub struct OpaqueHandle(Vec<u8>);
+
+impl OpaqueHandle {
+    /// Creates a new opaque lock owner identifier.
+    #[inline]
+    pub fn new(inner: Vec<u8>) -> io::Result<Self> {
+        if inner.len() > OPAQUE_HANDLE_SIZE {
+            return Err(io::Error::new(io::ErrorKind::InvalidInput, "opaque handle too long"));
+        }
+        Ok(OpaqueHandle(inner))
+    }
+
+    /// Returns the underlying bytes of the opaque handle.
+    #[inline]
+    pub fn as_bytes(&self) -> &[u8] {
+        &self.0
+    }
+}
+
+#[derive(Debug, PartialEq, Clone)]
+pub struct Name(String);
+
+impl Name {
+    /// Creates a new [`Name`] after validating its length.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if `name.len() > LM_MAXSTRLEN` or if `name` is empty.
+    pub fn new(name: String) -> io::Result<Self> {
+        if name.len() > LM_MAXSTRLEN {
+            return Err(io::Error::new(io::ErrorKind::InvalidInput, "name too long"));
+        }
+        if name.is_empty() {
+            return Err(io::Error::new(io::ErrorKind::InvalidInput, "name is empty"));
+        }
+        Ok(Name(name))
+    }
+
+    /// Consumes the wrapper and returns the inner [`String`].
+    #[inline]
+    pub fn into_inner(self) -> String {
+        self.0
+    }
+
+    /// Returns the inner name as a string slice.
+    #[inline]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::consts::nlm::OPAQUE_HANDLE_SIZE;
+
+    use super::OpaqueHandle;
+
+    #[test]
+    fn opaque_handle_bytes() {
+        let bytes = [0x01; OPAQUE_HANDLE_SIZE].to_vec();
+        let verifier = bytes.clone();
+        let oh = OpaqueHandle::new(bytes).unwrap();
+        assert_eq!(oh.as_bytes(), verifier.as_slice());
+    }
+}

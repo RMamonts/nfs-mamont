@@ -1,9 +1,9 @@
 use std::io::Cursor;
 
 use super::xdr;
-use crate::consts::nfsv3::NFS3_FHSIZE;
-use crate::nlm::Name;
 use crate::parser::nlm::test::test;
+use nfs_mamont_protocol::consts::nfsv3::NFS3_FHSIZE;
+use nfs_mamont_protocol::nlm::Name;
 
 #[test]
 fn test_test() {

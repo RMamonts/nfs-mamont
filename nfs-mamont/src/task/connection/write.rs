@@ -7,9 +7,10 @@ use tracing::{error, warn};
 
 use crate::connection_id::ConnectionId;
 use crate::limits::budget::InFlightReply;
-use crate::protocol::Buffer;
-use crate::rpc::{AuthFlavor, OpaqueAuth};
+use crate::rpc::OpaqueAuth;
 use crate::serializer;
+use nfs_mamont_protocol::rpc::AuthFlavor;
+use nfs_mamont_protocol::Buffer;
 
 /// Writes [`super::super::global::vfs::VfsTask`] responses to a network connection.
 pub struct WriteTask<B: Buffer> {

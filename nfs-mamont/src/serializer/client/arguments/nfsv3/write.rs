@@ -1,10 +1,10 @@
 use std::io;
 use std::io::{Result, Write};
 
-use crate::protocol::Buffer;
 use crate::serializer::files::file_handle;
 use crate::serializer::{padding, u32, u64, usize_as_u32, variant};
-use crate::vfs::write::Args;
+use nfs_mamont_protocol::v3::write::Args;
+use nfs_mamont_protocol::Buffer;
 
 /// Serializes buffer data.
 ///

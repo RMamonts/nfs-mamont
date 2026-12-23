@@ -1,10 +1,10 @@
 use std::io;
 use std::io::Write;
 
-use crate::mount::mnt;
-use crate::rpc::AuthFlavor;
 use crate::serializer::files::file_handle;
 use crate::serializer::{usize_as_u32, variant};
+use nfs_mamont_protocol::mount::mnt;
+use nfs_mamont_protocol::rpc::AuthFlavor;
 
 /// Serializes [`AuthFlavor`] as the XDR `mountres3_ok` body.
 pub fn auth_flavor_vec(dest: &mut impl Write, vec: Vec<AuthFlavor>) -> io::Result<()> {

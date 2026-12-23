@@ -5,16 +5,16 @@ use std::time::Duration;
 use crate::allocator::Allocator;
 use crate::backend::BackendRegistry;
 use crate::limits::{self, Limits};
-use crate::protocol::Buffer;
 use crate::vfs;
-use crate::vfs::file::BackendId;
+use nfs_mamont_protocol::file::BackendId;
+use nfs_mamont_protocol::Buffer;
 
 /// Shared server resources: buffer allocator, backends and limits.
 ///
 /// Construct once at startup and share across connection handlers. The context is
 /// created **without** backends: they are attached at runtime with [`Self::add_backend`]
 /// and detached with [`Self::remove_backend`]. Procedures whose file handle points at a
-/// backend that is not attached fail with [`vfs::Error::StaleFile`].
+/// backend that is not attached fail with [`nfs_mamont_protocol::Error::StaleFile`].
 ///
 /// The `with_*` methods set the [`Limits`] that keep clients from taking more of the
 /// server than their share.
@@ -25,8 +25,9 @@ use crate::vfs::file::BackendId;
 /// use std::num::NonZeroUsize;
 /// use std::sync::Arc;
 ///
-/// use nfs_mamont::vfs::Vfs;
-/// use nfs_mamont::{Allocator, Buffer, ServerContext};
+/// use nfs_mamont::{Allocator, ServerContext};
+/// use nfs_mamont::vfs::v3::Vfs;
+/// use nfs_mamont_protocol::Buffer;
 ///
 /// fn attach_and_detach<A, B, V>(allocator: Arc<A>, fs: Arc<V>) -> Option<Arc<V>>
 /// where
@@ -48,7 +49,7 @@ pub struct ServerContext<A, V, B>
 where
     A: Allocator<Buffer = B> + Send + Sync + 'static,
     B: Buffer + 'static,
-    V: vfs::Vfs<B> + Send + Sync + 'static,
+    V: vfs::v3::Vfs<B> + Send + Sync + 'static,
 {
     /// Allocator backing all user-data buffers: READ output buffers and WRITE
     /// payload buffers are served from this single pool.
@@ -63,7 +64,7 @@ impl<A, V, B> ServerContext<A, V, B>
 where
     A: Allocator<Buffer = B> + Send + Sync + 'static,
     B: Buffer + 'static,
-    V: vfs::Vfs<B> + Send + Sync + 'static,
+    V: vfs::v3::Vfs<B> + Send + Sync + 'static,
 {
     /// Creates a context with the given allocator and no backends attached.
     ///
@@ -186,7 +187,7 @@ where
         self.backends.remove(id)
     }
 
-    /// Returns a clone of the [`vfs::Vfs`] backend registered under `id`, if any.
+    /// Returns a clone of the [`vfs::v3::Vfs`] backend registered under `id`, if any.
     #[inline]
     pub fn get_backend(&self, id: BackendId) -> Option<Arc<V>> {
         self.backends.get(id)
@@ -212,7 +213,7 @@ impl<A, V, B> Clone for ServerContext<A, V, B>
 where
     A: Allocator<Buffer = B> + Send + Sync + 'static,
     B: Buffer + 'static,
-    V: vfs::Vfs<B> + Send + Sync + 'static,
+    V: vfs::v3::Vfs<B> + Send + Sync + 'static,
 {
     /// Clones the shared view of the same context: the allocator and the backends are
     /// shared, the limits are copied.

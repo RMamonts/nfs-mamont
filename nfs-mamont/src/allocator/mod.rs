@@ -1,12 +1,12 @@
 //! Defines [`Allocator`] interface used to bound allocation of buffers
 //! for user data transmission inside NFS-Mamont implementation.
 //!
-//! The buffer contract itself lives in [`crate::protocol::Buffer`].
+//! The buffer contract itself lives in [`nfs_mamont_protocol::Buffer`].
 
 use std::future::Future;
 use std::num::NonZeroUsize;
 
-use crate::protocol::Buffer;
+use nfs_mamont_protocol::Buffer;
 
 /// Allocates buffers for user data transmission inside NFS-Mamont implementation.
 pub trait Allocator {

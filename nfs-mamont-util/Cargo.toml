@@ -18,7 +18,8 @@ mlock = ["dep:libc"]
 
 [dependencies]
 # Internal crates
-nfs-mamont.workspace = true
+nfs-mamont = { workspace = true }
+nfs-mamont-protocol = { workspace = true }
 
 # External dependencies
 crossbeam-queue.workspace = true

@@ -1,11 +1,11 @@
 //! Implements parsing for [`Nlm4LockArgs`] structure.
 use std::io::Read;
 
-use crate::nlm::cookie::Cookie;
-use crate::nlm::procedures::lock::Nlm4LockArgs;
 use crate::parser::nlm::parse_lock;
 use crate::parser::primitive::{bool, u32, u64};
 use crate::parser::Result;
+use nfs_mamont_protocol::nlm::cookie::Cookie;
+use nfs_mamont_protocol::nlm::procedures::lock::Nlm4LockArgs;
 
 /// Parses the arguments for an NLMv4 `LOCK` operation from the provided `Read` source.
 pub fn lock(src: &mut impl Read) -> Result<Nlm4LockArgs> {

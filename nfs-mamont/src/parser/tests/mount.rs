@@ -1,10 +1,10 @@
 use std::io::Cursor;
 
-use crate::consts::mount::MOUNT_DIRPATH_LEN;
-use crate::mount::{mnt, umnt};
 use crate::parser::mount::mnt::mount;
 use crate::parser::mount::umnt::unmount;
-use crate::vfs::file;
+use nfs_mamont_protocol::consts::mount::MOUNT_DIRPATH_LEN;
+use nfs_mamont_protocol::file;
+use nfs_mamont_protocol::mount::{mnt, umnt};
 
 #[test]
 fn test_mount_basic() {

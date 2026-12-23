@@ -1,13 +1,13 @@
-//! Implements [`crate::vfs::file`] structures parsing
+//! Implements [`nfs_mamont_protocol::file`] structures parsing
 
 use std::io::Read;
 
-use crate::consts::nfsv3::NFS3_FHSIZE;
 use crate::parser::primitive::{array, string_max_size, u32, u32_as_usize, u64, variant};
 use crate::parser::{Error, Result};
-use crate::vfs;
-use crate::vfs::file::{Name, Path};
-use crate::vfs::{file, MAX_PATH_LEN};
+use nfs_mamont_protocol as protocol;
+use nfs_mamont_protocol::consts::nfsv3::NFS3_FHSIZE;
+use nfs_mamont_protocol::file::{Name, Path};
+use nfs_mamont_protocol::{file, Attr, Device, Time, Type, WccAttr, MAX_PATH_LEN};
 
 /// Parses a [`file::Handle`] from the provided `Read` source.
 pub fn handle(src: &mut impl Read) -> Result<file::Handle> {
@@ -18,15 +18,15 @@ pub fn handle(src: &mut impl Read) -> Result<file::Handle> {
     Ok(file::Handle::from_bytes(array))
 }
 
-/// Parses a [`file::Type`] from the provided `Read` source.
-pub fn r#type(src: &mut impl Read) -> Result<file::Type> {
-    variant::<file::Type>(src)
+/// Parses a [`Type`] from the provided `Read` source.
+pub fn r#type(src: &mut impl Read) -> Result<Type> {
+    variant::<Type>(src)
 }
 
-/// Parses a [`file::Attr`] structure from the provided `Read` source.
+/// Parses a [`Attr`] structure from the provided `Read` source.
 #[allow(dead_code)]
-pub fn attr(src: &mut impl Read) -> Result<file::Attr> {
-    Ok(file::Attr {
+pub fn attr(src: &mut impl Read) -> Result<Attr> {
+    Ok(Attr {
         file_type: r#type(src)?,
         mode: u32(src)?,
         nlink: u32(src)?,
@@ -43,25 +43,25 @@ pub fn attr(src: &mut impl Read) -> Result<file::Attr> {
     })
 }
 
-/// Parses a [`file::Time`] structure from the provided `Read` source.
-pub fn time(src: &mut impl Read) -> Result<file::Time> {
-    Ok(file::Time { seconds: u32(src)?, nanos: u32(src)? })
+/// Parses a [`Time`] structure from the provided `Read` source.
+pub fn time(src: &mut impl Read) -> Result<Time> {
+    Ok(Time { seconds: u32(src)?, nanos: u32(src)? })
 }
 
-/// Parses a [`file::Device`] structure from the provided `Read` source.
-pub fn device(src: &mut impl Read) -> Result<file::Device> {
-    Ok(file::Device { major: u32(src)?, minor: u32(src)? })
+/// Parses a [`Device`] structure from the provided `Read` source.
+pub fn device(src: &mut impl Read) -> Result<Device> {
+    Ok(Device { major: u32(src)?, minor: u32(src)? })
 }
 
-/// Parses a [`file::WccAttr`] structure from the provided `Read` source.
+/// Parses a [`WccAttr`] structure from the provided `Read` source.
 #[allow(dead_code)]
-pub fn wcc_attr(src: &mut impl Read) -> Result<file::WccAttr> {
-    Ok(file::WccAttr { size: u64(src)?, mtime: time(src)?, ctime: time(src)? })
+pub fn wcc_attr(src: &mut impl Read) -> Result<WccAttr> {
+    Ok(WccAttr { size: u64(src)?, mtime: time(src)?, ctime: time(src)? })
 }
 
 /// Parses a [`file::Name`] structure from the provided `Read` source.
 pub fn file_name(src: &mut impl Read) -> Result<file::Name> {
-    Name::new(string_max_size(src, vfs::MAX_NAME_LEN)?).map_err(|_| Error::FormatMismatch)
+    Name::new(string_max_size(src, protocol::MAX_NAME_LEN)?).map_err(|_| Error::FormatMismatch)
 }
 
 /// Parses a [`file::Path`] structure from the provided `Read` source.

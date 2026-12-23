@@ -65,7 +65,10 @@ fn find_conflict_returns_holder_with_correct_fields() {
     let holder = reg.find_conflict(&fill_fh(FH_DEFAULT), &other_request()).unwrap();
     assert!(holder.exclusive);
     assert_eq!(holder.system_identifier, 42);
-    assert_eq!(holder.opaque_handle.as_bytes(), &[7; nfs_mamont::consts::nlm::OPAQUE_HANDLE_SIZE]);
+    assert_eq!(
+        holder.opaque_handle.as_bytes(),
+        &[7; nfs_mamont_protocol::consts::nlm::OPAQUE_HANDLE_SIZE]
+    );
     assert_eq!(holder.lock_offset, 10);
     assert_eq!(holder.lock_length, 20);
 }

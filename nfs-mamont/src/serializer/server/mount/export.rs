@@ -1,10 +1,10 @@
 use std::io;
 use std::io::Write;
 
-use crate::consts::mount::MOUNT_HOST_NAME_LEN;
-use crate::mount::{self, export};
 use crate::serializer::files::file_path;
 use crate::serializer::{bool, string_max_size};
+use nfs_mamont_protocol::consts::mount::MOUNT_HOST_NAME_LEN;
+use nfs_mamont_protocol::mount::{self, export};
 
 /// Serializes [`mount::ExportEntry`] as an XDR `groupnode` linked list node.
 pub fn export_entry(dest: &mut impl Write, arg: mount::ExportEntry) -> io::Result<()> {

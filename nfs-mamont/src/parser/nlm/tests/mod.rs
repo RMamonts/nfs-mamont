@@ -6,9 +6,9 @@ mod xdr;
 
 use std::io::Cursor;
 
-use crate::consts::nfsv3::NFS3_FHSIZE;
-use crate::nlm::Name;
 use crate::parser::Error;
+use nfs_mamont_protocol::consts::nfsv3::NFS3_FHSIZE;
+use nfs_mamont_protocol::nlm::Name;
 
 use super::{opaque_handle, parse_lock};
 

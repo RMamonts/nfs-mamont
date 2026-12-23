@@ -11,12 +11,12 @@ use tracing::{debug, error};
 use crate::connection_id::ConnectionId;
 use crate::limits::budget::ReplySender;
 use crate::nlm::Nlm;
-use crate::protocol::Buffer;
-use crate::protocol::{ProcReply, ProcResult};
+use crate::reply::{ProcReply, ProcResult};
 use crate::{
     nlm::NlmRes,
     parser::{NlmArgWrapper, NlmArguments},
 };
+use nfs_mamont_protocol::Buffer;
 
 /// The structure that expects NlmTask. Contains arguments and channels for responses and calls.
 pub struct NlmCommand<B: Buffer> {
