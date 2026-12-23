@@ -1,19 +1,4 @@
-//! Protocol-level types shared by the task dispatcher, the XDR codec and the
-//! vfs data path.
-//!
-//! [`ProcResult`] is the tagged union of the top-level results of the RPC
-//! programs this server speaks; [`ProcReply`] wraps it with the transaction id
-//! and the RPC-level error. The dispatcher builds replies, the serializer turns
-//! them into XDR bytes — neither side has to know the other.
-//!
-//! [`Buffer`] is the byte buffer contract the codec and the vfs data path
-//! operate on. Buffers are allocated by [`crate::allocator::Allocator`], so
-//! this module only names their shape, not the allocator itself.
-
-use crate::mount::MountRes;
-use crate::nlm::NlmRes;
-use crate::rpc::Error;
-use crate::vfs::NfsRes;
+//! The byte buffer contract the codec and the vfs data path operate on.
 
 /// Abstract byte buffer used by the codec and the vfs data path.
 ///
@@ -46,17 +31,4 @@ pub trait Buffer: Send + Sync {
     fn empty() -> Self
     where
         Self: Sized;
-}
-
-/// Tagged union of top-level RPC program results supported by this server.
-pub enum ProcResult<B: Buffer> {
-    Nfs3(Box<NfsRes<B>>),
-    Mount(Box<MountRes>),
-    Nlm4(Box<NlmRes>),
-}
-
-/// RPC reply metadata plus a typed result to be serialized.
-pub struct ProcReply<B: Buffer> {
-    pub xid: u32,
-    pub proc_result: Result<ProcResult<B>, Error>,
 }
