@@ -7,7 +7,7 @@ use tracing::{debug, error, warn};
 
 use async_channel::{SendError, Sender};
 
-use crate::allocator::{Allocator, Buffer};
+use crate::allocator::Allocator;
 use crate::connection_id::ConnectionId;
 use crate::limits::connection::{ConnectionLimits, Expiry};
 use crate::mount::MountRes;
@@ -17,6 +17,7 @@ use crate::parser::{
     ArgWrapper, MountArgWrapper, MountArguments, NfsArgWrapper, NfsArguments, NlmArgWrapper,
     NlmArguments, ProcArguments,
 };
+use crate::protocol::Buffer;
 use crate::protocol::{ProcReply, ProcResult};
 use crate::rpc::{Error, ErrorWrapper};
 use crate::task::global::mount::MountCommand;

@@ -26,7 +26,7 @@ use num_traits::FromPrimitive;
 use tokio::io::AsyncRead;
 use tracing::{debug, error, warn};
 
-use crate::allocator::{Allocator, Buffer};
+use crate::allocator::Allocator;
 use crate::consts::mount::{MountProc, MOUNT_PROGRAM, MOUNT_VERSION};
 use crate::consts::nfsv3::{NfsProc, NFS_PROGRAM, NFS_VERSION};
 use crate::consts::nlm::{NlmProc, NLM_PROGRAM, NLM_VERSION};
@@ -47,6 +47,7 @@ use crate::parser::{
     proc_nested_errors, ArgWrapper, MountArguments, NfsArguments, NlmArguments, ProcArguments,
     RpcHeader,
 };
+use crate::protocol::Buffer;
 use crate::rpc;
 use crate::rpc::auth::{AuthStat, Credential};
 use crate::rpc::{AuthFlavor, ErrorWrapper, OpaqueAuth, RpcBody, VersionMismatch};

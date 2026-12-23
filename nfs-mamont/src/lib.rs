@@ -17,10 +17,11 @@ mod server;
 mod task;
 pub mod vfs;
 
-pub use allocator::{Allocator, Buffer};
+pub use allocator::Allocator;
 pub use backend::BackendRegistry;
 pub use context::ServerContext;
 pub use limits::Limits;
+pub use protocol::Buffer;
 pub use rpc::auth;
 pub use rpc::AuthFlavor;
 pub use server::Server;

@@ -2,9 +2,10 @@ use std::num::NonZeroUsize;
 use std::sync::Arc;
 use std::time::Duration;
 
-use crate::allocator::{Allocator, Buffer};
+use crate::allocator::Allocator;
 use crate::backend::BackendRegistry;
 use crate::limits::{self, Limits};
+use crate::protocol::Buffer;
 use crate::vfs;
 use crate::vfs::file::BackendId;
 

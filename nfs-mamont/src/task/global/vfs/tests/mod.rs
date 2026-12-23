@@ -1,5 +1,5 @@
-use crate::allocator::Buffer;
 use crate::parser::NfsArguments;
+use crate::protocol::Buffer;
 use crate::vfs::file::{BackendId, Handle, PAYLOAD_SIZE};
 use crate::vfs::{self, get_attr, link, read, rename, write, DirOpArgs, NfsRes};
 

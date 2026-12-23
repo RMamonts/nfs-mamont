@@ -14,12 +14,13 @@ use tokio::net::TcpStream;
 use tokio::sync::OwnedSemaphorePermit;
 use tracing::error;
 
-use crate::allocator::{Allocator, Buffer};
+use crate::allocator::Allocator;
 use crate::connection_id::ConnectionId;
 use crate::context::ServerContext;
 use crate::limits::admission::Pass;
 use crate::limits::budget::InFlightReply;
 use crate::limits::connection::ConnectionLimits;
+use crate::protocol::Buffer;
 use crate::task::connection::read::CommandSenders;
 use crate::task::global::mount::MountCommand;
 use crate::task::global::nlm::nlm_task::NlmCommand;

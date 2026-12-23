@@ -7,7 +7,7 @@ use tokio::net::TcpListener;
 use tokio::sync::watch;
 use tracing::{info, warn};
 
-use crate::allocator::{Allocator, Buffer};
+use crate::allocator::Allocator;
 use crate::consts::socket::{
     ACCEPT_ERROR_BACKOFF, ACCEPT_ERROR_EBADF, ACCEPT_ERROR_EINVAL, ACCEPT_ERROR_ENOTSOCK,
 };
@@ -15,6 +15,7 @@ use crate::context::ServerContext;
 use crate::limits::admission::Admission;
 use crate::mount::Mount;
 use crate::nlm::Nlm;
+use crate::protocol::Buffer;
 use crate::rpcbind;
 use crate::task::connection;
 use crate::task::global::mount::MountTask;
@@ -228,11 +229,12 @@ mod tests {
     use tokio::time::timeout;
 
     use super::Server;
-    use crate::allocator::{Allocator, Buffer};
+    use crate::allocator::Allocator;
     use crate::connection_id::ConnectionId;
     use crate::context::ServerContext;
     use crate::mount::{dump, export, mnt, umnt, umntall};
     use crate::nlm::procedures::{cancel, lock, test, unlock};
+    use crate::protocol::Buffer;
     use crate::rpc::auth::Credential;
     use crate::vfs::access;
     use crate::vfs::commit;

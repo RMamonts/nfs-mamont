@@ -2,8 +2,8 @@
 
 use num_derive::{FromPrimitive, ToPrimitive};
 
-use crate::allocator::Buffer;
 use crate::consts::nfsv3::NFS3_WRITEVERFSIZE;
+use crate::protocol::Buffer;
 use crate::rpc::auth::Credential;
 use crate::vfs;
 

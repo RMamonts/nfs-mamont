@@ -5,9 +5,9 @@ use tokio::task::JoinHandle;
 use tokio::time::timeout;
 use tracing::{error, warn};
 
-use crate::allocator::Buffer;
 use crate::connection_id::ConnectionId;
 use crate::limits::budget::InFlightReply;
+use crate::protocol::Buffer;
 use crate::rpc::{AuthFlavor, OpaqueAuth};
 use crate::serializer;
 

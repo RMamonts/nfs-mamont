@@ -2,7 +2,7 @@
 
 use num_derive::{FromPrimitive, ToPrimitive};
 
-use crate::allocator::Buffer;
+use crate::protocol::Buffer;
 
 pub mod access;
 pub mod commit;

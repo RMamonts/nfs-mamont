@@ -3,11 +3,11 @@ use std::sync::Arc;
 use async_channel::{Receiver, Sender};
 use tracing::debug;
 
-use crate::allocator::Buffer;
 use crate::connection_id::ConnectionId;
 use crate::limits::budget::ReplySender;
 use crate::mount::{Mount, MountRes};
 use crate::parser::{MountArgWrapper, MountArguments};
+use crate::protocol::Buffer;
 use crate::protocol::{ProcReply, ProcResult};
 
 /// Command sent to [`MountTask`] from connection read tasks.

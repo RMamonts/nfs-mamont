@@ -1,7 +1,6 @@
 use num_traits::ToPrimitive;
 use std::sync::Arc;
 
-use crate::allocator::Buffer;
 use crate::consts::mount::{MountProc, MOUNT_PROGRAM, MOUNT_VERSION};
 use crate::consts::nfsv3::{NfsProc, NFS3_FHSIZE, NFS_PROGRAM, NFS_VERSION};
 use crate::consts::nlm::{NLM_PROGRAM, NLM_VERSION};
@@ -11,6 +10,7 @@ use crate::parser::parser_struct::RpcParser;
 use crate::parser::tests::allocator::MockAllocator;
 use crate::parser::tests::socket::MockSocket;
 use crate::parser::{ArgWrapper, MountArguments, NfsArguments, ProcArguments, RpcHeader};
+use crate::protocol::Buffer;
 use crate::rpc::auth::{AuthStat, AuthSysParams, Credential};
 use crate::rpc::{
     AcceptStat, AuthFlavor, Error, ErrorWrapper, OpaqueAuth, RejectedReply, ReplyBody, RpcBody,
