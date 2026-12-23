@@ -47,7 +47,7 @@ Pass your implementations to these items, which `nfs-mamont` provides:
 | Item | Role |
 |------|------|
 | `ServerContext` | Holds the allocator and the `Vfs` backends |
-| `handle_forever` | Accepts and processes client connections on a `TcpListener` |
+| `Server` | Runs the server: `start(listener)` accepts connections, `stop()` stops it; `with_rpcbind(true)` publishes the services with rpcbind |
 
 For a complete server, see the [demo](https://github.com/RMamonts/mirror-fs).
 
