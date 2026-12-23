@@ -4,15 +4,17 @@
 //! connection read tasks, forwards them to the [`Nlm`] service, and sends
 //! the serialized reply back to the appropriate write task.
 
-use async_channel::{Receiver, Sender};
 use std::sync::Arc;
+
+use async_channel::{Receiver, Sender};
 use tracing::{debug, error};
 
-use crate::allocator::Buffer;
+use nfs_mamont_protocol::Buffer;
+
 use crate::connection_id::ConnectionId;
 use crate::limits::budget::ReplySender;
 use crate::nlm::Nlm;
-use crate::task::{ProcReply, ProcResult};
+use crate::reply::{ProcReply, ProcResult};
 use crate::{
     nlm::NlmRes,
     parser::{NlmArgWrapper, NlmArguments},

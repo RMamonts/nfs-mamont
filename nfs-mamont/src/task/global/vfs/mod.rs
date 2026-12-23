@@ -3,19 +3,26 @@ mod tests;
 
 use std::sync::Arc;
 
-use drr_channel::{Cost, Receiver};
 use tracing::{error, warn};
 
-use crate::allocator::Buffer;
+use drr_channel::{Cost, Receiver};
+
+use nfs_mamont_protocol::file::BackendId;
+use nfs_mamont_protocol::v3;
+use nfs_mamont_protocol::Buffer;
+use nfs_mamont_protocol::{Error, WccData};
+
 use crate::backend::BackendRegistry;
 use crate::consts::connection::VFS_QUANTUM;
 use crate::limits::budget::ReplySender;
 use crate::limits::Limits;
 use crate::parser::{NfsArgWrapper, NfsArguments};
+use crate::reply::{ProcReply, ProcResult};
 use crate::rpc::auth::Credential;
-use crate::task::{ProcReply, ProcResult};
-use crate::vfs::file::BackendId;
-use crate::vfs::{self, NfsRes, Vfs};
+use crate::vfs::{
+    self,
+    v3::{NfsRes, Vfs},
+};
 
 /// Bytes of READ or WRITE data that cost as much as one procedure.
 const COST_UNIT: u32 = 64 * 1024;
@@ -99,69 +106,73 @@ fn target<B: Buffer>(proc: &NfsArguments<B>) -> Target {
 ///
 /// Used when the procedure cannot reach a backend at all, so no backend-provided
 /// attributes are available.
-fn failed_response<B: Buffer>(proc: &NfsArguments<B>, error: vfs::Error) -> NfsRes<B> {
-    let wcc_data = || vfs::WccData { before: None, after: None };
+fn failed_response<B: Buffer>(proc: &NfsArguments<B>, error: Error) -> NfsRes<B> {
+    let wcc_data = || WccData { before: None, after: None };
 
     match proc {
         NfsArguments::Null => NfsRes::Null,
-        NfsArguments::GetAttr(_) => NfsRes::GetAttr(Err(vfs::get_attr::Fail { error })),
+        NfsArguments::GetAttr(_) => NfsRes::GetAttr(Err(v3::types::get_attr::Fail { error })),
         NfsArguments::SetAttr(_) => {
-            NfsRes::SetAttr(Err(vfs::set_attr::Fail { error, wcc_data: wcc_data() }))
+            NfsRes::SetAttr(Err(v3::types::set_attr::Fail { error, wcc_data: wcc_data() }))
         }
-        NfsArguments::LookUp(_) => NfsRes::LookUp(Err(vfs::lookup::Fail { error, dir_attr: None })),
+        NfsArguments::LookUp(_) => {
+            NfsRes::LookUp(Err(v3::types::lookup::Fail { error, dir_attr: None }))
+        }
         NfsArguments::Access(_) => {
-            NfsRes::Access(Err(vfs::access::Fail { error, object_attr: None }))
+            NfsRes::Access(Err(v3::types::access::Fail { error, object_attr: None }))
         }
         NfsArguments::ReadLink(_) => {
-            NfsRes::ReadLink(Err(vfs::read_link::Fail { error, symlink_attr: None }))
+            NfsRes::ReadLink(Err(v3::types::read_link::Fail { error, symlink_attr: None }))
         }
-        NfsArguments::Read(..) => NfsRes::Read(Err(vfs::read::Fail { error, file_attr: None })),
+        NfsArguments::Read(..) => {
+            NfsRes::Read(Err(v3::types::read::Fail { error, file_attr: None }))
+        }
         NfsArguments::Write(_) => {
-            NfsRes::Write(Err(vfs::write::Fail { error, wcc_data: wcc_data() }))
+            NfsRes::Write(Err(v3::types::write::Fail { error, wcc_data: wcc_data() }))
         }
         NfsArguments::Create(_) => {
-            NfsRes::Create(Err(vfs::create::Fail { error, wcc_data: wcc_data() }))
+            NfsRes::Create(Err(v3::types::create::Fail { error, wcc_data: wcc_data() }))
         }
         NfsArguments::MkDir(_) => {
-            NfsRes::MkDir(Err(vfs::mk_dir::Fail { error, dir_wcc: wcc_data() }))
+            NfsRes::MkDir(Err(v3::types::mk_dir::Fail { error, dir_wcc: wcc_data() }))
         }
         NfsArguments::SymLink(_) => {
-            NfsRes::SymLink(Err(vfs::symlink::Fail { error, dir_wcc: wcc_data() }))
+            NfsRes::SymLink(Err(v3::types::symlink::Fail { error, dir_wcc: wcc_data() }))
         }
         NfsArguments::MkNod(_) => {
-            NfsRes::MkNod(Err(vfs::mk_node::Fail { error, dir_wcc: wcc_data() }))
+            NfsRes::MkNod(Err(v3::types::mk_node::Fail { error, dir_wcc: wcc_data() }))
         }
         NfsArguments::Remove(_) => {
-            NfsRes::Remove(Err(vfs::remove::Fail { error, dir_wcc: wcc_data() }))
+            NfsRes::Remove(Err(v3::types::remove::Fail { error, dir_wcc: wcc_data() }))
         }
         NfsArguments::RmDir(_) => {
-            NfsRes::RmDir(Err(vfs::rm_dir::Fail { error, dir_wcc: wcc_data() }))
+            NfsRes::RmDir(Err(v3::types::rm_dir::Fail { error, dir_wcc: wcc_data() }))
         }
-        NfsArguments::Rename(_) => NfsRes::Rename(Err(vfs::rename::Fail {
+        NfsArguments::Rename(_) => NfsRes::Rename(Err(v3::types::rename::Fail {
             error,
             from_dir_wcc: wcc_data(),
             to_dir_wcc: wcc_data(),
         })),
         NfsArguments::Link(_) => {
-            NfsRes::Link(Err(vfs::link::Fail { error, file_attr: None, dir_wcc: wcc_data() }))
+            NfsRes::Link(Err(v3::types::link::Fail { error, file_attr: None, dir_wcc: wcc_data() }))
         }
         NfsArguments::ReadDir(_) => {
-            NfsRes::ReadDir(Err(vfs::read_dir::Fail { error, dir_attr: None }))
+            NfsRes::ReadDir(Err(v3::types::read_dir::Fail { error, dir_attr: None }))
         }
         NfsArguments::ReadDirPlus(_) => {
-            NfsRes::ReadDirPlus(Err(vfs::read_dir_plus::Fail { error, dir_attr: None }))
+            NfsRes::ReadDirPlus(Err(v3::types::read_dir_plus::Fail { error, dir_attr: None }))
         }
         NfsArguments::FsStat(_) => {
-            NfsRes::FsStat(Err(vfs::fs_stat::Fail { error, root_attr: None }))
+            NfsRes::FsStat(Err(v3::types::fs_stat::Fail { error, root_attr: None }))
         }
         NfsArguments::FsInfo(_) => {
-            NfsRes::FsInfo(Err(vfs::fs_info::Fail { error, root_attr: None }))
+            NfsRes::FsInfo(Err(v3::types::fs_info::Fail { error, root_attr: None }))
         }
         NfsArguments::PathConf(_) => {
-            NfsRes::PathConf(Err(vfs::path_conf::Fail { error, file_attr: None }))
+            NfsRes::PathConf(Err(v3::types::path_conf::Fail { error, file_attr: None }))
         }
         NfsArguments::Commit(_) => {
-            NfsRes::Commit(Err(vfs::commit::Fail { error, file_wcc: wcc_data() }))
+            NfsRes::Commit(Err(v3::types::commit::Fail { error, file_wcc: wcc_data() }))
         }
     }
 }
@@ -222,7 +233,7 @@ impl<B: Buffer + 'static> VfsManager<B> {
 pub struct VfsTask<V, B>
 where
     B: Buffer,
-    V: vfs::Vfs<B> + Send + Sync + 'static,
+    V: vfs::v3::Vfs<B> + Send + Sync + 'static,
 {
     /// Registry of filesystem implementations, indexed by the first byte of a file handle.
     backends: BackendRegistry<V>,
@@ -233,7 +244,7 @@ where
 impl<V, B> VfsTask<V, B>
 where
     B: Buffer + 'static,
-    V: vfs::Vfs<B> + Send + Sync + 'static,
+    V: vfs::v3::Vfs<B> + Send + Sync + 'static,
 {
     /// Builds a worker that reads commands from the pool and executes them.
     ///
@@ -273,14 +284,14 @@ where
 async fn dispatch<V, B>(backends: &BackendRegistry<V>, command: VfsCommand<B>)
 where
     B: Buffer + 'static,
-    V: vfs::Vfs<B> + Send + Sync + 'static,
+    V: vfs::v3::Vfs<B> + Send + Sync + 'static,
 {
     let VfsCommand { args: NfsArgWrapper { header, proc }, result_tx } = command;
     let proc_name = proc.get_name();
 
     let response = match target(&proc) {
         Target::None => NfsRes::Null,
-        Target::Crossing => failed_response(&proc, vfs::Error::XDev),
+        Target::Crossing => failed_response(&proc, Error::XDev),
         Target::Single(backend_id) => match backends.get(backend_id) {
             Some(backend) => execute(*proc, backend, &header.cred).await,
             None => {
@@ -292,7 +303,7 @@ where
                     "no backend attached for this file handle"
                 );
 
-                failed_response(&proc, vfs::Error::StaleFile)
+                failed_response(&proc, Error::StaleFile)
             }
         },
     };
@@ -314,7 +325,7 @@ where
 async fn execute<V, B>(proc: NfsArguments<B>, backend: Arc<V>, cred: &Credential) -> NfsRes<B>
 where
     B: Buffer + 'static,
-    V: vfs::Vfs<B> + Send + Sync + 'static,
+    V: vfs::v3::Vfs<B> + Send + Sync + 'static,
 {
     match proc {
         NfsArguments::Null => NfsRes::Null,

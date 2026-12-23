@@ -1,7 +1,8 @@
 //! Defines tests for [`crate::allocator::Slice::iter`] interface.
 
-use super::test_helpers::SliceGuard;
 use crate::allocator::Slice;
+
+use super::test_helpers::SliceGuard;
 
 const FIRST_BUFFER: &[u8] = &[1, 2, 3, 4, 5];
 const SECOND_BUFFER: &[u8] = &[6, 7, 8];

@@ -20,10 +20,11 @@ use async_channel::Sender;
 use tokio::sync::Notify;
 use tokio::time::{Instant, Sleep};
 
-use crate::allocator::Buffer;
+use nfs_mamont_protocol::Buffer;
+
 use crate::limits::Limits;
+use crate::reply::ProcReply;
 use crate::rpc::Error;
-use crate::task::ProcReply;
 
 struct Limiter {
     /// Slots freed so far, wrapping.

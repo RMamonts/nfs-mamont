@@ -2,18 +2,20 @@ use std::num::NonZeroUsize;
 use std::sync::Arc;
 use std::time::Duration;
 
-use crate::allocator::{Allocator, Buffer};
+use nfs_mamont_protocol::file::BackendId;
+use nfs_mamont_protocol::Buffer;
+
+use crate::allocator::Allocator;
 use crate::backend::BackendRegistry;
 use crate::limits::{self, Limits};
 use crate::vfs;
-use crate::vfs::file::BackendId;
 
 /// Shared server resources: buffer allocator, backends and limits.
 ///
 /// Construct once at startup and share across connection handlers. The context is
 /// created **without** backends: they are attached at runtime with [`Self::add_backend`]
 /// and detached with [`Self::remove_backend`]. Procedures whose file handle points at a
-/// backend that is not attached fail with [`vfs::Error::StaleFile`].
+/// backend that is not attached fail with [`nfs_mamont_protocol::Error::StaleFile`].
 ///
 /// The `with_*` methods set the [`Limits`] that keep clients from taking more of the
 /// server than their share.
@@ -24,8 +26,9 @@ use crate::vfs::file::BackendId;
 /// use std::num::NonZeroUsize;
 /// use std::sync::Arc;
 ///
-/// use nfs_mamont::vfs::Vfs;
-/// use nfs_mamont::{Allocator, Buffer, ServerContext};
+/// use nfs_mamont::{Allocator, ServerContext};
+/// use nfs_mamont::vfs::v3::Vfs;
+/// use nfs_mamont_protocol::Buffer;
 ///
 /// fn attach_and_detach<A, B, V>(allocator: Arc<A>, fs: Arc<V>) -> Option<Arc<V>>
 /// where
@@ -47,7 +50,7 @@ pub struct ServerContext<A, V, B>
 where
     A: Allocator<Buffer = B> + Send + Sync + 'static,
     B: Buffer + 'static,
-    V: vfs::Vfs<B> + Send + Sync + 'static,
+    V: vfs::v3::Vfs<B> + Send + Sync + 'static,
 {
     /// Allocator backing all user-data buffers: READ output buffers and WRITE
     /// payload buffers are served from this single pool.
@@ -62,7 +65,7 @@ impl<A, V, B> ServerContext<A, V, B>
 where
     A: Allocator<Buffer = B> + Send + Sync + 'static,
     B: Buffer + 'static,
-    V: vfs::Vfs<B> + Send + Sync + 'static,
+    V: vfs::v3::Vfs<B> + Send + Sync + 'static,
 {
     /// Creates a context with the given allocator and no backends attached.
     ///
@@ -96,7 +99,7 @@ where
 
     /// Limits the connections that have not sent a valid call yet: a new one closes the
     /// oldest of them. Clients that send requests are never affected. The default is
-    /// [`crate::consts::connection::DEFAULT_MAX_UNVERIFIED_CONNECTIONS`].
+    /// `DEFAULT_MAX_UNVERIFIED_CONNECTIONS`.
     pub fn with_max_unverified_connections(mut self, max: NonZeroUsize) -> Self {
         self.limits.max_unverified_connections = max;
         self
@@ -105,7 +108,7 @@ where
     /// Closes a connection that has had no request in flight, and no request read or
     /// answered, for `timeout` to twice that, so that the connections of clients that are
     /// gone do not stay open. The default is
-    /// [`crate::consts::connection::DEFAULT_IDLE_TIMEOUT`]; a zero `timeout` turns it off.
+    /// `DEFAULT_IDLE_TIMEOUT`; a zero `timeout` turns it off.
     /// Clients reconnect when they have a request to send, and with nothing in flight none
     /// has to be sent again.
     pub fn with_idle_timeout(mut self, timeout: Duration) -> Self {
@@ -116,8 +119,8 @@ where
     /// Sets how many requests one connection may have read from the socket but not yet
     /// answered; beyond it the server stops reading and TCP flow control holds the
     /// client back. The default is the larger of
-    /// [`crate::consts::connection::DEFAULT_MAX_IN_FLIGHT`] and
-    /// [`crate::consts::connection::IN_FLIGHT_PER_VFS_WORKER`] × `vfs_concurrency`.
+    /// `DEFAULT_MAX_IN_FLIGHT` and
+    /// `IN_FLIGHT_PER_VFS_WORKER` × `vfs_concurrency`.
     ///
     /// The limit caps the throughput of one connection at `max_in_flight / latency`. It
     /// counts requests, not bytes: a client that stops reading its READ replies can still
@@ -130,7 +133,7 @@ where
     /// Limits the allocator memory the READ and WRITE requests of one connection may
     /// hold, counted by [`Buffer::footprint`], so that a client that stops reading its
     /// READ replies cannot take the whole pool. The default is [`Allocator::pool_size`]
-    /// divided by [`crate::consts::connection::CONNECTIONS_PER_POOL`], and no limit if
+    /// divided by `CONNECTIONS_PER_POOL`, and no limit if
     /// the allocator tells no pool size. A value that is never reached, such as
     /// [`NonZeroUsize::MAX`], takes the limit off.
     ///
@@ -143,7 +146,7 @@ where
     }
 
     /// Closes a connection whose client does not take a reply within `timeout`. The
-    /// default is [`crate::consts::connection::DEFAULT_WRITE_TIMEOUT`]; a zero `timeout`
+    /// default is `DEFAULT_WRITE_TIMEOUT`; a zero `timeout`
     /// turns it off.
     ///
     /// Without it, a client that stops reading keeps its connection, its in-flight
@@ -157,7 +160,7 @@ where
     /// Sets how many NFS procedures may wait for or run in the VFS pool at once, over
     /// all connections, so that the queue does not grow with their number; MOUNT and NLM
     /// procedures are not counted. The default is
-    /// [`crate::consts::connection::PENDING_PER_VFS_WORKER`] × `vfs_concurrency`: a few
+    /// `PENDING_PER_VFS_WORKER` × `vfs_concurrency`: a few
     /// slots per VFS worker keep the pool busy, more only add queueing delay. A value
     /// that is never reached, such as [`NonZeroUsize::MAX`], takes the limit off.
     pub fn with_max_pending(mut self, max_pending: NonZeroUsize) -> Self {
@@ -185,7 +188,7 @@ where
         self.backends.remove(id)
     }
 
-    /// Returns a clone of the [`vfs::Vfs`] backend registered under `id`, if any.
+    /// Returns a clone of the [`vfs::v3::Vfs`] backend registered under `id`, if any.
     #[inline]
     pub fn get_backend(&self, id: BackendId) -> Option<Arc<V>> {
         self.backends.get(id)
@@ -194,7 +197,7 @@ where
     /// Returns a clone of the backend registry.
     ///
     /// The clone shares the same map, so it can be used to attach and detach backends
-    /// after the context has been moved into [`crate::handle_forever`].
+    /// after the context has been moved into a [`crate::Server`].
     #[inline]
     pub fn backends(&self) -> BackendRegistry<V> {
         self.backends.clone()
@@ -204,6 +207,23 @@ where
     #[inline]
     pub fn get_allocator(&self) -> Arc<A> {
         Arc::clone(&self.allocator)
+    }
+}
+
+impl<A, V, B> Clone for ServerContext<A, V, B>
+where
+    A: Allocator<Buffer = B> + Send + Sync + 'static,
+    B: Buffer + 'static,
+    V: vfs::v3::Vfs<B> + Send + Sync + 'static,
+{
+    /// Clones the shared view of the same context: the allocator and the backends are
+    /// shared, the limits are copied.
+    fn clone(&self) -> Self {
+        Self {
+            allocator: Arc::clone(&self.allocator),
+            backends: self.backends.clone(),
+            limits: self.limits.clone(),
+        }
     }
 }
 
