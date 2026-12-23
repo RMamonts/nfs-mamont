@@ -32,15 +32,15 @@ constants) and `types` (procedure data):
 | [`mount`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/mount/) | MOUNT v3: [`consts`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/mount/consts/) limits and [`types`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/mount/types/) procedure structures and entries |
 | [`nlm`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/nlm/) | NLM v4: [`consts`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/nlm/consts/) limits and [`types`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/nlm/types/) lock types, cookies and procedure structures |
 | [`file`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/file/) | Shared file handles, paths and names: `Handle`, `Path`, `Name`, `BackendId`, `PAYLOAD_SIZE` |
-| [`attr`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/attr/) | Shared node attributes and cache-consistency data: `Attr`, `WccData`, `WccAttr`, `Type`, `Time`, `Device` |
+| top level | Shared node attributes and cache-consistency data, re-exported from the crate root: [`Attr`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/struct.Attr.html), [`WccData`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/struct.WccData.html), `WccAttr`, `Type`, `Time`, `Device` |
 | [`rpc`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/rpc/) | RPC-level authentication flavors |
 | top level | [`Buffer`](https://docs.rs/nfs-mamont-protocol/latest/nfs_mamont_protocol/trait.Buffer.html) byte-buffer contract, `Error` / `STATUS_OK` codes |
 
 ## Example
 
 ```rust
-use nfs_mamont_protocol::attr::{Attr, Type};
 use nfs_mamont_protocol::file::Handle;
+use nfs_mamont_protocol::{Attr, Type};
 
 fn is_directory(attr: &Attr) -> bool {
     attr.file_type == Type::Directory
