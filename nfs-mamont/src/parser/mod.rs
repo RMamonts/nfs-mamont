@@ -2,30 +2,31 @@
 
 pub mod error;
 pub mod mount;
-pub mod nfsv3;
 pub mod nlm;
 pub mod parser_struct;
 pub mod primitive;
 pub mod read_buffer;
 pub mod rpc;
+pub mod v3;
 
 #[cfg(test)]
 mod tests;
 
 use std::future::Future;
 
-use crate::allocator::Buffer;
-use crate::mount::{mnt, umnt};
-use crate::nlm::procedures::{
+use nfs_mamont_protocol::mount::types::{mnt, umnt};
+use nfs_mamont_protocol::nlm::types::procedures::{
     cancel::Nlm4CancelArgs, lock::Nlm4LockArgs, test::Nlm4TestArgs, unlock::Nlm4UnlockArgs,
+};
+use nfs_mamont_protocol::Buffer;
+
+use nfs_mamont_protocol::v3::types::{
+    access, commit, create, fs_info, fs_stat, get_attr, link, lookup, mk_dir, mk_node, path_conf,
+    read, read_dir, read_dir_plus, read_link, remove, rename, rm_dir, set_attr, symlink, write,
 };
 
 use crate::parser::error::Error;
 use crate::rpc::auth::Credential;
-use crate::vfs::nfsv3::{
-    access, commit, create, fs_info, fs_stat, get_attr, link, lookup, mk_dir, mk_node, path_conf,
-    read, read_dir, read_dir_plus, read_link, remove, rename, rm_dir, set_attr, symlink, write,
-};
 
 /// Result of structural parsing operations with errors type [`error::Error`].
 pub type Result<T> = std::result::Result<T, Error>;

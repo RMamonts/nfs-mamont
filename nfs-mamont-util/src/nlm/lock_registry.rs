@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::io::Error;
 
-use nfs_mamont::nlm::holder::Nlm4Holder;
-use nfs_mamont::vfs::nfsv3::file::Handle;
+use nfs_mamont_protocol::file::Handle;
+use nfs_mamont_protocol::nlm::types::holder::Nlm4Holder;
 
 use crate::nlm::lock_types::{ActiveLock, PendingLock};
 use crate::nlm::range_ops::{drain_overlapping, merge_adjacent, ranges_overlap};

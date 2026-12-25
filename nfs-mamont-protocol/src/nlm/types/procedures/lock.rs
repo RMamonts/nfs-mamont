@@ -1,0 +1,35 @@
+//! NLMv4 LOCK procedure wire types.
+//!
+//! Argument and result structures for the `NLMPROC4_LOCK`
+//! operation as specified in RFC 1813.
+
+use crate::nlm::types::cookie::Cookie;
+use crate::nlm::types::lock::Nlm4Lock;
+use crate::nlm::types::Nlm4Stats;
+
+/// Defines the information needed to request a lock on a server.
+pub struct Nlm4LockArgs {
+    /// Transaction identifier for matching request/response.
+    pub cookie: Cookie,
+    /// `True` if the client wishes the procedure call to block until the lock can be granted.
+    /// A `false` value will cause the procedure call to return immediately if the lock cannot be granted.
+    pub block: bool,
+    /// `True` for exclusive lock, `false` for shared lock.
+    pub exclusive: bool,
+    /// Lock details (caller name, file handle, offset, length).
+    pub lock: Nlm4Lock,
+    /// `True` if the client is attempting to reclaim a lock held by an NLM which has been restarted (due to a server crash, and so on).
+    pub reclaim: bool,
+    /// It is the state value supplied by the local Network Status Monitor Protocol.
+    pub state: u32,
+}
+
+/// NLM LOCK result.
+///
+/// Returned by the [`NlmProc::Lock`](crate::nlm::consts::NlmProc::Lock) procedure.
+pub struct Nlm4LockRes {
+    /// Transaction identifier for matching request/response.
+    pub cookie: Cookie,
+    /// Status code (Granted, Denied, etc.).
+    pub stat: Nlm4Stats,
+}

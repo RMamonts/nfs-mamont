@@ -1,8 +1,8 @@
-use nfs_mamont::nlm::cookie::Cookie;
-use nfs_mamont::nlm::lock::Nlm4Lock;
-use nfs_mamont::nlm::procedures::cancel::{Cancel, Nlm4CancelArgs};
-use nfs_mamont::nlm::procedures::lock::Lock;
-use nfs_mamont::nlm::{Name, Nlm4Stats};
+use nfs_mamont::nlm::Nlm;
+use nfs_mamont_protocol::nlm::types::cookie::Cookie;
+use nfs_mamont_protocol::nlm::types::lock::Nlm4Lock;
+use nfs_mamont_protocol::nlm::types::procedures::cancel::Nlm4CancelArgs;
+use nfs_mamont_protocol::nlm::types::{Name, Nlm4Stats};
 
 use crate::nlm::tests::operations::DEFAULT_CRED;
 use crate::nlm::tests::{

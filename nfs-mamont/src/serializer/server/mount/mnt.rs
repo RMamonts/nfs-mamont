@@ -1,8 +1,9 @@
 use std::io;
 use std::io::Write;
 
-use crate::mount::mnt;
-use crate::rpc::AuthFlavor;
+use nfs_mamont_protocol::mount::types::mnt;
+use nfs_mamont_protocol::rpc::AuthFlavor;
+
 use crate::serializer::files::file_handle;
 use crate::serializer::{usize_as_u32, variant};
 

@@ -1,53 +1,14 @@
 //! `MOUNT` protocol implementation for NFS version 3 as specified in RFC 1813 section 5.0.
 //! <https://datatracker.ietf.org/doc/html/rfc1813#section-5.0>.
-pub mod dump;
-pub mod export;
-pub mod mnt;
-pub mod umnt;
-pub mod umntall;
+//!
+//! Defines the [`Mount`] service trait and the result wrapper [`MountRes`].
+//! The wire types live in [`nfs_mamont_protocol::mount`] and are consumed
+//! by the trait methods directly.
 
-use std::io;
+use nfs_mamont_protocol::mount::types::{dump, export, mnt, umnt};
 
-use crate::consts::mount::MOUNT_HOST_NAME_LEN;
-use crate::vfs::nfsv3::file;
-
-/// Client host name.
-#[derive(Clone, Debug, PartialEq, Hash, Eq)]
-pub struct HostName(String);
-
-impl HostName {
-    pub fn new(name: String) -> io::Result<Self> {
-        if name.len() > MOUNT_HOST_NAME_LEN {
-            return Err(io::Error::new(io::ErrorKind::InvalidInput, "host name too long"));
-        }
-        Ok(HostName(name))
-    }
-
-    pub fn as_str(&self) -> &str {
-        &self.0
-    }
-}
-
-/// Entry of the list maintained on the server of clients
-/// that have requested file handles with the MNT procedure.
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub struct MountEntry {
-    /// Name of the client host that is sending RPC.
-    pub hostname: HostName,
-    /// Server pathname of a directory.
-    pub directory: file::Path,
-}
-
-/// Export entry, containing list of clients, allowed to
-/// mount the specified directory.
-#[derive(Clone)]
-pub struct ExportEntry {
-    /// Exported directory.
-    pub directory: file::Path,
-    /// Client host names. They are implementation specific
-    /// and cannot be directly interpreted by clients.
-    pub names: Vec<HostName>,
-}
+use crate::connection_id::ConnectionId;
+use crate::rpc::auth::Credential;
 
 /// Wrapper for mount procedure result bodies.
 pub enum MountRes {
@@ -59,6 +20,31 @@ pub enum MountRes {
     UnmountAll,
 }
 
-pub trait Mount: mnt::Mnt + umnt::Umnt + umntall::Umntall + export::Export + dump::Dump {}
+#[trait_variant::make(Send)]
+pub trait Mount {
+    /// Maps a pathname on the server to a NFS version 3 protocol file handle.
+    ///
+    /// This procedure also results in the server adding a new entry
+    /// to its mount list recording that this client has mounted the directory.
+    ///
+    /// # Parameters:
+    /// * `args` --- the arguments for the Mount operation.
+    async fn mnt(
+        &self,
+        args: mnt::Args,
+        connection_id: ConnectionId,
+        cred: &Credential,
+    ) -> Result<mnt::Success, mnt::Fail>;
 
-impl<T> Mount for T where T: mnt::Mnt + umnt::Umnt + umntall::Umntall + export::Export + dump::Dump {}
+    /// Removes a mount list entry for the client.
+    async fn umnt(&self, args: umnt::Args, connection_id: ConnectionId, cred: &Credential);
+
+    /// Removes all mount list entries for the client.
+    async fn umntall(&self, connection_id: ConnectionId, cred: &Credential);
+
+    /// Returns the export list.
+    async fn export(&self, cred: &Credential) -> export::Success;
+
+    /// Returns the mount list.
+    async fn dump(&self, cred: &Credential) -> dump::Success;
+}

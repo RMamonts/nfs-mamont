@@ -4,7 +4,8 @@ use std::io::Write;
 use std::num::NonZeroUsize;
 use std::time::Duration;
 
-use nfs_mamont::{Allocator, Buffer};
+use nfs_mamont::Allocator;
+use nfs_mamont_protocol::Buffer;
 
 use crate::allocator::PoolAllocator;
 

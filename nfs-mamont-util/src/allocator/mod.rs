@@ -15,13 +15,13 @@ use std::num::NonZeroUsize;
 use std::sync::Arc;
 
 use crossbeam_queue::ArrayQueue;
-use nfs_mamont::Allocator;
 use tokio::sync::Semaphore;
 
-use state::PoolState;
+use nfs_mamont::Allocator;
 
 use buffer::UnownedBuffer;
 pub use slice::Slice;
+use state::PoolState;
 
 /// [`Allocator`] backed by a fixed pool of equally sized buffers.
 ///

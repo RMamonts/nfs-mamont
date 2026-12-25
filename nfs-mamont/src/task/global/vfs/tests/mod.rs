@@ -1,7 +1,11 @@
-use crate::allocator::Buffer;
+use nfs_mamont_protocol::file::{BackendId, Handle, Name, PAYLOAD_SIZE};
+use nfs_mamont_protocol::v3::types::dir_op::DirOpArgs;
+use nfs_mamont_protocol::v3::types::{get_attr, link, read, rename, write};
+use nfs_mamont_protocol::Buffer;
+use nfs_mamont_protocol::Error;
+
 use crate::parser::NfsArguments;
-use crate::vfs::nfsv3::file::{BackendId, Handle, PAYLOAD_SIZE};
-use crate::vfs::nfsv3::{self, get_attr, link, read, rename, write, DirOpArgs, NfsRes};
+use crate::vfs::v3::NfsRes;
 
 use super::{cost, failed_response, target, Target};
 
@@ -34,8 +38,8 @@ fn handle(backend: u8) -> Handle {
     Handle::new(BackendId::new(backend, 0), [0x01; PAYLOAD_SIZE])
 }
 
-fn name() -> nfsv3::file::Name {
-    nfsv3::file::Name::new("file".to_string()).unwrap()
+fn name() -> Name {
+    Name::new("file".to_string()).unwrap()
 }
 
 #[test]
@@ -86,10 +90,10 @@ fn link_across_backends_is_crossing() {
 fn failed_response_keeps_the_procedure_variant() {
     let proc = NfsArguments::<MockBuffer>::GetAttr(get_attr::Args { file: handle(0) });
 
-    let NfsRes::GetAttr(Err(fail)) = failed_response(&proc, nfsv3::Error::StaleFile) else {
+    let NfsRes::GetAttr(Err(fail)) = failed_response(&proc, Error::StaleFile) else {
         panic!("expected a failed GETATTR response");
     };
-    assert_eq!(fail.error, nfsv3::Error::StaleFile);
+    assert_eq!(fail.error, Error::StaleFile);
 }
 
 fn read_of(count: u32) -> NfsArguments<MockBuffer> {
