@@ -18,9 +18,5 @@ pub trait Vfs<B: Buffer> {
     /// operations; implementations run them in order, threading file handle
     /// state across the compound and returning the overall status, echoed tag
     /// and per-operation results.
-    async fn compound(
-        &self,
-        args: compound::Args<B>,
-        cred: &Credential,
-    ) -> compound::Result<B>;
+    async fn compound(&self, args: compound::Args<B>, cred: &Credential) -> compound::Result<B>;
 }
