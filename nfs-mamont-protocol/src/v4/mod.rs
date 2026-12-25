@@ -2,7 +2,7 @@
 //!
 //! Each operation is described in its own submodule, which provides the
 //! argument and result types for that operation. Types shared across several
-//! operations live in the [`file`] and [`lock`] modules; protocol constants
+//! operations live in the [`mod@file`] and [`lock`] modules; protocol constants
 //! (operation codes and size limits) live in [`consts`].
 
 use num_derive::{FromPrimitive, ToPrimitive};
