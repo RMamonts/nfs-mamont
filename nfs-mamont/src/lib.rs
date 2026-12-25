@@ -10,6 +10,8 @@ mod limits;
 mod lock_manager;
 pub mod mount;
 pub mod nlm;
+#[allow(dead_code)]
+mod nlm_handler;
 pub mod op_context;
 mod parser;
 mod rpc;

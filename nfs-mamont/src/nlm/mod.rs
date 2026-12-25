@@ -69,7 +69,7 @@ pub enum NlmRes {
 }
 
 /// The unique identifier of the lock owner.
-#[derive(Clone, PartialEq)]
+#[derive(Debug, Eq, Hash, Clone, PartialEq)]
 pub struct OpaqueHandle(Vec<u8>);
 
 impl OpaqueHandle {
@@ -89,7 +89,7 @@ impl OpaqueHandle {
     }
 }
 
-#[derive(Debug, PartialEq, Clone)]
+#[derive(Debug, PartialEq, Clone, Eq, Hash)]
 pub struct Name(String);
 
 impl Name {
