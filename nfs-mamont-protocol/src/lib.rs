@@ -4,6 +4,9 @@
 //! `nfs-mamont`. Each program is organized as its own module tree:
 //! - NFS version 3: [`v3`] with protocol constants ([`v3::consts`])
 //!   and procedure argument/result structures ([`v3::types`]);
+//! - NFS version 4: [`v4`] with protocol constants ([`v4::consts`]),
+//!   shared handle/state types ([`v4::file`]) and per-operation
+//!   argument/result structures ([`v4::access`], [`v4::open`], ...);
 //! - MOUNT version 3: [`mount`] with [`mount::consts`] and
 //!   [`mount::types`] procedure structures;
 //! - NLM version 4: [`nlm`] with [`nlm::consts`] and [`nlm::types`]
@@ -28,6 +31,7 @@ pub mod nlm;
 pub mod rpc;
 mod status;
 pub mod v3;
+pub mod v4;
 
 #[cfg(test)]
 mod tests;
