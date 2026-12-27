@@ -24,7 +24,8 @@ providing a complete MOUNT and NFSv3 stack. The project currently targets
 
 | Crate | Contents |
 |-------|----------|
-| [`nfs-mamont`](nfs-mamont/README.md) | RPC/XDR layer, MOUNT/NFSv3/NLM protocol traits, `handle_forever` server loop |
+| [`nfs-mamont`](nfs-mamont/README.md) | RPC/XDR layer, MOUNT/NFSv3/NLM protocol traits, `Server` loop |
+| [`nfs-mamont-protocol`](nfs-mamont-protocol/README.md) | On-wire data model: argument/result types of the NFSv3, MOUNT and NLMv4 procedures |
 | [`nfs-mamont-util`](nfs-mamont-util/README.md) | Ready-made implementations built on the public API of `nfs-mamont`: `PoolAllocator`, `MountService`, `NlmService` |
 | [`drr-channel`](drr-channel/README.md) | Async channel with one queue per sender, served by deficit round robin; shares the VFS worker pool of `nfs-mamont` between connections and is usable on its own |
 

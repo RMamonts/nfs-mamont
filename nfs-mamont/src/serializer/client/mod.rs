@@ -1,3 +1,4 @@
-//! Serialization functions for [`crate::vfs::nfsv3`] module.
+//! Client-side XDR serializers of MOUNT and NFSv3 request arguments, used by the tests.
 
-pub mod arguments;
+pub mod mount;
+pub mod v3;

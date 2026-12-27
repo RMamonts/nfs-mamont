@@ -63,8 +63,9 @@ mod tests {
     use tokio::net::{TcpListener, TcpStream};
     use tokio::time::timeout;
 
-    use super::Admission;
     use crate::limits::{self, Limits};
+
+    use super::Admission;
 
     const WAIT: Duration = Duration::from_secs(5);
 

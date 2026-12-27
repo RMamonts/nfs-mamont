@@ -22,16 +22,17 @@
 use std::collections::{HashMap, HashSet};
 use std::net::IpAddr;
 
-use nfs_mamont::mount::{ExportEntry, MountEntry};
-use nfs_mamont::vfs::nfsv3::file;
-use nfs_mamont::AuthFlavor;
 use tokio::sync::RwLock;
+use tracing::warn;
 
-mod dump;
-mod export;
-mod mnt;
-mod umnt;
-mod umntall;
+use nfs_mamont::auth::Credential;
+use nfs_mamont::mount::Mount;
+use nfs_mamont::ConnectionId;
+use nfs_mamont_protocol::file;
+use nfs_mamont_protocol::mount::types::{
+    dump, export, mnt, umnt, ExportEntry, HostName, MountEntry,
+};
+use nfs_mamont_protocol::rpc::AuthFlavor;
 
 #[cfg(test)]
 mod tests;
@@ -126,5 +127,76 @@ impl MountService {
     /// Returns `true` if the export existed and was removed.
     pub async fn remove_export(&self, directory: &file::Path) -> bool {
         self.exports.write().await.remove(directory)
+    }
+}
+
+impl Mount for MountService {
+    async fn mnt(
+        &self,
+        args: mnt::Args,
+        connection_id: ConnectionId,
+        _cred: &Credential,
+    ) -> Result<mnt::Success, mnt::Fail> {
+        let Some(export) = self.export_entry(&args.dirpath).await else {
+            let configured = self
+                .exports
+                .read()
+                .await
+                .export_list()
+                .into_iter()
+                .map(|entry| entry.directory.as_path().to_string_lossy().into_owned())
+                .collect::<Vec<_>>();
+            warn!(
+                requested=%args.dirpath.as_path().to_string_lossy(),
+                client=%connection_id.into_inner(),
+                configured_exports=?configured,
+                "mount denied",
+            );
+            return Err(mnt::Fail::Access);
+        };
+
+        let file_handle = export.root_handle;
+
+        let ip = connection_id.into_inner().ip().to_canonical();
+        let hostname = HostName::new(ip.to_string()).map_err(|_| mnt::Fail::Inval)?;
+
+        let mount_entry = MountEntry { hostname, directory: args.dirpath.clone() };
+
+        self.mounts.write().await.by_client.entry(ip).or_default().insert(mount_entry);
+
+        Ok(mnt::Success { file_handle, auth_flavors: AUTH.to_vec() })
+    }
+
+    async fn umnt(&self, args: umnt::Args, connection_id: ConnectionId, _cred: &Credential) {
+        let mut mounts = self.mounts.write().await;
+
+        let ip = connection_id.into_inner().ip().to_canonical();
+        if let Some(entries) = mounts.by_client.get_mut(&ip) {
+            entries.retain(|entry| entry.directory != args.dirpath);
+            if entries.is_empty() {
+                mounts.by_client.remove(&ip);
+            }
+        }
+    }
+
+    async fn umntall(&self, connection_id: ConnectionId, _cred: &Credential) {
+        self.mounts.write().await.by_client.remove(&connection_id.into_inner().ip().to_canonical());
+    }
+
+    async fn export(&self, _cred: &Credential) -> export::Success {
+        let exports = self.exports.read().await.export_list();
+        export::Success { exports }
+    }
+
+    async fn dump(&self, _cred: &Credential) -> dump::Success {
+        let mount_list = self
+            .mounts
+            .read()
+            .await
+            .by_client
+            .values()
+            .flat_map(|entries| entries.iter().cloned())
+            .collect();
+        dump::Success { mount_list }
     }
 }

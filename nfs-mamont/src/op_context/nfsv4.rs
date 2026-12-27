@@ -2,10 +2,11 @@
 
 use std::collections::VecDeque;
 
+use nfs_mamont_protocol::v4::compound;
+use nfs_mamont_protocol::v4::file::Handle;
+use nfs_mamont_protocol::Buffer;
+
 use crate::rpc::auth::Credential;
-use crate::vfs::nfsv4::compound;
-use crate::vfs::nfsv4::file::Handle;
-use crate::Buffer;
 
 /// Execution context of a single NFSv4 COMPOUND procedure.
 ///

@@ -1,10 +1,16 @@
-use num_traits::ToPrimitive;
 use std::sync::Arc;
 
-use crate::allocator::Buffer;
-use crate::consts::mount::{MountProc, MOUNT_PROGRAM, MOUNT_VERSION};
-use crate::consts::nfsv3::{NfsProc, NFS3_FHSIZE, NFS_PROGRAM, NFS_VERSION};
-use crate::consts::nlm::{NLM_PROGRAM, NLM_VERSION};
+use num_traits::ToPrimitive;
+
+use nfs_mamont_protocol as protocol;
+use nfs_mamont_protocol::file::Handle;
+use nfs_mamont_protocol::mount::consts::{MountProc, MOUNT_PROGRAM, MOUNT_VERSION};
+use nfs_mamont_protocol::nlm::consts::{NLM_PROGRAM, NLM_VERSION};
+use nfs_mamont_protocol::v3::consts::{NfsProc, NFS3_FHSIZE, NFS_PROGRAM, NFS_VERSION};
+use nfs_mamont_protocol::v3::types::write;
+use nfs_mamont_protocol::v3::types::write::StableHow;
+use nfs_mamont_protocol::Buffer;
+
 use crate::consts::rpc::RPC_VERSION;
 use crate::consts::xdr::padding_len;
 use crate::parser::parser_struct::RpcParser;
@@ -16,10 +22,6 @@ use crate::rpc::{
     AcceptStat, AuthFlavor, Error, ErrorWrapper, OpaqueAuth, RejectedReply, ReplyBody, RpcBody,
     VersionMismatch,
 };
-use crate::vfs::nfsv3;
-use crate::vfs::nfsv3::file::Handle;
-use crate::vfs::nfsv3::write;
-use crate::vfs::nfsv3::write::StableHow;
 
 /// Wrapper around [`write::ArgsPartial`] for tests with raw byte data
 struct WriteWrapper<'a> {
@@ -1000,7 +1002,7 @@ async fn parse_rejects_reply_records_before_decoding_call_body() {
         // RPC_MISMATCH reply: supported RPC versions 2..2
         record(&[XID, reply, ReplyBody::MsgDenied as u32, RejectedReply::RpcMismatch as u32, 2, 2]),
         // GETATTR reply: AUTH_NONE verifier, SUCCESS, NFS3ERR_STALE
-        record(&[XID, reply, accepted, none, 0, success, nfsv3::Error::StaleFile as u32]),
+        record(&[XID, reply, accepted, none, 0, success, protocol::Error::StaleFile as u32]),
     ];
     let next =
         nfs_call_frame(RpcBody::Call as u32, RPC_VERSION, &header, NfsProc::FsStat as u32, |buf| {

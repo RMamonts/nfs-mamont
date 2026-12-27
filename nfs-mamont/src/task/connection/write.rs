@@ -5,10 +5,12 @@ use tokio::task::JoinHandle;
 use tokio::time::timeout;
 use tracing::{error, warn};
 
-use crate::allocator::Buffer;
+use nfs_mamont_protocol::rpc::AuthFlavor;
+use nfs_mamont_protocol::Buffer;
+
 use crate::connection_id::ConnectionId;
 use crate::limits::budget::InFlightReply;
-use crate::rpc::{AuthFlavor, OpaqueAuth};
+use crate::rpc::OpaqueAuth;
 use crate::serializer;
 
 /// Writes [`super::super::global::vfs::VfsTask`] responses to a network connection.

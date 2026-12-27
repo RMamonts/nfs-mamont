@@ -1,9 +1,10 @@
 //! Compile-time check that the ready-made implementations satisfy the bounds
-//! [`nfs_mamont::handle_forever`] puts on its MOUNT, NLM and allocator parameters.
+//! [`nfs_mamont::Server`] puts on its MOUNT, NLM and allocator parameters.
 
 use nfs_mamont::mount::Mount;
 use nfs_mamont::nlm::Nlm;
-use nfs_mamont::{Allocator, Buffer};
+use nfs_mamont::Allocator;
+use nfs_mamont_protocol::Buffer;
 use nfs_mamont_util::{MountService, NlmService, PoolAllocator, Slice};
 
 fn mount<M: Mount + Send + Sync + 'static>() {}
@@ -18,7 +19,7 @@ where
 }
 
 #[test]
-fn utils_types_fit_handle_forever() {
+fn utils_types_fit_server() {
     mount::<MountService>();
     nlm::<NlmService>();
     allocator::<PoolAllocator, Slice>();

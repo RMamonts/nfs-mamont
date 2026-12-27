@@ -6,8 +6,9 @@
 use std::io;
 use std::io::Write;
 
-use crate::nlm::holder::Nlm4Holder;
-use crate::nlm::Nlm4Stats;
+use nfs_mamont_protocol::nlm::types::holder::Nlm4Holder;
+use nfs_mamont_protocol::nlm::types::Nlm4Stats;
+
 use crate::serializer::{bool, u32, u64, variant, vector};
 
 mod cancel;
@@ -23,7 +24,10 @@ pub use test::test_res;
 pub use unlock::unlock_res;
 
 /// Writes an NLM cookie as an XDR `hyper`.
-fn cookie(dest: &mut impl Write, cookie: crate::nlm::cookie::Cookie) -> io::Result<()> {
+fn cookie(
+    dest: &mut impl Write,
+    cookie: nfs_mamont_protocol::nlm::types::cookie::Cookie,
+) -> io::Result<()> {
     u64(dest, cookie.raw())
 }
 

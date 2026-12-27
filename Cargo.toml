@@ -1,9 +1,9 @@
 [workspace]
-members = ["drr-channel", "nfs-mamont", "nfs-mamont-util"]
+members = ["drr-channel", "nfs-mamont", "nfs-mamont-protocol", "nfs-mamont-util"]
 resolver = "2"
 
 [workspace.package]
-version = "0.4.1"
+version = "0.5.0"
 edition = "2021"
 authors = ["Rmamonts"]
 rust-version = "1.75.0"
@@ -11,7 +11,8 @@ rust-version = "1.75.0"
 [workspace.dependencies]
 # Internal crates
 drr-channel = { path = "drr-channel", version = "0.2.0" }
-nfs-mamont = { path = "nfs-mamont", version = "0.4.1" }
+nfs-mamont = { path = "nfs-mamont", version = "0.5.0" }
+nfs-mamont-protocol = { path = "nfs-mamont-protocol", version = "0.5.0" }
 
 # External dependencies
 async-channel = "2.3.0"
