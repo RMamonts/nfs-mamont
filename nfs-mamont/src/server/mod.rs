@@ -115,6 +115,10 @@ where
     /// Connections accepted before the stop are not closed: they wind down when
     /// their clients close them.
     ///
+    /// A stopped server cannot be started again: the stop is remembered, so
+    /// every later start exits right away. Create a new [`Server`] to serve
+    /// again.
+    ///
     /// A server runs a single accept loop: starting a server whose loop is
     /// already running is a no-op with a `warn`.
     pub async fn start(self, listener: TcpListener) -> io::Result<()> {
