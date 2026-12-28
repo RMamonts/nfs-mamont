@@ -14,7 +14,7 @@ use crate::serializer;
 /// Max replies sent with one flush
 const MAX_BATCH_REPLIES: usize = 32;
 /// Max staged bytes per flush
-const MAX_BATCH_BYTES: usize = 256 * 1024;
+const MAX_BATCH_BYTES: usize = 64 * 1024;
 
 /// Writes [`super::super::global::vfs::VfsTask`] responses to a network connection.
 pub struct WriteTask<B: Buffer> {
