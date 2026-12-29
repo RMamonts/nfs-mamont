@@ -105,25 +105,24 @@ where
     /// Starts the server on `listener`, accepting client connections until
     /// [`Server::stop`] is called.
     ///
-    /// The accept loop runs in its own task, so the server can be stopped from
-    /// the caller's task. A stop before the start makes the server exit as soon as
-    /// it is started. Connections accepted before the stop are not closed:
-    /// they wind down when their clients close them.
+    /// The accept-loop error is returned to the caller: an `accept` error from
+    /// which the listener cannot recover, such as `EBADF`, ends the loop with
+    /// that error; a stop via [`Server::stop`] is the normal way to end it. To
+    /// run the server in the background, start it in a spawned task and stop it
+    /// from the original clone.
     ///
-    /// The server keeps running on its own; the error of the accept loop is
-    /// logged rather than awaited by the caller. An `accept` error from which
-    /// the listener cannot recover, such as `EBADF`, stops the server with a
-    /// `warn`; a stop via [`Server::stop`] is the normal way to end it.
+    /// A stop before the start makes the server exit as soon as it is started.
+    /// Connections accepted before the stop are not closed: they wind down when
+    /// their clients close them.
+    ///
+    /// A stopped server cannot be started again: the stop is remembered, so
+    /// every later start exits right away. Create a new [`Server`] to serve
+    /// again.
     ///
     /// A server runs a single accept loop: starting a server whose loop is
     /// already running is a no-op with a `warn`.
-    pub fn start(&self, listener: TcpListener) {
-        let server = self.clone();
-        tokio::spawn(async move {
-            if let Err(error) = server.run(listener).await {
-                warn!(error = %error, "the server stopped with an error");
-            }
-        });
+    pub async fn start(self, listener: TcpListener) -> io::Result<()> {
+        self.run(listener).await
     }
 
     /// Stops the server started by [`Server::start`].

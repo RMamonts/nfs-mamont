@@ -17,6 +17,14 @@ use crate::rpc::auth::Credential;
 
 #[trait_variant::make(Send)]
 pub trait Vfs<B: Buffer> {
+    /// Determines the access rights that a user, as identified by the credentials
+    /// in the request, has with respect to a file system object.
+    ///
+    /// The results of this procedure are necessarily advisory in
+    /// nature.  That is, a return status of [`Ok`] and the
+    /// appropriate bit set in the bit mask does not imply that
+    /// such access will be allowed to the file system object in
+    /// the future, as access rights can be revoked by the server
     /// at any time.
     async fn access(
         &self,
@@ -59,9 +67,26 @@ pub trait Vfs<B: Buffer> {
         cred: &Credential,
     ) -> Result<get_attr::Success, get_attr::Fail>;
 
-    /// return the error, [`nfs_mamont_protocol::Error::InvalidArgument`], in these cases.
+    /// Creates a hard link from [`link::Args::file`] to [`link::Args::link`], in the
+    /// directory.
+    ///
+    /// Changes to any property of the hard-linked files are reflected in all of the
+    /// linked files.
+    ///
+    /// [`link::Args::file`] and [`link::Args::link`] must reside on the same file system
+    /// and server, means that the fsid fields in the attributes for the directories are
+    /// the same. If they reside on different file systems, the error,
+    /// [`nfs_mamont_protocol::Error::XDev`], is returned.
+    ///
+    /// On some servers, the filenames, "." and "..", are illegal for link names.
+    /// In addition, the link name cannot be an alias for the target directory. These
+    /// servers will return the error,
+    /// [`nfs_mamont_protocol::Error::InvalidArgument`], in these cases.
     async fn link(&self, args: link::Args, cred: &Credential) -> Result<link::Success, link::Fail>;
 
+    /// Searches a directory for a specific name and returns the file handle for the
+    /// corresponding file system object.
+    ///
     /// Note that this procedure does not follow symbolic links.
     async fn lookup(
         &self,
@@ -69,6 +94,8 @@ pub trait Vfs<B: Buffer> {
         cred: &Credential,
     ) -> Result<lookup::Success, lookup::Fail>;
 
+    /// Creates a new subdirectory.
+    ///
     /// Returns [`nfs_mamont_protocol::Error::Exist`] for "." or ".." `name`.
     async fn mk_dir(
         &self,
@@ -76,6 +103,12 @@ pub trait Vfs<B: Buffer> {
         cred: &Credential,
     ) -> Result<mk_dir::Success, mk_dir::Fail>;
 
+    /// Creates a new special file of the type `what`.
+    ///
+    /// If the server does not support any of the defined types, the error,
+    /// [`nfs_mamont_protocol::Error::NotSupported`], should be returned.
+    ///
+    /// Otherwise, if the server does not support the target type the error,
     /// [`nfs_mamont_protocol::Error::BadType`], should be returned.
     async fn mk_node(
         &self,
@@ -90,6 +123,13 @@ pub trait Vfs<B: Buffer> {
         cred: &Credential,
     ) -> Result<path_conf::Success, path_conf::Fail>;
 
+    /// Reads data from a file into a server-provided buffer.
+    ///
+    /// The `data` buffer is allocated by NFS-Mamont allocator and must be
+    /// filled by implementation. This keeps allocation policy under server control.
+    ///
+    /// The implementation must guarantee that [`read::SuccessHeader::count`] does not
+    /// exceed the size of the `data` buffer. Otherwise, a serialization error
     /// will occur and the server will not be able to send a reply.
     async fn read(
         &self,
@@ -98,6 +138,16 @@ pub trait Vfs<B: Buffer> {
         cred: &Credential,
     ) -> Result<read::Success<B>, read::Fail>;
 
+    /// Retrieves a variable number of entries, in sequence, from a directory.
+    ///
+    /// If the server detects that the cookie is no longer valid, the server will
+    /// reject the request with the status,
+    /// [`nfs_mamont_protocol::Error::BadCookie`].
+    ///
+    /// The server may return fewer than [`read_dir::Args::count`] bytes of
+    /// XDR-encoded entries. The [`read_dir::Args::count`] specified by the
+    /// client in the request should be greater than or equal to the server's
+    /// preferred transfer size from
     /// [`nfs_mamont_protocol::v3::types::fs_info::Success::read_dir_pref`].
     async fn read_dir(
         &self,
@@ -105,14 +155,20 @@ pub trait Vfs<B: Buffer> {
         cred: &Credential,
     ) -> Result<read_dir::Success, read_dir::Fail>;
 
-    /// information about each.
+    /// Retrieves a variable number of entries from a file system directory and
+    /// returns complete information about each.
     async fn read_dir_plus(
         &self,
         args: read_dir_plus::Args,
         cred: &Credential,
     ) -> Result<read_dir_plus::Success, read_dir_plus::Fail>;
 
-    /// [`nfs_mamont_protocol::Type::Symlink`].
+    /// Reads the data associated with a symbolic link.
+    ///
+    /// The operation is only allowed on objects of type
+    /// [`nfs_mamont_protocol::Type::Symlink`]. The server should return the error,
+    /// [`nfs_mamont_protocol::Error::InvalidArgument`], if the object is not of
+    /// type, [`nfs_mamont_protocol::Type::Symlink`].
     async fn read_link(
         &self,
         args: read_link::Args,
@@ -126,13 +182,52 @@ pub trait Vfs<B: Buffer> {
         cred: &Credential,
     ) -> Result<remove::Success, remove::Fail>;
 
-    /// `rename` should perform no action and return [`rename::Success`].
+    /// Renames the file in the directory.
+    ///
+    /// The operation is required to be atomic to the client.
+    ///
+    /// [`rename::Args::to`] and [`rename::Args::from`] must reside on the same
+    /// file system and server, means that the fsid fields in the attributes for
+    /// the directories are the same. If they reside on different file systems,
+    /// the error, [`nfs_mamont_protocol::Error::XDev`], is returned.
+    ///
+    /// Even though the operation is atomic, the status,
+    /// [`nfs_mamont_protocol::Error::TooManyLinks`], may be returned if the
+    /// server used a `"unlink/link/unlink"` sequence internally.
+    ///
+    /// A file handle may or may not become stale on a rename. However, server
+    /// implementors are strongly encouraged to attempt to keep file handles from
+    /// becoming stale in this fashion.
+    ///
+    /// On some servers, the filenames, "." and "..", are illegal as either
+    /// `from.name` or `to.name`. In addition, neither [`rename::Args::from`] nor
+    /// [`rename::Args::to`] names can be an alias for [`rename::Args::from`]
+    /// dir. These servers will return the error,
+    /// [`nfs_mamont_protocol::Error::InvalidArgument`], in these cases.
+    ///
+    /// If the directory, [`rename::Args::to`] dir, already contains an entry with
+    /// the name, [`rename::Args::to`] name, the source object must be compatible
+    /// with the target: either both are non-directories or both are directories
+    /// and the target must be empty. If compatible, the existing target is
+    /// removed before the rename occurs. If they are not compatible or if the
+    /// target is a directory but not empty, the server should return the error,
+    /// [`nfs_mamont_protocol::Error::Exist`].
+    ///
+    /// If arguments pairs refer to the same file (they might be hard links of
+    /// each other), then the rename should perform no action and return
+    /// [`rename::Success`].
     async fn rename(
         &self,
         args: rename::Args,
         cred: &Credential,
     ) -> Result<rename::Success, rename::Fail>;
 
+    /// Removes (deletes) a subdirectory from a directory.
+    ///
+    /// On some servers, the filename, ".", is illegal. These servers will return
+    /// the error, [`nfs_mamont_protocol::Error::InvalidArgument`].
+    ///
+    /// On some servers, the filename, "..", is illegal. These servers will return
     /// the error, [`nfs_mamont_protocol::Error::Exist`].
     async fn rm_dir(
         &self,
@@ -140,6 +235,31 @@ pub trait Vfs<B: Buffer> {
         cred: &Credential,
     ) -> Result<rm_dir::Success, rm_dir::Fail>;
 
+    /// Changes one or more of the attributes of a file system object on the server.
+    ///
+    /// If [`set_attr::Args::guard`] is [`Some`] and object ctime differs from the
+    /// guard one then implementation must preserve the object attributes and
+    /// must return a status of [`nfs_mamont_protocol::Error::NotSync`].
+    ///
+    /// The operation is not guaranteed atomic. A failed [`Vfs::set_attr`]
+    /// may partially change a file's attributes.
+    ///
+    /// The [`set_attr::Args::new_attr`] size field is used to request changes to
+    /// the size of a file. A value of `0` causes the file to be truncated, a
+    /// value less then the current size of the file causes data from new size to
+    /// the end off the file to be discarded, and a size greater than the current
+    /// size of the file causes logically zeroed data bytes to be added to the
+    /// end of the file. Implementation are free to implement this using holes or
+    /// actual zero data bytes. Implementation must support extending the file
+    /// size.
+    ///
+    /// Changing the size of a file with [`Vfs::set_attr`] indirectly
+    /// changes the `mtime`.
+    ///
+    /// [`nfs_mamont_protocol::Error::InvalidArgument`] may be returned
+    /// - if implementation can not store a uid or gid in its own representation
+    /// - if implementation can only support 32 bit offset and sizes,
+    ///   and [`Vfs::set_attr`] request to set the size of a file to larger than
     ///   can be represented in 32 bit.
     async fn set_attr(
         &self,
@@ -147,13 +267,28 @@ pub trait Vfs<B: Buffer> {
         cred: &Credential,
     ) -> Result<set_attr::Success, set_attr::Fail>;
 
-    /// return incorrect data.
+    /// Creates a new symbolic link.
+    ///
+    /// Returns [`nfs_mamont_protocol::Error::Exist`] for "." or ".." `name`.
+    ///
+    /// For symbolic links, the actual file system node and its contents are
+    /// expected to be created in a single atomic operation. That is, once the
+    /// symbolic link is visible, there must not be a window where a
+    /// [`Vfs::read_link`] would fail or return incorrect data.
     async fn symlink(
         &self,
         args: symlink::Args,
         cred: &Credential,
     ) -> Result<symlink::Success, symlink::Fail>;
 
+    /// Writes data to a file.
+    ///
+    /// Some implementations may return [`nfs_mamont_protocol::Error::NoSpace`]
+    /// instead of [`nfs_mamont_protocol::Error::QuotaExceeded`] when a user's
+    /// quota is exceeded.
+    ///
+    /// If the `file` system object type was not a
+    /// [`nfs_mamont_protocol::Type::Regular`] file,
     /// [`nfs_mamont_protocol::Error::InvalidArgument`] is returned.
     async fn write(
         &self,
