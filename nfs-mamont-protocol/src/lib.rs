@@ -28,6 +28,7 @@ pub mod nlm;
 pub mod rpc;
 mod status;
 pub mod v3;
+pub mod v4;
 
 #[cfg(test)]
 mod tests;

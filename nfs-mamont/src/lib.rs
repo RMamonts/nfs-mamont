@@ -8,6 +8,7 @@ mod context;
 mod limits;
 pub mod mount;
 pub mod nlm;
+pub mod op_context;
 mod parser;
 mod reply;
 mod rpc;
