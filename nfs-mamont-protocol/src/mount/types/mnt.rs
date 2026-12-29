@@ -1,0 +1,50 @@
+//! Mount version 3 Mnt procedure (Procedure 1) wire types.
+//!
+//! As defined in RFC 1813 section 5.2.1.
+//! <https://datatracker.ietf.org/doc/html/rfc1813#section-5.2.1>.
+
+use num_derive::{FromPrimitive, ToPrimitive};
+
+use crate::file;
+use crate::rpc::AuthFlavor;
+
+/// Possible MOUNT errors.
+#[repr(u32)]
+#[derive(Debug, ToPrimitive, FromPrimitive)]
+pub enum Fail {
+    /// Not owner.
+    Perm = 1,
+    /// No such file or directory.
+    NoEnt = 2,
+    /// I/O error.
+    Io = 5,
+    /// Permission denied.
+    Access = 13,
+    /// Not a directory.
+    NoDir = 20,
+    /// Invalid argument.
+    Inval = 22,
+    /// Filename too long.
+    NameTooLong = 63,
+    /// Operation not supported.
+    NotSupp = 10004,
+    /// A failure on the server.
+    ServerFault = 10006,
+}
+
+/// Success result.
+pub struct Success {
+    /// The file handle for the mounted directory.
+    /// This file handle may be used in the NFS protocol.
+    pub file_handle: file::Handle,
+    /// Vector of RPC authentication flavors that are supported with
+    /// the client's use of the file handle (or any file handles derived from it).
+    pub auth_flavors: Vec<AuthFlavor>,
+}
+
+/// Arguments for the Mount operation, containing the path to be mounted.
+#[derive(Debug, Eq, PartialEq)]
+pub struct Args {
+    /// A server pathname of a directory.
+    pub dirpath: file::Path,
+}

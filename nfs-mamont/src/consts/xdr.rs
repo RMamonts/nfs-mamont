@@ -9,7 +9,7 @@ pub const ALIGNMENT: usize = 4;
 /// Returns the number of zero bytes needed to pad `len` bytes up to the next
 /// multiple of [`ALIGNMENT`].
 ///
-/// ```
+/// ```text
 /// use nfs_mamont::consts::xdr::padding_len;
 ///
 /// assert_eq!(padding_len(0), 0);

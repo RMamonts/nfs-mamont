@@ -71,7 +71,7 @@
 //! [`ConnectionLimits::charge`]: connection::ConnectionLimits::charge
 //! [`FlowSender::send`]: drr_channel::FlowSender::send
 //! [`VfsManager`]: crate::task::global::vfs::VfsManager
-//! [`Buffer::footprint`]: crate::Buffer::footprint
+//! [`Buffer::footprint`]: nfs_mamont_protocol::Buffer::footprint
 //! [`Allocator::allocate`]: crate::Allocator::allocate
 
 pub mod admission;
@@ -155,8 +155,9 @@ fn default_max_pending(vfs_concurrency: NonZeroUsize) -> NonZeroUsize {
 mod tests {
     use std::num::NonZeroUsize;
 
-    use super::{default_max_data_per_connection, default_max_in_flight, default_max_pending};
     use crate::consts::connection::DEFAULT_MAX_IN_FLIGHT;
+
+    use super::{default_max_data_per_connection, default_max_in_flight, default_max_pending};
 
     #[test]
     fn the_default_limit_grows_with_the_pool() {

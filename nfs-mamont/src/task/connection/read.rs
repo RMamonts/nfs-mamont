@@ -7,7 +7,9 @@ use tracing::{debug, error, warn};
 
 use async_channel::{SendError, Sender};
 
-use crate::allocator::{Allocator, Buffer};
+use nfs_mamont_protocol::Buffer;
+
+use crate::allocator::Allocator;
 use crate::connection_id::ConnectionId;
 use crate::limits::connection::{ConnectionLimits, Expiry};
 use crate::mount::MountRes;
@@ -17,12 +19,12 @@ use crate::parser::{
     ArgWrapper, MountArgWrapper, MountArguments, NfsArgWrapper, NfsArguments, NlmArgWrapper,
     NlmArguments, ProcArguments,
 };
+use crate::reply::{ProcReply, ProcResult};
 use crate::rpc::{Error, ErrorWrapper};
 use crate::task::global::mount::MountCommand;
 use crate::task::global::nlm::nlm_task::NlmCommand;
 use crate::task::global::vfs::{VfsCommand, VfsSender};
-use crate::task::{ProcReply, ProcResult};
-use crate::vfs::NfsRes;
+use crate::vfs::v3::NfsRes;
 
 /// Wrapper for NLM, NFS, mount command senders.
 pub struct CommandSenders<B: Buffer + 'static> {

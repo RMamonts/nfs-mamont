@@ -6,7 +6,8 @@
 use std::io;
 use std::io::Write;
 
-use crate::mount::mnt::Fail;
+use nfs_mamont_protocol::mount::types::mnt::Fail;
+
 use crate::serializer::variant;
 
 pub mod dump;

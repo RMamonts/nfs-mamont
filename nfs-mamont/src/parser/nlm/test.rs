@@ -1,11 +1,13 @@
 //! Implements parsing for [`Nlm4TestArgs`] structure.
 
-use crate::nlm::cookie::Cookie;
-use crate::nlm::procedures::test::Nlm4TestArgs;
+use std::io::Read;
+
+use nfs_mamont_protocol::nlm::types::cookie::Cookie;
+use nfs_mamont_protocol::nlm::types::procedures::test::Nlm4TestArgs;
+
 use crate::parser::nlm::parse_lock;
 use crate::parser::primitive::{bool, u64};
 use crate::parser::Result;
-use std::io::Read;
 
 /// Parses the arguments for an NLMv4 `TEST` operation from the provided `Read` source.
 pub fn test(src: &mut impl Read) -> Result<Nlm4TestArgs> {

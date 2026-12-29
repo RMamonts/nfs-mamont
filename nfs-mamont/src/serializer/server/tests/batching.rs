@@ -4,12 +4,14 @@ use std::task::{Context, Poll};
 
 use tokio::io::AsyncWrite;
 
-use crate::allocator::Buffer;
+use nfs_mamont_protocol::v3::types::read;
+use nfs_mamont_protocol::Buffer;
+
 use crate::consts::rpc::HEADER_MASK;
+use crate::reply::{ProcReply, ProcResult};
 use crate::rpc::{AcceptStat, AuthFlavor, Error, OpaqueAuth};
 use crate::serializer::server::serialize_struct::Serializer;
-use crate::task::{ProcReply, ProcResult};
-use crate::vfs::{read, NfsRes};
+use crate::vfs::v3::NfsRes;
 
 /// Payload buffer made of the given chunks.
 struct Chunks(Vec<Vec<u8>>);

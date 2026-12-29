@@ -4,6 +4,7 @@ use std::string::FromUtf8Error;
 use num_derive::{FromPrimitive, ToPrimitive};
 
 use auth::AuthStat;
+pub use nfs_mamont_protocol::rpc::AuthFlavor;
 
 pub mod auth;
 
@@ -32,16 +33,10 @@ pub enum ReplyBody {
     MsgDenied = 1,
 }
 
-/// Authentication flavors.
 #[repr(u32)]
-#[derive(Debug, Clone, ToPrimitive, FromPrimitive)]
-#[cfg_attr(test, derive(PartialEq))]
-pub enum AuthFlavor {
-    None = 0,
-    Sys = 1,
-    Short = 2,
-    Dh = 3,
-    RpcSecGss = 6,
+pub enum RejectedReply {
+    RpcMismatch = 0,
+    AuthError = 1,
 }
 
 #[derive(Debug, Clone)]
@@ -49,12 +44,6 @@ pub enum AuthFlavor {
 pub struct OpaqueAuth {
     pub flavor: AuthFlavor,
     pub body: Vec<u8>,
-}
-
-#[repr(u32)]
-pub enum RejectedReply {
-    RpcMismatch = 0,
-    AuthError = 1,
 }
 
 /// Represents a mismatch in program/protocol versions.

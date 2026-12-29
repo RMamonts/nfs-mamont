@@ -18,6 +18,7 @@ doctest = true
 [dependencies]
 # Internal crates
 drr-channel.workspace = true
+nfs-mamont-protocol.workspace = true
 
 # External dependencies
 async-channel.workspace = true

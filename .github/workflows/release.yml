@@ -32,7 +32,7 @@ jobs:
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          for crate in nfs-mamont nfs-mamont-util; do
+          for crate in nfs-mamont nfs-mamont-protocol nfs-mamont-util; do
             version=$(cargo metadata --no-deps --format-version 1 \
               | jq -r --arg name "$crate" '.packages[] | select(.name == $name) | .version')
             if [ "$TAG" != "v$version" ]; then
@@ -46,12 +46,15 @@ jobs:
       - name: Dry run
         run: cargo publish --workspace --locked --dry-run
 
-      # Skips drr-channel when its version has not changed since the last release, and makes
+      # Skips crates whose version has not changed since the last release, and makes
       # a re-run after a partial failure publish only the remaining crates.
+      # Runs in dependency order: nfs-mamont-protocol and drr-channel have no internal
+      # deps, nfs-mamont depends on both of them, nfs-mamont-util depends on
+      # nfs-mamont and nfs-mamont-protocol.
       - name: Select unpublished crates
         id: select
         run: |
-          for crate in drr-channel nfs-mamont nfs-mamont-util; do
+          for crate in nfs-mamont-protocol drr-channel nfs-mamont nfs-mamont-util; do
             version=$(cargo metadata --no-deps --format-version 1 \
               | jq -r --arg name "$crate" '.packages[] | select(.name == $name) | .version')
             curl -sf -A nfs-mamont-release "https://crates.io/api/v1/crates/$crate/$version" >/dev/null \
