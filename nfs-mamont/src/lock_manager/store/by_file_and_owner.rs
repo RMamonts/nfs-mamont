@@ -26,6 +26,17 @@ impl<Object, Owner> ByFileAndOwnerStore<Object, Owner> {
     }
 }
 
+#[cfg(test)]
+impl<Object, Owner> ByFileAndOwnerStore<Object, Owner>
+where
+    Object: Eq + std::hash::Hash,
+{
+    /// Test-only view of the locks stored for `object`.
+    pub(crate) fn locks_for_object(&self, object: &Object) -> &[ActiveLock<Owner>] {
+        self.by_file.get(object).map(Vec::as_slice).unwrap_or_default()
+    }
+}
+
 impl<Object, Owner> LockStore for ByFileAndOwnerStore<Object, Owner>
 where
     Object: Eq + Hash + Clone,
