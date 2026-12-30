@@ -7,4 +7,4 @@ pub mod store;
 pub mod types;
 
 pub use offset_range::OffsetRange;
-pub use types::{LockConflict, LockMode};
+pub use types::{AcquireOutcome, LockConflict, LockMode};
